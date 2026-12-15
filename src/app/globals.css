@@ -1,0 +1,304 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #f7f2ea;
+  --color-linen: #efe6d8;
+  --color-sand: #e2d4bf;
+  --color-stone: #8d8275;
+  --color-ink: #1f1b17;
+  --color-ink-soft: #4a423a;
+  --color-clay: #a5603a;
+  --color-clay-dark: #874a2a;
+  --color-brass: #b8925a;
+  --color-olive: #5c6247;
+
+  --font-sans: var(--font-body), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-serif), var(--font-arabic), ui-serif, Georgia, serif;
+  --font-arabic: var(--font-ar);
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-fade-up: fade-up 0.65s var(--ease-soft) both;
+  --animate-fade-in: fade-in 0.28s var(--ease-soft) both;
+  --animate-fade-out: fade-out 0.24s var(--ease-soft) both;
+  --animate-scale-in: scale-in 0.34s var(--ease-soft) both;
+  --animate-scale-out: scale-out 0.22s var(--ease-soft) both;
+  --animate-sheet-up: sheet-up 0.38s var(--ease-soft) both;
+  --animate-sheet-down: sheet-down 0.26s var(--ease-soft) both;
+  --animate-slide-in: slide-in 0.35s var(--ease-soft) both;
+  --animate-slide-out: slide-out 0.25s var(--ease-soft) both;
+  --animate-slide-in-rtl: slide-in-rtl 0.35s var(--ease-soft) both;
+  --animate-slide-out-rtl: slide-out-rtl 0.25s var(--ease-soft) both;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-reveal: reveal 0.95s var(--ease-soft) both;
+  --animate-heart-pop: heart-pop 0.42s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+  --animate-badge-bump: badge-bump 0.38s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+  @keyframes scale-in {
+    from { opacity: 0; transform: scale(0.95) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes scale-out {
+    from { opacity: 1; transform: scale(1) translateY(0); }
+    to { opacity: 0; transform: scale(0.96) translateY(8px); }
+  }
+  @keyframes sheet-up {
+    from { opacity: 0.4; transform: translateY(100%); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes sheet-down {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0.2; transform: translateY(100%); }
+  }
+  @keyframes slide-in {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
+  @keyframes slide-out {
+    from { transform: translateX(0); }
+    to { transform: translateX(100%); }
+  }
+  @keyframes slide-in-rtl {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
+  }
+  @keyframes slide-out-rtl {
+    from { transform: translateX(0); }
+    to { transform: translateX(-100%); }
+  }
+  @keyframes reveal {
+    from { opacity: 0; transform: scale(1.04); clip-path: inset(5% 5% 5% 5% round 1.75rem); }
+    to { opacity: 1; transform: scale(1); clip-path: inset(0 0 0 0 round 0); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes heart-pop {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.36); }
+    70% { transform: scale(0.92); }
+    100% { transform: scale(1); }
+  }
+  @keyframes badge-bump {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.35); }
+    100% { transform: scale(1); }
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+html[dir="rtl"] body {
+  font-family: var(--font-arabic), var(--font-body), sans-serif;
+}
+/* letter-spacing breaks Arabic letter joining */
+html[dir="rtl"] body * {
+  letter-spacing: 0 !important;
+}
+html[dir="rtl"] .font-display {
+  font-family: var(--font-arabic), serif;
+  letter-spacing: 0;
+}
+
+/* subtle paper grain for warmth */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media print {
+  body::before { display: none; }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-clay);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Mobile bottom bar & buy-bar coordination (never stack both to stay <15% viewport height) */
+@media (width < 64rem) {
+  body:has(.mobile-tab-bar) { padding-bottom: 4.25rem; }
+  body:has(.mobile-tab-bar) .wa-float { bottom: 4.75rem; }
+  body:has(.buy-bar) .mobile-tab-bar { display: none; }
+  body:has(.buy-bar) { padding-bottom: 5rem; }
+  body:has(.buy-bar) .wa-float { bottom: 5.5rem; }
+}
+
+::selection {
+  background: var(--color-clay);
+  color: white;
+}
+
+/* Reusable primitives */
+@utility container-x {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.85rem 1.6rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: all 0.25s var(--ease-soft);
+  cursor: pointer;
+  white-space: nowrap;
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+@utility btn-primary {
+  background: var(--color-ink);
+  color: var(--color-cream);
+  &:hover:not(:disabled) {
+    background: var(--color-clay);
+  }
+}
+
+@utility btn-clay {
+  background: var(--color-clay);
+  color: white;
+  &:hover:not(:disabled) {
+    background: var(--color-clay-dark);
+  }
+}
+
+@utility btn-outline {
+  border: 1px solid color-mix(in oklab, var(--color-ink) 25%, transparent);
+  color: var(--color-ink);
+  &:hover:not(:disabled) {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-cream);
+  }
+}
+
+@utility field {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in oklab, var(--color-ink) 15%, transparent);
+  background: white;
+  padding: 0.75rem 1rem;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  &:focus {
+    border-color: var(--color-clay);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-clay) 18%, transparent);
+  }
+}
+
+@utility link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.4s var(--ease-soft), color 0.2s;
+  &:hover {
+    background-size: 100% 1px;
+  }
+}
+
+@utility eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-clay);
+}
+
+/* Admin */
+@utility admin-card {
+  background: white;
+  border-radius: 1rem;
+  border: 1px solid #ece7df;
+  box-shadow: 0 1px 2px rgb(31 27 23 / 0.04);
+}
+
+@utility admin-input {
+  width: 100%;
+  border-radius: 0.6rem;
+  border: 1px solid #e2dcd2;
+  background: white;
+  padding: 0.55rem 0.8rem;
+  font-size: 0.875rem;
+  outline: none;
+  &:focus {
+    border-color: var(--color-clay);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-clay) 15%, transparent);
+  }
+}
+
+@utility admin-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-ink-soft);
+  margin-bottom: 0.35rem;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+}
