@@ -1,13 +1,13 @@
-# Project: azizihomeapp
-_llm_extractor v3.0 · 2026-12-15 18:18 · 44 files · ~13,794 tokens_
+# Project: azizi_home
+_llm_extractor v3.0 · 2026-12-15 18:51 · 40 files · ~11,437 tokens_
 
 > **How to read:** comments and import/using/package lines are stripped; files marked `[sig]` show signatures only: `{ … }` / `...` = body omitted; `[omitted]` = exists in the project but left out (token budget); `***` = redacted secret.
 
 ## Overview
-**Stack:** Next.js 16, React 19, Tailwind, Drizzle, TypeScript, Zod
-**Files:** tsx 60, ts 30, json 4, md 3, bash 1, js 1, yaml 1, sql 1, css 1
+**Stack:** Next.js 16, React 19, Three.js, Tailwind, Drizzle, TypeScript, Zod
+**Files:** tsx 67, ts 34, json 4, md 3, sql 2, bash 1, js 1, yaml 1, css 1
 **Manifests:**
-- `package.json` — scripts: dev=`next dev` | build=`next build` | start=`next start` | lint=`eslint` | setup=`tsx scripts/setup.ts` | db:generate=`drizzle-kit generate` | typecheck=`tsc --noEmit` · deps: @libsql/client@0.18.0, @vercel/blob@2.9.0, bcryptjs@3.0.3, drizzle-orm@0.45.4, jose@6.3.1, lucide-react@1.92.0, next@16.5.1, react@19.3.1, react-dom@19.3.1, zod@4.6.7 · devDeps: @tailwindcss/turbopack, @types/bcryptjs, @types/node, @types/react, @types/react-dom, drizzle-kit, eslint, eslint-config-next, tailwindcss, tsx, typescript
+- `package.json` — scripts: dev=`next dev` | build=`next build` | start=`next start` | lint=`eslint` | setup=`tsx scripts/setup.ts` | db:generate=`drizzle-kit generate` | typecheck=`tsc --noEmit` · deps: @libsql/client@0.18.0, @types/three@0.187.0, @vercel/blob@2.9.0, bcryptjs@3.0.3, drizzle-orm@0.45.4, jose@6.3.1, lucide-react@1.92.0, next@16.5.1, react@19.3.1, react-dom@19.3.1, three@0.187.0, zod@4.6.7 · devDeps: @tailwindcss/turbopack, @types/bcryptjs, @types/node, @types/react, @types/react-dom, drizzle-kit, eslint, eslint-config-next, tailwindcss, tsx, typescript
 
 ### Front routes
 - pages: `/` · `/a-propos` · `/admin` · `/admin/categories` · `/admin/clients` · `/admin/commandes` · `/admin/commandes/[id]` · `/admin/contenu` · `/admin/coupons` · `/admin/facture/[id]` · `/admin/login` · `/admin/messages` · `/admin/parametres` · `/admin/produits` · `/admin/produits/[id]` · `/admin/produits/nouveau` · `/boutique` · `/commande` · `/commande/merci/[number]` · `/contact` · `/favoris` · `/produit/[slug]` · `/suivi`
@@ -15,9 +15,9 @@ _llm_extractor v3.0 · 2026-12-15 18:18 · 44 files · ~13,794 tokens_
 
 ## Structure
 ```
-azizihomeapp/
+azizi_home/
   .github/workflows/ (1 files omitted)
-  drizzle/ (3 files omitted)
+  drizzle/ (4 files omitted)
   scripts/ (1 files omitted)
   src/
     app/
@@ -37,11 +37,7 @@ azizihomeapp/
           page.tsx [sig]
         suivi/
           page.tsx [sig]
-        error.tsx [sig]
-        layout.tsx [sig]
-        loading.tsx [sig]
-        not-found.tsx [sig]
-        page.tsx [omitted]
+        … +5 files omitted
       actions/
         auth.ts [sig]
         admin.ts [omitted]
@@ -62,24 +58,26 @@ azizihomeapp/
       sitemap.ts [omitted]
     components/
       admin/ (15 files omitted)
+      motion/ (1 files omitted)
       store/
         auto-submit-select.tsx [sig]
-        cart-drawer.tsx [sig]
         contact-form.tsx [sig]
         footer.tsx [sig]
+        mobile-bottom-nav.tsx [sig]
         order-view.tsx [sig]
-        product-card.tsx [sig]
-        product-detail.tsx [sig]
-        store-provider.tsx [sig]
+        showroom-reels.tsx [sig]
         wishlist-view.tsx [sig]
-        checkout-form.tsx [omitted]
-        header.tsx [omitted]
+        … +9 files omitted
+      three/ (1 files omitted)
       icons.tsx [omitted]
       smart-image.tsx [omitted]
     db/
       index.ts
       schema.ts
     lib/
+      three/
+        furniture-models.ts [sig]
+        procedural-textures.ts [sig]
       admin-data.ts [sig]
       auth.ts [sig]
       card.ts [sig]
@@ -87,13 +85,15 @@ azizihomeapp/
       coupons.ts [sig]
       data.ts [sig]
       format.ts [sig]
-      i18n.ts
       lang.ts [sig]
       order-status.ts
       order-token.ts [sig]
+      product-preview.ts [sig]
       session.ts [sig]
       settings.ts
       uploads.ts
+      i18n.ts [omitted]
+      product-preview.test.ts [omitted]
     proxy.ts [omitted]
   README.md
   drizzle.config.ts
@@ -275,42 +275,6 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) { … }
 ```
 
-### src/app/(store)/error.tsx · signatures only
-```tsx
-"use client";
-
-export default function StoreError({ reset }: { error: Error; reset: () => void }) { … }
-```
-
-### src/app/(store)/layout.tsx · signatures only
-```tsx
-import { StoreProvider } from "@/components/store/store-provider";
-import { Header } from "@/components/store/header";
-import { CartDrawer } from "@/components/store/cart-drawer";
-import { Footer } from "@/components/store/footer";
-import { getDict } from "@/lib/lang";
-import { getSettings, whatsappLink } from "@/lib/settings";
-import { getCategories } from "@/lib/data";
-import { loc } from "@/lib/i18n";
-import { WhatsAppIcon } from "@/components/icons";
-
-export const dynamic = "force-dynamic";
-
-export default async function StoreLayout({ children }: LayoutProps<"/">) { … }
-```
-
-### src/app/(store)/loading.tsx · signatures only
-```tsx
-export default function Loading() { … }
-```
-
-### src/app/(store)/not-found.tsx · signatures only
-```tsx
-import Link from "next/link";
-
-export default function NotFound() { … }
-```
-
 ### src/app/(store)/a-propos/page.tsx · signatures only
 ```tsx
 import Link from "next/link";
@@ -387,8 +351,9 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getDict } from "@/lib/lang";
 import { getProductBySlug, getRelatedProducts } from "@/lib/data";
-import { ProductBuyBox, ProductGallery } from "@/components/store/product-detail";
+import { ProductExperience } from "@/components/store/product-detail";
 import { ProductCard } from "@/components/store/product-card";
+import { Reveal } from "@/components/motion/reveal";
 import { toCard } from "@/lib/card";
 import { loc } from "@/lib/i18n";
 import { getSettings } from "@/lib/settings";
@@ -481,35 +446,6 @@ export function AutoSubmitSelect({
 }) { … }
 ```
 
-### src/components/store/cart-drawer.tsx · signatures only
-```tsx
-"use client";
-
-import Link from "next/link";
-import { useEffect } from "react";
-import { Minus, Plus, ShoppingBag, Trash2, Truck, X } from "lucide-react";
-import { useStore } from "./store-provider";
-import { SmartImage } from "@/components/smart-image";
-import { formatPrice } from "@/lib/format";
-import { t } from "@/lib/i18n";
-
-export function FreeShippingBar({ subtotal }: { subtotal: number }) { … }
-
-export function QtyControl({
-  value,
-  onChange,
-  max,
-  size = "sm",
-}: {
-  value: number;
-  onChange: (v: number) => void;
-  max?: number;
-  size?: "sm" | "lg";
-}) { … }
-
-export function CartDrawer() { … }
-```
-
 ### src/components/store/contact-form.tsx · signatures only
 ```tsx
 "use client";
@@ -543,6 +479,19 @@ export function Footer({
 }) { … }
 ```
 
+### src/components/store/mobile-bottom-nav.tsx · signatures only
+```tsx
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Box, Heart, Home, ShoppingBag, Store } from "lucide-react";
+import { useStore } from "./store-provider";
+import type { CardProduct } from "@/lib/card";
+
+export function MobileBottomNav({ spotlight }: { spotlight: CardProduct | null }) { … }
+```
+
 ### src/components/store/order-view.tsx · signatures only
 ```tsx
 import { Check, X } from "lucide-react";
@@ -567,124 +516,17 @@ export function OrderSummaryCard({
 }) { … }
 ```
 
-### src/components/store/product-card.tsx · signatures only
-```tsx
-"use client";
-
-import Link from "next/link";
-import { Heart, Plus, ShoppingBag } from "lucide-react";
-import { SmartImage } from "@/components/smart-image";
-import { useStore } from "./store-provider";
-import { discountPercent, formatPrice } from "@/lib/format";
-
-export type { CardProduct } from "@/lib/card";
-import type { CardProduct } from "@/lib/card";
-
-export function ProductCard({ product, priority }: { product: CardProduct; priority?: boolean }) { … }
-```
-
-### src/components/store/product-detail.tsx · signatures only
+### src/components/store/showroom-reels.tsx · signatures only
 ```tsx
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { Check, Heart, Ruler, Package, Truck, HandCoins, Share2 } from "lucide-react";
-import { SmartImage } from "@/components/smart-image";
-import { WhatsAppIcon } from "@/components/icons";
-import { QtyControl } from "./cart-drawer";
+import { Box, Play, ShoppingBag } from "lucide-react";
 import { useStore } from "./store-provider";
-import { discountPercent, formatPrice } from "@/lib/format";
-import { t } from "@/lib/i18n";
+import { formatPrice } from "@/lib/format";
+import type { CardProduct } from "@/lib/card";
 
-export type DetailProduct = {
-  id: number;
-  slug: string;
-  name: string;
-  nameAr: string | null;
-  description: string;
-  price: number;
-  compareAtPrice: number | null;
-  stock: number;
-  images: string[];
-  colors: string[];
-  dimensions: string | null;
-  material: string | null;
-  sku: string | null;
-  categoryName: string | null;
-};
-
-export function ProductGallery({ images, name }: { images: string[]; name: string }) { … }
-
-export function ProductBuyBox({ product }: { product: DetailProduct }) { … }
-```
-
-### src/components/store/store-provider.tsx · signatures only
-```tsx
-"use client";
-
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { usePathname } from "next/navigation";
-import type { Dict, Lang } from "@/lib/i18n";
-
-export type CartItem = {
-  id: number;
-  slug: string;
-  name: string;
-  nameAr?: string | null;
-  image?: string | null;
-  price: number;
-  qty: number;
-  color?: string | null;
-  stock: number;
-};
-
-export type PublicSettings = {
-  storeName: string;
-  whatsapp: string;
-  shippingFee: number;
-  freeShippingThreshold: number;
-};
-
-type Ctx = {
-  lang: Lang;
-  dict: Dict;
-  settings: PublicSettings;
-  items: CartItem[];
-  count: number;
-  subtotal: number;
-  add: (item: CartItem, opts?: { open?: boolean }) => void;
-  setQty: (id: number, color: string | null | undefined, qty: number) => void;
-  remove: (id: number, color: string | null | undefined) => void;
-  clear: () => void;
-  cartOpen: boolean;
-  setCartOpen: (v: boolean) => void;
-  wishlist: number[];
-  toggleWish: (id: number) => void;
-  hydrated: boolean;
-};
-
-const StoreContext = createContext<Ctx | null>(null);
-
-const CART_KEY = "azizi_cart_v1";
-const WISH_KEY = "azizi_wish_v1";
-
-const sameLine = (a: CartItem, id: number, color?: string | null) =>
-  a.id === id && (a.color ?? "") === (color ?? "");
-
-export function StoreProvider({
-  children,
-  lang,
-  dict,
-  settings,
-}: {
-  children: React.ReactNode;
-  lang: Lang;
-  dict: Dict;
-  settings: PublicSettings;
-}) { … }
-
-export function useStore() { … }
+export function ShowroomReels({ products }: { products: CardProduct[] }) { … }
 ```
 
 ### src/components/store/wishlist-view.tsx · signatures only
@@ -775,6 +617,8 @@ export const products = sqliteTable(
       onDelete: "set null",
     }),
     images: text("images", { mode: "json" }).$type<string[]>().notNull().default([]),
+    videoUrl: text("video_url"),
+    model3d: text("model_3d"),
     colors: text("colors", { mode: "json" }).$type<string[]>().notNull().default([]),
     dimensions: text("dimensions"),
     material: text("material"),
@@ -926,10 +770,16 @@ export type CardProduct = {
   slug: string;
   name: string;
   nameAr: string | null;
+  description?: string | null;
+  descriptionAr?: string | null;
   price: number;
   compareAtPrice: number | null;
   images: string[];
+  videoUrl?: string | null;
+  model3d?: string | null;
   colors: string[];
+  dimensions?: string | null;
+  material?: string | null;
   stock: number;
   createdAt: Date;
   isNew?: boolean;
@@ -1015,309 +865,6 @@ export function normalizePhone(input: string) { … }
 export function isPast(d: Date | null | undefined) { … }
 ```
 
-### src/lib/i18n.ts
-```ts
-export type Lang = "fr" | "ar";
-
-const fr = {
-  home: "Accueil",
-  shop: "Boutique",
-  categories: "Catégories",
-  about: "À propos",
-  contact: "Contact",
-  track: "Suivre ma commande",
-  search: "Rechercher",
-  searchPlaceholder: "Rechercher un canapé, une lampe…",
-  cart: "Panier",
-  wishlist: "Favoris",
-  menu: "Menu",
-  close: "Fermer",
-  shopNow: "Découvrir la boutique",
-  viewAll: "Tout voir",
-  shopByCategory: "Explorer par pièce",
-  shopByCategorySub: "Des collections pensées pour chaque espace de la maison.",
-  featured: "Nos coups de cœur",
-  featuredSub: "Les pièces préférées de nos clients.",
-  newArrivals: "Nouveautés",
-  newArrivalsSub: "Fraîchement arrivées au showroom.",
-  products: "produits",
-  product: "produit",
-  addToCart: "Ajouter au panier",
-  added: "Ajouté !",
-  buyNow: "Commander maintenant",
-  orderWhatsapp: "Commander via WhatsApp",
-  outOfStock: "Rupture de stock",
-  inStock: "En stock",
-  lowStock: "Plus que {n} en stock",
-  color: "Couleur",
-  quantity: "Quantité",
-  dimensions: "Dimensions",
-  material: "Matière",
-  description: "Description",
-  details: "Caractéristiques",
-  related: "Vous aimerez aussi",
-  sale: "Promo",
-  new: "Nouveau",
-  sortBy: "Trier par",
-  sortNewest: "Nouveautés",
-  sortPriceAsc: "Prix croissant",
-  sortPriceDesc: "Prix décroissant",
-  sortName: "Nom (A-Z)",
-  allCategories: "Toutes les catégories",
-  priceRange: "Prix",
-  min: "Min",
-  max: "Max",
-  onlyPromo: "Promotions uniquement",
-  inStockOnly: "Disponible uniquement",
-  apply: "Appliquer",
-  reset: "Réinitialiser",
-  filters: "Filtres",
-  noProducts: "Aucun produit ne correspond à votre recherche.",
-  results: "{n} résultat(s)",
-  previous: "Précédent",
-  next: "Suivant",
-  yourCart: "Votre panier",
-  emptyCart: "Votre panier est vide.",
-  continueShopping: "Continuer mes achats",
-  subtotal: "Sous-total",
-  shipping: "Livraison",
-  free: "Offerte",
-  discount: "Réduction",
-  total: "Total",
-  checkout: "Passer la commande",
-  remove: "Retirer",
-  freeShippingLeft: "Plus que {n} pour la livraison offerte",
-  freeShippingReached: "Félicitations, la livraison est offerte !",
-  checkoutTitle: "Finaliser la commande",
-  deliveryInfo: "Informations de livraison",
-  fullName: "Nom complet",
-  phone: "Téléphone",
-  email: "E-mail (optionnel)",
-  city: "Ville",
-  chooseCity: "Choisissez votre ville",
-  address: "Adresse complète",
-  note: "Note pour la livraison (optionnel)",
-  payment: "Paiement",
-  cod: "Paiement à la livraison",
-  codDesc: "Payez en espèces à la réception de votre commande.",
-  coupon: "Code promo",
-  applyCoupon: "Appliquer",
-  couponApplied: "Code appliqué",
-  orderSummary: "Récapitulatif",
-  placeOrder: "Confirmer la commande",
-  placing: "Envoi en cours…",
-  thankYou: "Merci pour votre commande !",
-  orderReceived:
-    "Votre commande {n} a bien été enregistrée. Notre équipe vous appellera très bientôt pour la confirmer.",
-  orderNumber: "Numéro de commande",
-  confirmWhatsapp: "Confirmer sur WhatsApp",
-  trackTitle: "Suivre ma commande",
-  trackSub: "Entrez votre numéro de commande et votre téléphone.",
-  trackBtn: "Rechercher",
-  orderNotFound: "Aucune commande trouvée avec ces informations.",
-  status: "Statut",
-  status_new: "Reçue",
-  status_confirmed: "Confirmée",
-  status_preparing: "En préparation",
-  status_shipped: "En livraison",
-  status_delivered: "Livrée",
-  status_cancelled: "Annulée",
-  status_returned: "Retournée",
-  benefitDelivery: "Livraison partout au Maroc",
-  benefitDeliverySub: "Rapide et soignée, jusqu'à chez vous",
-  benefitCod: "Paiement à la livraison",
-  benefitCodSub: "Vous payez à la réception",
-  benefitQuality: "Qualité garantie",
-  benefitQualitySub: "Des matériaux choisis avec soin",
-  benefitSupport: "Conseil personnalisé",
-  benefitSupportSub: "Une équipe à votre écoute",
-  followUs: "Suivez-nous sur Instagram",
-  followUsSub: "Inspirations, nouveautés et coulisses du showroom.",
-  contactTitle: "Parlons de votre projet",
-  contactSub: "Une question sur un produit, une commande ou un projet d'aménagement ? Écrivez-nous.",
-  message: "Votre message",
-  send: "Envoyer",
-  messageSent: "Merci ! Votre message a bien été envoyé.",
-  openingHours: "Horaires",
-  newsletter: "Restez inspirés",
-  footerAbout: "Meubles & décoration pour une maison élégante et chaleureuse.",
-  help: "Aide",
-  shopLinks: "Boutique",
-  rights: "Tous droits réservés.",
-  required: "Champ obligatoire",
-  invalidPhone: "Numéro de téléphone invalide",
-  wishlistEmpty: "Vous n'avez pas encore de favoris.",
-  pieces: "pièces",
-  discoverMore: "En savoir plus",
-  language: "العربية",
-  whatsappHello: "Bonjour {store}, je suis intéressé(e) par :",
-  orderWhatsappMsg: "Bonjour, je viens de passer la commande {n} sur votre site.",
-  secureOrder: "Commande sécurisée · aucune carte bancaire requise",
-  share: "Partager",
-  promoBadge: "Offre limitée",
-  promoCta: "Profiter de l'offre",
-};
-
-export type Dict = typeof fr;
-
-const ar: Dict = {
-  home: "الرئيسية",
-  shop: "المتجر",
-  categories: "الأقسام",
-  about: "من نحن",
-  contact: "اتصل بنا",
-  track: "تتبع طلبي",
-  search: "بحث",
-  searchPlaceholder: "ابحث عن كنبة، مصباح…",
-  cart: "السلة",
-  wishlist: "المفضلة",
-  menu: "القائمة",
-  close: "إغلاق",
-  shopNow: "اكتشف المتجر",
-  viewAll: "عرض الكل",
-  shopByCategory: "تسوق حسب الغرفة",
-  shopByCategorySub: "تشكيلات مصممة لكل ركن في البيت.",
-  featured: "اختياراتنا",
-  featuredSub: "القطع المفضلة عند زبنائنا.",
-  newArrivals: "وصل حديثاً",
-  newArrivalsSub: "آخر ما وصل إلى المعرض.",
-  products: "منتجات",
-  product: "منتج",
-  addToCart: "أضف إلى السلة",
-  added: "تمت الإضافة!",
-  buyNow: "اطلب الآن",
-  orderWhatsapp: "اطلب عبر واتساب",
-  outOfStock: "نفذ من المخزون",
-  inStock: "متوفر",
-  lowStock: "بقي {n} فقط",
-  color: "اللون",
-  quantity: "الكمية",
-  dimensions: "الأبعاد",
-  material: "المادة",
-  description: "الوصف",
-  details: "المواصفات",
-  related: "قد يعجبك أيضاً",
-  sale: "تخفيض",
-  new: "جديد",
-  sortBy: "ترتيب حسب",
-  sortNewest: "الأحدث",
-  sortPriceAsc: "السعر: من الأقل",
-  sortPriceDesc: "السعر: من الأعلى",
-  sortName: "الاسم",
-  allCategories: "كل الأقسام",
-  priceRange: "السعر",
-  min: "من",
-  max: "إلى",
-  onlyPromo: "التخفيضات فقط",
-  inStockOnly: "المتوفر فقط",
-  apply: "تطبيق",
-  reset: "إعادة تعيين",
-  filters: "تصفية",
-  noProducts: "لا توجد منتجات مطابقة لبحثك.",
-  results: "{n} نتيجة",
-  previous: "السابق",
-  next: "التالي",
-  yourCart: "سلة التسوق",
-  emptyCart: "سلتك فارغة.",
-  continueShopping: "متابعة التسوق",
-  subtotal: "المجموع الفرعي",
-  shipping: "التوصيل",
-  free: "مجاني",
-  discount: "الخصم",
-  total: "المجموع",
-  checkout: "إتمام الطلب",
-  remove: "حذف",
-  freeShippingLeft: "بقي {n} للحصول على توصيل مجاني",
-  freeShippingReached: "مبروك، التوصيل مجاني!",
-  checkoutTitle: "إتمام الطلب",
-  deliveryInfo: "معلومات التوصيل",
-  fullName: "الاسم الكامل",
-  phone: "رقم الهاتف",
-  email: "البريد الإلكتروني (اختياري)",
-  city: "المدينة",
-  chooseCity: "اختر مدينتك",
-  address: "العنوان الكامل",
-  note: "ملاحظة للتوصيل (اختياري)",
-  payment: "الدفع",
-  cod: "الدفع عند الاستلام",
-  codDesc: "ادفع نقداً عند استلام طلبك.",
-  coupon: "كود التخفيض",
-  applyCoupon: "تطبيق",
-  couponApplied: "تم تطبيق الكود",
-  orderSummary: "ملخص الطلب",
-  placeOrder: "تأكيد الطلب",
-  placing: "جاري الإرسال…",
-  thankYou: "شكراً على طلبك!",
-  orderReceived: "تم تسجيل طلبك {n} بنجاح. سيتصل بك فريقنا قريباً لتأكيده.",
-  orderNumber: "رقم الطلب",
-  confirmWhatsapp: "تأكيد عبر واتساب",
-  trackTitle: "تتبع طلبي",
-  trackSub: "أدخل رقم الطلب ورقم هاتفك.",
-  trackBtn: "بحث",
-  orderNotFound: "لم يتم العثور على أي طلب بهذه المعلومات.",
-  status: "الحالة",
-  status_new: "تم الاستلام",
-  status_confirmed: "مؤكد",
-  status_preparing: "قيد التحضير",
-  status_shipped: "في الطريق",
-  status_delivered: "تم التوصيل",
-  status_cancelled: "ملغى",
-  status_returned: "مرتجع",
-  benefitDelivery: "التوصيل لجميع المدن",
-  benefitDeliverySub: "سريع وآمن حتى باب منزلك",
-  benefitCod: "الدفع عند الاستلام",
-  benefitCodSub: "تدفع عند وصول طلبك",
-  benefitQuality: "جودة مضمونة",
-  benefitQualitySub: "مواد مختارة بعناية",
-  benefitSupport: "نصيحة شخصية",
-  benefitSupportSub: "فريق رهن إشارتك",
-  followUs: "تابعونا على إنستغرام",
-  followUsSub: "إلهام، جديد المعرض وكواليسه.",
-  contactTitle: "لنتحدث عن مشروعك",
-  contactSub: "سؤال حول منتج، طلب أو مشروع تأثيث؟ راسلنا.",
-  message: "رسالتك",
-  send: "إرسال",
-  messageSent: "شكراً! تم إرسال رسالتك بنجاح.",
-  openingHours: "أوقات العمل",
-  newsletter: "ابقوا ملهمين",
-  footerAbout: "أثاث وديكور لبيت أنيق ودافئ.",
-  help: "مساعدة",
-  shopLinks: "المتجر",
-  rights: "جميع الحقوق محفوظة.",
-  required: "حقل إلزامي",
-  invalidPhone: "رقم الهاتف غير صحيح",
-  wishlistEmpty: "لا توجد منتجات في المفضلة بعد.",
-  pieces: "قطعة",
-  discoverMore: "اكتشف المزيد",
-  language: "Français",
-  whatsappHello: "السلام عليكم {store}، أنا مهتم بـ:",
-  orderWhatsappMsg: "السلام عليكم، قمت بالطلب رقم {n} على موقعكم.",
-  secureOrder: "طلب آمن · بدون بطاقة بنكية",
-  share: "مشاركة",
-  promoBadge: "عرض محدود",
-  promoCta: "استفد من العرض",
-};
-
-export const dictionaries: Record<Lang, Dict> = { fr, ar };
-
-export function t(dict: Dict, key: keyof Dict, vars?: Record<string, string | number>) {
-  let s = dict[key];
-  if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, String(v));
-  return s;
-}
-
-export function loc<T extends Record<string, unknown>>(
-  obj: T,
-  field: string,
-  lang: Lang,
-): string {
-  const ar = obj[`${field}Ar`];
-  if (lang === "ar" && typeof ar === "string" && ar.trim()) return ar;
-  const v = obj[field];
-  return typeof v === "string" ? v : "";
-}
-```
-
 ### src/lib/lang.ts · signatures only
 ```ts
 import { cookies } from "next/headers";
@@ -1357,6 +904,103 @@ const key = () => process.env.AUTH_SECRET || "dev-only-insecure-secret-change-me
 export function signOrderToken(number: string) { … }
 
 export function verifyOrderToken(number: string, token: string | undefined) { … }
+```
+
+### src/lib/product-preview.ts · signatures only
+```ts
+export type Model3DArchetype =
+  | "salon"
+  | "sofa"
+  | "armchair"
+  | "bed"
+  | "dining-table"
+  | "coffee-table"
+  | "lamp"
+  | "mirror";
+
+export type SwatchSpec = {
+  hex: string;
+  accentHex: string;
+  roughness: number;
+  sheen: number;
+};
+
+const COLOR_MAP: Record<string, SwatchSpec> = {
+  "beige sable": { hex: "#d6c5ae", accentHex: "#8c6b48", roughness: 0.86, sheen: 0.4 },
+  beige: { hex: "#d9cbb7", accentHex: "#9b7a54", roughness: 0.85, sheen: 0.35 },
+  ecru: { hex: "#ece5d8", accentHex: "#a98c68", roughness: 0.9, sheen: 0.45 },
+  "ecru & noir": { hex: "#e8e0d2", accentHex: "#2a2520", roughness: 0.92, sheen: 0.3 },
+  "blanc casse": { hex: "#f1ece2", accentHex: "#b39672", roughness: 0.92, sheen: 0.5 },
+  blanc: { hex: "#f4f1ea", accentHex: "#c9b89e", roughness: 0.85, sheen: 0.35 },
+  "gris perle": { hex: "#c2beb7", accentHex: "#6f6a63", roughness: 0.84, sheen: 0.45 },
+  "gris clair": { hex: "#c8c4bc", accentHex: "#7c756c", roughness: 0.82, sheen: 0.5 },
+  "gris anthracite": { hex: "#434240", accentHex: "#9b8462", roughness: 0.84, sheen: 0.5 },
+  "vert olive": { hex: "#61684c", accentHex: "#c5a87a", roughness: 0.82, sheen: 0.55 },
+  "vert sauge": { hex: "#7d927c", accentHex: "#c89b6e", roughness: 0.84, sheen: 0.5 },
+  "vert emeraude": { hex: "#285947", accentHex: "#cfa45b", roughness: 0.72, sheen: 0.75 },
+  vert: { hex: "#5a7257", accentHex: "#c9a66b", roughness: 0.8, sheen: 0.55 },
+  terracotta: { hex: "#b4623e", accentHex: "#e1ccb1", roughness: 0.83, sheen: 0.55 },
+  caramel: { hex: "#a96e40", accentHex: "#e6d8c3", roughness: 0.78, sheen: 0.45 },
+  camel: { hex: "#b57b46", accentHex: "#5d3a1e", roughness: 0.65, sheen: 0.35 },
+  bordeaux: { hex: "#6f2730", accentHex: "#cfa25c", roughness: 0.72, sheen: 0.75 },
+  "bleu nuit": { hex: "#233349", accentHex: "#d1a85f", roughness: 0.74, sheen: 0.75 },
+  "bleu canard": { hex: "#2a5c68", accentHex: "#d4ae6a", roughness: 0.75, sheen: 0.7 },
+  bleu: { hex: "#35557a", accentHex: "#e2d4bf", roughness: 0.78, sheen: 0.5 },
+  or: { hex: "#c59d52", accentHex: "#533c1b", roughness: 0.32, sheen: 0.3 },
+  moutarde: { hex: "#c49431", accentHex: "#5b4827", roughness: 0.76, sheen: 0.65 },
+  "rose poudre": { hex: "#cfa6a0", accentHex: "#8d6b5e", roughness: 0.82, sheen: 0.55 },
+  "chene naturel": { hex: "#b99264", accentHex: "#6f5032", roughness: 0.65, sheen: 0.2 },
+  noyer: { hex: "#5e402b", accentHex: "#c49a5d", roughness: 0.58, sheen: 0.2 },
+  naturel: { hex: "#c7a373", accentHex: "#7b5a36", roughness: 0.8, sheen: 0.2 },
+  noir: { hex: "#282522", accentHex: "#c29b58", roughness: 0.72, sheen: 0.35 },
+  "cuivre brosse": { hex: "#b87344", accentHex: "#442a1b", roughness: 0.3, sheen: 0.2 },
+  "laiton dore": { hex: "#c9a050", accentHex: "#3e3120", roughness: 0.28, sheen: 0.2 },
+  travertin: { hex: "#d8cbb8", accentHex: "#9e8b73", roughness: 0.76, sheen: 0.15 },
+};
+
+function normalizeKey(input: string): string { … }
+
+export function resolveColorSpec(colorName?: string | null): SwatchSpec { … }
+
+export function resolveColorHex(colorName?: string | null): string { … }
+
+const VALID_ARCHETYPES: readonly Model3DArchetype[] = [
+  "salon",
+  "sofa",
+  "armchair",
+  "bed",
+  "dining-table",
+  "coffee-table",
+  "lamp",
+  "mirror",
+];
+
+export function resolveModelArchetype(input: {
+  model3d?: string | null;
+  slug?: string | null;
+  name?: string | null;
+  categorySlug?: string | null;
+}): Model3DArchetype { … }
+
+export type CartSummaryInput = {
+  items: { price: number; qty: number }[];
+  shippingFee: number;
+  freeShippingThreshold: number;
+  discount?: number;
+};
+
+export function computeCartSummary({
+  items,
+  shippingFee,
+  freeShippingThreshold,
+  discount = 0,
+}: CartSummaryInput) { … }
+
+export function getMobileStickyRatio(
+  viewportHeight: number,
+  topBarHeight = 52,
+  bottomBarHeight = 60,
+): number { … }
 ```
 
 ### src/lib/session.ts · signatures only
@@ -1444,14 +1088,12 @@ export const DEFAULT_SETTINGS: StoreSettings = {
     "Salons, canapés et objets de décoration choisis avec soin pour donner du caractère à chaque pièce de votre maison.",
   heroSubtitleAr:
     "صالونات، كنابات وقطع ديكور مختارة بعناية لتمنح كل ركن في بيتك طابعاً خاصاً.",
-  heroImage:
-    "https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=2000&q=80",
+  heroImage: "/media/images/hero-salon.jpg",
   promoTitle: "Jusqu'à -30% sur les salons",
   promoTitleAr: "تخفيضات تصل إلى 30% على الصالونات",
   promoText: "Une sélection de pièces phares à prix doux, pour une durée limitée.",
   promoTextAr: "تشكيلة من أجمل القطع بأثمنة مناسبة، لفترة محدودة.",
-  promoImage:
-    "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1600&q=80",
+  promoImage: "/media/images/velvet-sofa.jpg",
   promoLink: "/boutique?promo=1",
   aboutTitle: "Une maison qui vous ressemble",
   aboutTitleAr: "بيت يشبهك",
@@ -1459,8 +1101,7 @@ export const DEFAULT_SETTINGS: StoreSettings = {
     "Chez Azizi Home, nous sélectionnons des meubles et des objets de décoration qui allient confort, qualité et élégance. Notre équipe vous accompagne du choix jusqu'à la livraison, partout au Maroc.",
   aboutTextAr:
     "في Azizi Home، نختار أثاثاً وقطع ديكور تجمع بين الراحة والجودة والأناقة. فريقنا يرافقك من الاختيار حتى التوصيل، في جميع أنحاء المغرب.",
-  aboutImage:
-    "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1600&q=80",
+  aboutImage: "/media/images/travertine-decor.jpg",
   shippingFee: 49,
   freeShippingThreshold: 3000,
   deliveryDelay: "24h à 72h selon la ville",
@@ -1509,5 +1150,51 @@ export const UPLOAD_DIR = process.env.UPLOAD_DIR
   ? path.resolve( process.env.UPLOAD_DIR)
   : path.join(process.cwd(), "uploads");
 ```
+
+### src/lib/three/furniture-models.ts · signatures only
+```ts
+import * as THREE from "three";
+import type { Model3DArchetype, SwatchSpec } from "@/lib/product-preview";
+import type { ProceduralTextureSet } from "./procedural-textures";
+
+export type BuiltFurniture = {
+  group: THREE.Group;
+  primaryMaterials: THREE.MeshPhysicalMaterial[];
+  accentMaterials: THREE.MeshPhysicalMaterial[];
+  explodableParts: { mesh: THREE.Object3D; restY: number; liftY: number }[];
+  defaultCamera: [number, number, number];
+  defaultTarget: [number, number, number];
+  dispose: () => void;
+};
+
+function createRoundedBoxGeo(w: number, h: number, d: number, r = 0.04, bevel = 0.025) { … }
+
+export function buildFurnitureModel(
+  archetype: Model3DArchetype,
+  swatch: SwatchSpec,
+  textures: ProceduralTextureSet,
+  isSoftwareGl: boolean,
+): BuiltFurniture { … }
+```
+
+### src/lib/three/procedural-textures.ts · signatures only
+```ts
+import * as THREE from "three";
+
+export type ProceduralTextureSet = {
+  fabricBump: THREE.CanvasTexture;
+  woodMap: THREE.CanvasTexture;
+  woodBump: THREE.CanvasTexture;
+  travertineMap: THREE.CanvasTexture;
+  travertineBump: THREE.CanvasTexture;
+  rugMap: THREE.CanvasTexture;
+  contactShadowMap: THREE.CanvasTexture;
+  dispose: () => void;
+};
+
+function makeCanvas(w: number, h: number) { … }
+
+export function createProceduralTextures(maxAnisotropy: number): ProceduralTextureSet { … }
+```
 ## Not included
-- omitted (budget): 58 files — see `[omitted]` in Structure
+- omitted (budget): 74 files — see `[omitted]` in Structure
