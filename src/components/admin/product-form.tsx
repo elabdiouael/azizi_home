@@ -6,6 +6,7 @@ import { Loader2, X } from "lucide-react";
 import type { Category, Product } from "@/db/schema";
 import { saveProduct, type ActionState } from "@/app/actions/admin";
 import { ImagesField } from "./image-uploader";
+import { Studio3DField } from "./studio-3d-field";
 import { abtnGhost, abtnPrimary } from "./ui";
 
 function ColorsField({ initial }: { initial: string[] }) {
@@ -49,6 +50,8 @@ function ColorsField({ initial }: { initial: string[] }) {
 export function ProductForm({ product, categories }: { product?: Product; categories: Category[] }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(saveProduct, null);
   const [tab, setTab] = useState<"fr" | "ar">("fr");
+  const [liveImages, setLiveImages] = useState<string[]>(product?.images ?? []);
+  const [liveName, setLiveName] = useState<string>(product?.name ?? "");
 
   return (
     <form action={action} className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
@@ -68,7 +71,14 @@ export function ProductForm({ product, categories }: { product?: Product; catego
           <div className={tab === "fr" ? "space-y-4" : "hidden"}>
             <label className="block">
               <span className="admin-label">Nom du produit *</span>
-              <input name="name" required defaultValue={product?.name} className="admin-input" placeholder="Ex : Canapé d'angle Oslo" />
+              <input
+                name="name"
+                required
+                defaultValue={product?.name}
+                onChange={(e) => setLiveName(e.target.value)}
+                className="admin-input"
+                placeholder="Ex : Canapé d'angle Oslo"
+              />
             </label>
             <label className="block">
               <span className="admin-label">Description</span>
@@ -90,8 +100,16 @@ export function ProductForm({ product, categories }: { product?: Product; catego
 
         <div className="admin-card p-5">
           <h2 className="mb-4 font-semibold">Photos</h2>
-          <ImagesField name="images" initial={product?.images ?? []} />
+          <ImagesField name="images" initial={product?.images ?? []} onChange={setLiveImages} />
         </div>
+
+        <Studio3DField
+          images={liveImages}
+          initialVideoUrl={product?.videoUrl}
+          initialModel3dUrl={product?.model3dUrl}
+          initialSpinFrames={product?.spinFrames}
+          productName={liveName}
+        />
 
         <div className="admin-card grid gap-4 p-5 sm:grid-cols-2">
           <h2 className="font-semibold sm:col-span-2">Caractéristiques</h2>
@@ -107,24 +125,6 @@ export function ProductForm({ product, categories }: { product?: Product; catego
             <span className="admin-label">Couleurs / variantes</span>
             <ColorsField initial={product?.colors ?? []} />
           </div>
-          <label>
-            <span className="admin-label">Vidéo showroom (URL)</span>
-            <input name="videoUrl" defaultValue={product?.videoUrl ?? ""} className="admin-input" placeholder="/media/videos/salon-reel.mp4" />
-          </label>
-          <label>
-            <span className="admin-label">Modèle 3D interactif</span>
-            <select name="model3d" defaultValue={product?.model3d ?? ""} className="admin-input">
-              <option value="">Automatique</option>
-              <option value="salon">Salon marocain</option>
-              <option value="sofa">Canapé moderne</option>
-              <option value="armchair">Fauteuil / Chaise</option>
-              <option value="bed">Lit capitonné</option>
-              <option value="dining-table">Table à manger</option>
-              <option value="coffee-table">Table basse Travertin</option>
-              <option value="lamp">Luminaire / Lanterne</option>
-              <option value="mirror">Miroir / Décoration</option>
-            </select>
-          </label>
         </div>
       </div>
 

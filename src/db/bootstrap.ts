@@ -93,6 +93,8 @@ const SCHEMA_STATEMENTS = [
     images text DEFAULT '[]' NOT NULL,
     video_url text,
     model_3d text,
+    model_3d_url text,
+    spin_frames text DEFAULT '[]' NOT NULL,
     colors text DEFAULT '[]' NOT NULL,
     dimensions text,
     material text,
@@ -154,6 +156,12 @@ export async function bootstrapDatabase(
   if (!existingCols.has("model_3d")) {
     await targetClient.execute("ALTER TABLE products ADD COLUMN model_3d text");
     upgradedProductsSchema = true;
+  }
+  if (!existingCols.has("model_3d_url")) {
+    await targetClient.execute("ALTER TABLE products ADD COLUMN model_3d_url text");
+  }
+  if (!existingCols.has("spin_frames")) {
+    await targetClient.execute("ALTER TABLE products ADD COLUMN spin_frames text DEFAULT '[]' NOT NULL");
   }
 
   // 3. Ensure default admin exists

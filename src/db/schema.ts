@@ -45,6 +45,8 @@ export const products = sqliteTable(
     images: text("images", { mode: "json" }).$type<string[]>().notNull().default([]),
     videoUrl: text("video_url"),
     model3d: text("model_3d"),
+    model3dUrl: text("model_3d_url"),
+    spinFrames: text("spin_frames", { mode: "json" }).$type<string[]>().notNull().default([]),
     colors: text("colors", { mode: "json" }).$type<string[]>().notNull().default([]),
     dimensions: text("dimensions"),
     material: text("material"),

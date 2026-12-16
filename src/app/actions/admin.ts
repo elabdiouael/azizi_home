@@ -11,6 +11,7 @@ import { requireAdmin } from "@/lib/auth";
 import { slugify } from "@/lib/format";
 import { DEFAULT_SETTINGS, saveSettings as persistSettings, type StoreSettings } from "@/lib/settings";
 import { RELEASED_STATUSES } from "@/lib/order-status";
+import { sanitizeMediaUrl } from "@/lib/three/photo-depth-engine";
 
 export type ActionState = { ok?: boolean; error?: string; message?: string } | null;
 
@@ -53,11 +54,21 @@ export async function saveProduct(_: ActionState, fd: FormData): Promise<ActionS
 
   let images: string[] = [];
   let colors: string[] = [];
+  let spinFrames: string[] = [];
   try {
     images = JSON.parse(str(fd, "images") || "[]");
     colors = JSON.parse(str(fd, "colors") || "[]");
+    spinFrames = JSON.parse(str(fd, "spinFrames") || "[]");
   } catch {}
   const compare = intOrNull(str(fd, "compareAtPrice"));
+  const safeImages = (Array.isArray(images) ? images : [])
+    .map((x) => sanitizeMediaUrl(typeof x === "string" ? x : null))
+    .filter((x): x is string => Boolean(x))
+    .slice(0, 12);
+  const safeSpinFrames = (Array.isArray(spinFrames) ? spinFrames : [])
+    .map((x) => sanitizeMediaUrl(typeof x === "string" ? x : null))
+    .filter((x): x is string => Boolean(x))
+    .slice(0, 36);
   const values = {
     name,
     nameAr: str(fd, "nameAr") || null,
@@ -68,10 +79,12 @@ export async function saveProduct(_: ActionState, fd: FormData): Promise<ActionS
     stock,
     sku: str(fd, "sku") || null,
     categoryId: Number(str(fd, "categoryId")) || null,
-    images: images.filter((x) => typeof x === "string" && x).slice(0, 12),
-    videoUrl: str(fd, "videoUrl") || null,
+    images: safeImages,
+    videoUrl: sanitizeMediaUrl(str(fd, "videoUrl")),
     model3d: str(fd, "model3d") || null,
-    colors: colors.filter((x) => typeof x === "string" && x).slice(0, 20),
+    model3dUrl: sanitizeMediaUrl(str(fd, "model3dUrl")),
+    spinFrames: safeSpinFrames,
+    colors: (Array.isArray(colors) ? colors : []).filter((x) => typeof x === "string" && x).slice(0, 20),
     dimensions: str(fd, "dimensions") || null,
     material: str(fd, "material") || null,
     featured: fd.get("featured") === "on",

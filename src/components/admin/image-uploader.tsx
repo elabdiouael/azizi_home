@@ -14,19 +14,33 @@ async function uploadFiles(files: FileList | File[]): Promise<string[]> {
 }
 
 /** Multiple images, stored as JSON in a hidden input. */
-export function ImagesField({ name, initial = [] }: { name: string; initial?: string[] }) {
+export function ImagesField({
+  name,
+  initial = [],
+  onChange,
+}: {
+  name: string;
+  initial?: string[];
+  onChange?: (images: string[]) => void;
+}) {
   const [images, setImages] = useState<string[]>(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [drag, setDrag] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
+  const updateImages = (updater: (prev: string[]) => string[]) => {
+    const next = updater(images);
+    setImages(next);
+    onChange?.(next);
+  };
+
   const add = async (files: FileList | File[]) => {
     setError(null);
     setBusy(true);
     try {
       const urls = await uploadFiles(files);
-      setImages((prev) => [...prev, ...urls].slice(0, 12));
+      updateImages((prev) => [...prev, ...urls].slice(0, 12));
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -36,11 +50,13 @@ export function ImagesField({ name, initial = [] }: { name: string; initial?: st
 
   const addUrl = () => {
     const url = prompt("Coller l'adresse (URL) de l'image :");
-    if (url && /^(https?:\/\/|\/)/.test(url.trim())) setImages((p) => [...p, url.trim()]);
+    if (url && /^(https?:\/\/|\/)/.test(url.trim())) {
+      updateImages((p) => [...p, url.trim()].slice(0, 12));
+    }
   };
 
   const move = (i: number, dir: -1 | 1) =>
-    setImages((prev) => {
+    updateImages((prev) => {
       const next = [...prev];
       const j = i + dir;
       if (j < 0 || j >= next.length) return prev;
@@ -69,7 +85,7 @@ export function ImagesField({ name, initial = [] }: { name: string; initial?: st
                   <ArrowRight className="size-3.5" />
                 </button>
               </div>
-              <button type="button" onClick={() => setImages((p) => p.filter((_, k) => k !== i))} className="grid size-7 place-items-center rounded-md bg-white/90 text-rose-600" aria-label="Retirer">
+              <button type="button" onClick={() => updateImages((p) => p.filter((_, k) => k !== i))} className="grid size-7 place-items-center rounded-md bg-white/90 text-rose-600" aria-label="Retirer">
                 <X className="size-3.5" />
               </button>
             </div>

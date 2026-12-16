@@ -145,6 +145,10 @@ export function HeroStage({
           <div className="absolute inset-0 size-full animate-fade-in">
             <Furniture3DViewer
               archetype={archetype}
+              images={spotlight?.images?.length ? spotlight.images : [heroImage]}
+              videoUrl={spotlight?.videoUrl || "/media/videos/salon-reel.mp4"}
+              model3dUrl={spotlight?.model3dUrl ?? null}
+              spinFrames={spotlight?.spinFrames ?? []}
               colorName={color}
               dict={dict}
               title={spotlightName}

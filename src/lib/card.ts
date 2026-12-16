@@ -10,6 +10,8 @@ export type CardProduct = {
   images: string[];
   videoUrl?: string | null;
   model3d?: string | null;
+  model3dUrl?: string | null;
+  spinFrames?: string[];
   colors: string[];
   dimensions?: string | null;
   material?: string | null;
@@ -31,6 +33,8 @@ export function toCard(p: CardProduct): CardProduct {
     images: p.images,
     videoUrl: p.videoUrl ?? null,
     model3d: p.model3d ?? null,
+    model3dUrl: p.model3dUrl ?? null,
+    spinFrames: Array.isArray(p.spinFrames) ? p.spinFrames : [],
     colors: p.colors,
     dimensions: p.dimensions ?? null,
     material: p.material ?? null,

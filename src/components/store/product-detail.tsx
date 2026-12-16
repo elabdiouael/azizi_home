@@ -40,6 +40,8 @@ export type DetailProduct = {
   categoryName: string | null;
   videoUrl?: string | null;
   model3d?: string | null;
+  model3dUrl?: string | null;
+  spinFrames?: string[];
 };
 
 type MediaTab = "photos" | "video" | "3d";
@@ -49,6 +51,8 @@ export function ProductGallery({
   name,
   videoUrl,
   model3d,
+  model3dUrl,
+  spinFrames,
   slug,
   selectedColor,
   mode: controlledMode,
@@ -58,6 +62,8 @@ export function ProductGallery({
   name: string;
   videoUrl?: string | null;
   model3d?: string | null;
+  model3dUrl?: string | null;
+  spinFrames?: string[];
   slug?: string;
   selectedColor?: string | null;
   mode?: MediaTab;
@@ -173,6 +179,10 @@ export function ProductGallery({
           <div className="absolute inset-0 size-full">
             <Furniture3DViewer
               archetype={archetype}
+              images={images}
+              videoUrl={videoUrl}
+              model3dUrl={model3dUrl ?? null}
+              spinFrames={spinFrames ?? []}
               colorName={selectedColor}
               dict={dict}
               title={name}
@@ -472,6 +482,8 @@ export function ProductExperience({ product }: { product: DetailProduct }) {
           name={product.name}
           videoUrl={product.videoUrl}
           model3d={product.model3d}
+          model3dUrl={product.model3dUrl}
+          spinFrames={product.spinFrames}
           slug={product.slug}
           selectedColor={selectedColor}
           mode={mediaMode}

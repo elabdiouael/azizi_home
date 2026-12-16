@@ -606,6 +606,8 @@ export function buildFallbackCatalog(): { categories: Category[]; products: Prod
       images: p.images,
       videoUrl: p.videoUrl,
       model3d: p.model3d,
+      model3dUrl: null,
+      spinFrames: [],
       colors: p.colors ?? [],
       dimensions: p.dimensions ?? null,
       material: p.material ?? null,

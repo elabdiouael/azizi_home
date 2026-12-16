@@ -134,6 +134,8 @@ test("bootstrapDatabase upgrades a legacy 0000_init database missing video_url a
     assert.equal(rows[0].slug, "salon-marocain-moderne-lina");
     assert.equal(rows[0].videoUrl, "/media/videos/salon-reel.mp4");
     assert.equal(rows[0].model3d, "salon");
+    assert.equal(rows[0].model3dUrl, null);
+    assert.deepEqual(rows[0].spinFrames, []);
   } finally {
     client.close();
     if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile);

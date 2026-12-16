@@ -77,6 +77,8 @@ export default async function ProductPage({ params }: PageProps<"/produit/[slug]
           categoryName: category ? loc(category, "name", lang) : null,
           videoUrl: p.videoUrl,
           model3d: p.model3d,
+          model3dUrl: p.model3dUrl,
+          spinFrames: p.spinFrames,
         }}
       />
 

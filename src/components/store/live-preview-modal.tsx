@@ -164,6 +164,10 @@ export function LivePreviewModal() {
               <div className="absolute inset-0 size-full animate-fade-in">
                 <Furniture3DViewer
                   archetype={archetype}
+                  images={p.images}
+                  videoUrl={p.videoUrl}
+                  model3dUrl={p.model3dUrl ?? null}
+                  spinFrames={p.spinFrames ?? []}
                   colorName={selectedColor}
                   dict={dict}
                   title={name}
