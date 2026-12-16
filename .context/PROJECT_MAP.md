@@ -1,11 +1,11 @@
 # Project: azizi_home
-_llm_extractor v3.0 · 2026-12-16 15:15 · 36 files · ~12,232 tokens_
+_llm_extractor v3.0 · 2026-12-16 16:29 · 36 files · ~11,439 tokens_
 
 > **How to read:** comments and import/using/package lines are stripped; files marked `[sig]` show signatures only: `{ … }` / `...` = body omitted; `[omitted]` = exists in the project but left out (token budget); `***` = redacted secret.
 
 ## Overview
 **Stack:** Next.js 16, React 19, Three.js, Tailwind, Drizzle, TypeScript, Zod
-**Files:** tsx 68, ts 43, json 4, md 3, sql 2, bash 1, js 1, yaml 1, css 1
+**Files:** tsx 68, ts 44, json 4, md 3, sql 2, bash 1, js 1, yaml 1, css 1
 **Manifests:**
 - `package.json` — scripts: dev=`next dev` | build=`next build` | start=`next start` | lint=`eslint` | setup=`tsx scripts/setup.ts` | db:generate=`drizzle-kit generate` | typecheck=`tsc --noEmit` · deps: @libsql/client@0.18.0, @types/three@0.187.0, @vercel/blob@2.9.0, bcryptjs@3.0.3, drizzle-orm@0.45.4, jose@6.3.1, lucide-react@1.92.0, next@16.5.1, react@19.3.1, react-dom@19.3.1, three@0.187.0, zod@4.6.7 · devDeps: @tailwindcss/turbopack, @types/bcryptjs, @types/node, @types/react, @types/react-dom, drizzle-kit, eslint, eslint-config-next, tailwindcss, tsx, typescript
 
@@ -72,6 +72,7 @@ azizi_home/
     lib/
       three/
         furniture-models.ts [sig]
+        photo-projection-shader.ts [sig]
         procedural-textures.ts [sig]
         photo-depth-engine.ts [omitted]
         photo-material-extractor.ts [omitted]
@@ -85,13 +86,12 @@ azizi_home/
       lang.ts [sig]
       order-status.ts
       order-token.ts [sig]
-      product-preview.ts [sig]
       runtime-config.ts [sig]
       session.ts [sig]
       settings-defaults.ts
       settings.ts [sig]
       uploads.ts
-      … +5 files omitted
+      … +6 files omitted
     proxy.ts [omitted]
   README.md
   drizzle.config.ts
@@ -966,103 +966,6 @@ export function signOrderToken(number: string) { … }
 export function verifyOrderToken(number: string, token: string | undefined) { … }
 ```
 
-### src/lib/product-preview.ts · signatures only
-```ts
-export type Model3DArchetype =
-  | "salon"
-  | "sofa"
-  | "armchair"
-  | "bed"
-  | "dining-table"
-  | "coffee-table"
-  | "lamp"
-  | "mirror";
-
-export type SwatchSpec = {
-  hex: string;
-  accentHex: string;
-  roughness: number;
-  sheen: number;
-};
-
-const COLOR_MAP: Record<string, SwatchSpec> = {
-  "beige sable": { hex: "#d6c5ae", accentHex: "#8c6b48", roughness: 0.86, sheen: 0.4 },
-  beige: { hex: "#d9cbb7", accentHex: "#9b7a54", roughness: 0.85, sheen: 0.35 },
-  ecru: { hex: "#ece5d8", accentHex: "#a98c68", roughness: 0.9, sheen: 0.45 },
-  "ecru & noir": { hex: "#e8e0d2", accentHex: "#2a2520", roughness: 0.92, sheen: 0.3 },
-  "blanc casse": { hex: "#f1ece2", accentHex: "#b39672", roughness: 0.92, sheen: 0.5 },
-  blanc: { hex: "#f4f1ea", accentHex: "#c9b89e", roughness: 0.85, sheen: 0.35 },
-  "gris perle": { hex: "#c2beb7", accentHex: "#6f6a63", roughness: 0.84, sheen: 0.45 },
-  "gris clair": { hex: "#c8c4bc", accentHex: "#7c756c", roughness: 0.82, sheen: 0.5 },
-  "gris anthracite": { hex: "#434240", accentHex: "#9b8462", roughness: 0.84, sheen: 0.5 },
-  "vert olive": { hex: "#61684c", accentHex: "#c5a87a", roughness: 0.82, sheen: 0.55 },
-  "vert sauge": { hex: "#7d927c", accentHex: "#c89b6e", roughness: 0.84, sheen: 0.5 },
-  "vert emeraude": { hex: "#285947", accentHex: "#cfa45b", roughness: 0.72, sheen: 0.75 },
-  vert: { hex: "#5a7257", accentHex: "#c9a66b", roughness: 0.8, sheen: 0.55 },
-  terracotta: { hex: "#b4623e", accentHex: "#e1ccb1", roughness: 0.83, sheen: 0.55 },
-  caramel: { hex: "#a96e40", accentHex: "#e6d8c3", roughness: 0.78, sheen: 0.45 },
-  camel: { hex: "#b57b46", accentHex: "#5d3a1e", roughness: 0.65, sheen: 0.35 },
-  bordeaux: { hex: "#6f2730", accentHex: "#cfa25c", roughness: 0.72, sheen: 0.75 },
-  "bleu nuit": { hex: "#233349", accentHex: "#d1a85f", roughness: 0.74, sheen: 0.75 },
-  "bleu canard": { hex: "#2a5c68", accentHex: "#d4ae6a", roughness: 0.75, sheen: 0.7 },
-  bleu: { hex: "#35557a", accentHex: "#e2d4bf", roughness: 0.78, sheen: 0.5 },
-  or: { hex: "#c59d52", accentHex: "#533c1b", roughness: 0.32, sheen: 0.3 },
-  moutarde: { hex: "#c49431", accentHex: "#5b4827", roughness: 0.76, sheen: 0.65 },
-  "rose poudre": { hex: "#cfa6a0", accentHex: "#8d6b5e", roughness: 0.82, sheen: 0.55 },
-  "chene naturel": { hex: "#b99264", accentHex: "#6f5032", roughness: 0.65, sheen: 0.2 },
-  noyer: { hex: "#5e402b", accentHex: "#c49a5d", roughness: 0.58, sheen: 0.2 },
-  naturel: { hex: "#c7a373", accentHex: "#7b5a36", roughness: 0.8, sheen: 0.2 },
-  noir: { hex: "#282522", accentHex: "#c29b58", roughness: 0.72, sheen: 0.35 },
-  "cuivre brosse": { hex: "#b87344", accentHex: "#442a1b", roughness: 0.3, sheen: 0.2 },
-  "laiton dore": { hex: "#c9a050", accentHex: "#3e3120", roughness: 0.28, sheen: 0.2 },
-  travertin: { hex: "#d8cbb8", accentHex: "#9e8b73", roughness: 0.76, sheen: 0.15 },
-};
-
-function normalizeKey(input: string): string { … }
-
-export function resolveColorSpec(colorName?: string | null): SwatchSpec { … }
-
-export function resolveColorHex(colorName?: string | null): string { … }
-
-const VALID_ARCHETYPES: readonly Model3DArchetype[] = [
-  "salon",
-  "sofa",
-  "armchair",
-  "bed",
-  "dining-table",
-  "coffee-table",
-  "lamp",
-  "mirror",
-];
-
-export function resolveModelArchetype(input: {
-  model3d?: string | null;
-  slug?: string | null;
-  name?: string | null;
-  categorySlug?: string | null;
-}): Model3DArchetype { … }
-
-export type CartSummaryInput = {
-  items: { price: number; qty: number }[];
-  shippingFee: number;
-  freeShippingThreshold: number;
-  discount?: number;
-};
-
-export function computeCartSummary({
-  items,
-  shippingFee,
-  freeShippingThreshold,
-  discount = 0,
-}: CartSummaryInput) { … }
-
-export function getMobileStickyRatio(
-  viewportHeight: number,
-  topBarHeight = 52,
-  bottomBarHeight = 60,
-): number { … }
-```
-
 ### src/lib/runtime-config.ts · signatures only
 ```ts
 import path from "node:path";
@@ -1239,6 +1142,44 @@ export function buildFurnitureModel(
 ): BuiltFurniture { … }
 ```
 
+### src/lib/three/photo-projection-shader.ts · signatures only
+```ts
+import * as THREE from "three";
+import type { NormalizedBox } from "./photo-material-extractor";
+
+export type FittedProjection = {
+  viewProjMatrix: THREE.Matrix4;
+  camPos: THREE.Vector3;
+  uvScale: THREE.Vector2;
+  uvOffset: THREE.Vector2;
+};
+
+export type PhotoProjectionController = {
+  setSwatchOverride: (hex: string | null) => void;
+  setSelfIllum: (intensity: number) => void;
+  setWrapStrength: (strength: number) => void;
+  dispose: () => void;
+};
+
+export function computeFittedProjectionMatrix(
+  samplePoints: readonly THREE.Vector3[],
+  photoCamPos: [number, number, number],
+  photoTarget: [number, number, number],
+  fgBox: NormalizedBox,
+  fov = 34,
+): FittedProjection { … }
+
+export function attachPhotoProjectionWrapping(options: {
+  root: THREE.Group;
+  photoMap: THREE.Texture | null;
+  photoCamPos: [number, number, number];
+  photoTarget: [number, number, number];
+  fgBox: NormalizedBox;
+  baseLuminance: number;
+  initialSwatchHex?: string | null;
+}): PhotoProjectionController { … }
+```
+
 ### src/lib/three/procedural-textures.ts · signatures only
 ```ts
 import * as THREE from "three";
@@ -1259,4 +1200,4 @@ function makeCanvas(w: number, h: number) { … }
 export function createProceduralTextures(maxAnisotropy: number): ProceduralTextureSet { … }
 ```
 ## Not included
-- omitted (budget): 88 files — see `[omitted]` in Structure
+- omitted (budget): 89 files — see `[omitted]` in Structure
