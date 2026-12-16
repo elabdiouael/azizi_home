@@ -1,11 +1,11 @@
 # Project: azizi_home
-_llm_extractor v3.0 · 2026-12-16 17:09 · 41 files · ~12,461 tokens_
+_llm_extractor v3.0 · 2026-12-16 17:39 · 40 files · ~13,093 tokens_
 
 > **How to read:** comments and import/using/package lines are stripped; files marked `[sig]` show signatures only: `{ … }` / `...` = body omitted; `[omitted]` = exists in the project but left out (token budget); `***` = redacted secret.
 
 ## Overview
 **Stack:** Next.js 16, React 19, Three.js, Tailwind, Drizzle, TypeScript, Zod
-**Files:** tsx 89, ts 46, json 4, md 3, sql 2, bash 1, js 1, yaml 1, css 1
+**Files:** tsx 92, ts 48, json 4, md 3, sql 2, bash 1, js 1, yaml 1, css 1
 **Manifests:**
 - `package.json` — scripts: dev=`next dev` | build=`next build` | start=`next start` | lint=`eslint` | setup=`tsx scripts/setup.ts` | db:generate=`drizzle-kit generate` | typecheck=`tsc --noEmit` · deps: @libsql/client@0.18.0, @types/three@0.187.0, @vercel/blob@2.9.0, bcryptjs@3.0.3, drizzle-orm@0.45.4, jose@6.3.1, lucide-react@1.92.0, next@16.5.1, react@19.3.1, react-dom@19.3.1, three@0.187.0, zod@4.6.7 · devDeps: @tailwindcss/turbopack, @types/bcryptjs, @types/node, @types/react, @types/react-dom, drizzle-kit, eslint, eslint-config-next, tailwindcss, tsx, typescript
 
@@ -26,10 +26,8 @@ azizi_home/
         boutique/ (1 files omitted)
         commande/ (2 files omitted)
         contact/ (1 files omitted)
-        favoris/
-          page.tsx [sig]
-        produit/[slug]/
-          page.tsx [sig]
+        favoris/ (1 files omitted)
+        produit/[slug]/ (1 files omitted)
         suivi/
           page.tsx [sig]
         … +5 files omitted
@@ -54,6 +52,7 @@ azizi_home/
     components/
       admin/ (16 files omitted)
       cards/ (8 files omitted)
+      landing/ (2 files omitted)
       motion/ (1 files omitted)
       navbar/ (7 files omitted)
       store/
@@ -67,7 +66,7 @@ azizi_home/
         showroom-reels.tsx [sig]
         wishlist-view.tsx [sig]
         … +7 files omitted
-      three/ (1 files omitted)
+      three/ (2 files omitted)
       ui/ (6 files omitted)
       icons.tsx [omitted]
       smart-image.tsx [omitted]
@@ -78,9 +77,11 @@ azizi_home/
       seed-data.ts [omitted]
     lib/
       three/
+        ambient-bg-math.ts [sig]
         furniture-models.ts [sig]
         photo-projection-shader.ts [sig]
         procedural-textures.ts [sig]
+        ambient-bg-math.test.ts [omitted]
         photo-depth-engine.ts [omitted]
         photo-material-extractor.ts [omitted]
         photoreal-furniture.ts [omitted]
@@ -97,7 +98,7 @@ azizi_home/
       session.ts [sig]
       settings-defaults.ts
       settings.ts [sig]
-      ui-variants.ts [sig]
+      ui-variants.ts
       uploads.ts
       … +7 files omitted
     proxy.ts [omitted]
@@ -280,35 +281,6 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) { … }
-```
-
-### src/app/(store)/favoris/page.tsx · signatures only
-```tsx
-import { WishlistView } from "@/components/store/wishlist-view";
-import { getDict } from "@/lib/lang";
-
-export const metadata = { title: "Favoris", robots: { index: false } };
-
-export default async function WishlistPage() { … }
-```
-
-### src/app/(store)/produit/[slug]/page.tsx · signatures only
-```tsx
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import type { Metadata } from "next";
-import { getDict } from "@/lib/lang";
-import { getProductBySlug, getRelatedProducts } from "@/lib/data";
-import { ProductExperience } from "@/components/store/product-detail";
-import { ProductCard } from "@/components/store/product-card";
-import { Reveal } from "@/components/motion/reveal";
-import { toCard } from "@/lib/card";
-import { loc } from "@/lib/i18n";
-import { getSettings } from "@/lib/settings";
-
-export async function generateMetadata({ params }: PageProps<"/produit/[slug]">): Promise<Metadata> { … }
-
-export default async function ProductPage({ params }: PageProps<"/produit/[slug]">) { … }
 ```
 
 ### src/app/(store)/suivi/page.tsx · signatures only
@@ -1156,7 +1128,7 @@ export function shippingFor(subtotal: number, s: StoreSettings) { … }
 export function whatsappLink(number: string, text?: string) { … }
 ```
 
-### src/lib/ui-variants.ts · signatures only
+### src/lib/ui-variants.ts
 ```ts
 export type ButtonVariant = "primary" | "clay" | "outline" | "ghost" | "ivory" | "whatsapp";
 export type ButtonSize = "xs" | "sm" | "md" | "lg";
@@ -1171,49 +1143,82 @@ export function resolveProductBadge(input: {
   stock: number;
   discountPercent: number;
   isNew?: boolean;
-}): ProductBadgeState { … }
+}): ProductBadgeState {
+  if (input.stock <= 0) return { kind: "sold-out" };
+  if (input.discountPercent > 0) return { kind: "discount", percent: input.discountPercent };
+  if (input.isNew) return { kind: "new" };
+  return null;
+}
 
-export function formatEditorialIndex(index: number): string { … }
+export function formatEditorialIndex(index: number): string {
+  const n = Math.max(1, Math.floor(index) + 1);
+  return n < 10 ? `0${n}` : String(n);
+}
 
 export function getButtonVariantClasses(variant: ButtonVariant): {
   root: string;
   curtain: string;
+  orb: string;
+  sheen: string;
 } {
   switch (variant) {
     case "primary":
       return {
-        root: "border border-ink bg-ink text-cream hover:border-clay hover:text-white shadow-[0_10px_28px_-14px_rgb(20_18_16/0.5)] hover:shadow-[0_14px_34px_-12px_rgb(158_83_46/0.45)]",
+        root: "border border-ink/90 bg-ink bg-gradient-to-b from-[#24201C] to-[#141210] text-cream shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_14px_30px_-14px_rgba(20,18,16,0.58)] hover:border-clay hover:text-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_18px_36px_-12px_rgba(158,83,46,0.52)]",
         curtain: "bg-clay",
+        orb: "bg-cream/14 text-cream ring-1 ring-cream/20 group-hover/btn:bg-white group-hover/btn:text-clay group-hover/btn:ring-white/40",
+        sheen: "via-white/22",
       };
     case "clay":
       return {
-        root: "border border-clay bg-clay text-white hover:border-ink hover:text-cream shadow-[0_10px_28px_-14px_rgb(158_83_46/0.55)] hover:shadow-[0_14px_34px_-12px_rgb(20_18_16/0.45)]",
+        root: "border border-clay/90 bg-clay bg-gradient-to-b from-[#B5643A] to-[#954B27] text-white shadow-[inset_0_1px_0_rgba(255,244,232,0.28),0_16px_34px_-14px_rgba(158,83,46,0.62)] hover:border-ink hover:text-cream hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_18px_36px_-12px_rgba(20,18,16,0.55)]",
         curtain: "bg-ink",
+        orb: "bg-white/18 text-white ring-1 ring-white/28 group-hover/btn:bg-brass group-hover/btn:text-ink group-hover/btn:ring-brass",
+        sheen: "via-amber-100/28",
       };
     case "outline":
       return {
-        root: "border border-ink/22 bg-paper/75 text-ink hover:border-ink hover:text-cream",
+        root: "border border-ink/18 bg-paper/92 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_10px_24px_-16px_rgba(20,18,16,0.22)] hover:border-ink hover:text-cream hover:shadow-[0_16px_32px_-14px_rgba(20,18,16,0.42)]",
         curtain: "bg-ink",
+        orb: "bg-ink/[0.06] text-ink ring-1 ring-ink/12 group-hover/btn:bg-clay group-hover/btn:text-white group-hover/btn:ring-clay",
+        sheen: "via-brass/25",
       };
     case "ivory":
       return {
-        root: "border border-cream/80 bg-cream text-ink hover:border-clay hover:text-white shadow-[0_10px_28px_-14px_rgb(0_0_0/0.35)]",
+        root: "border border-cream/80 bg-paper text-ink shadow-[inset_0_1px_0_rgba(255,255,255,1),0_14px_30px_-14px_rgba(0,0,0,0.38)] hover:border-clay hover:text-white hover:shadow-[0_18px_36px_-12px_rgba(158,83,46,0.48)]",
         curtain: "bg-clay",
+        orb: "bg-ink/8 text-ink ring-1 ring-ink/12 group-hover/btn:bg-white group-hover/btn:text-clay group-hover/btn:ring-white/40",
+        sheen: "via-brass/30",
       };
     case "whatsapp":
       return {
-        root: "border border-[#1E9E4F] bg-[#1FA855] text-white hover:border-[#137238] hover:text-white shadow-[0_10px_26px_-14px_rgb(31_168_85/0.55)]",
-        curtain: "bg-[#137238]",
+        root: "border border-[#146B43] bg-[#146B43] bg-gradient-to-b from-[#1A8454] to-[#115E3C] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_14px_30px_-14px_rgba(17,94,60,0.58)] hover:border-[#0B3E27] hover:text-white hover:shadow-[0_18px_36px_-12px_rgba(11,62,39,0.58)]",
+        curtain: "bg-[#0B3E27]",
+        orb: "bg-white/16 text-white ring-1 ring-white/26 group-hover/btn:bg-white group-hover/btn:text-[#0F5A38] group-hover/btn:ring-white",
+        sheen: "via-emerald-100/24",
       };
     case "ghost":
       return {
-        root: "border border-transparent bg-transparent text-ink hover:border-ink/15 hover:text-ink",
+        root: "border border-transparent bg-transparent text-ink hover:border-ink/14 hover:text-ink",
         curtain: "bg-linen/90",
+        orb: "bg-ink/[0.06] text-ink group-hover/btn:bg-ink group-hover/btn:text-cream",
+        sheen: "via-white/30",
       };
   }
 }
 
-export function getButtonSizeClasses(size: ButtonSize): string { … }
+export function getButtonSizeClasses(size: ButtonSize): string {
+  switch (size) {
+    case "xs":
+      return "min-h-9 px-4 py-1.5 text-[11.5px] tracking-[0.06em]";
+    case "sm":
+      return "min-h-10 px-5 py-2 text-xs tracking-[0.06em]";
+    case "md":
+      return "min-h-12 px-5.5 py-2.5 text-[13px] tracking-[0.05em]";
+    case "lg":
+      return "min-h-[54px] px-6 py-3 text-[13.5px] tracking-[0.05em]";
+  }
+}
 ```
 
 ### src/lib/uploads.ts
@@ -1221,6 +1226,48 @@ export function getButtonSizeClasses(size: ButtonSize): string { … }
 import { resolveUploadDir } from "./runtime-config";
 
 export const UPLOAD_DIR = resolveUploadDir(process.env, process.cwd());
+```
+
+### src/lib/three/ambient-bg-math.ts · signatures only
+```ts
+export type AmbientQualityProfile = {
+  pixelRatio: number;
+  antialias: boolean;
+  particleCount: number;
+  archSegments: number;
+  ringSegments: number;
+  continuousLoop: boolean;
+};
+
+export type ParallaxPose = {
+  camX: number;
+  camY: number;
+  camZ: number;
+  lookX: number;
+  lookY: number;
+  groupRotY: number;
+  groupRotX: number;
+  scrollLiftY: number;
+};
+
+export function clamp(value: number, min: number, max: number): number { … }
+
+export function dampScalar(current: number, target: number, lambda: number, dt: number): number { … }
+
+export function resolveAmbientQuality(input: {
+  viewportWidth: number;
+  devicePixelRatio: number;
+  isSoftwareGl: boolean;
+  prefersReducedMotion: boolean;
+}): AmbientQualityProfile { … }
+
+export function computeParallaxPose(input: {
+  pointerX: number;
+  pointerY: number;
+  scrollProgress: number;
+  elapsed: number;
+  isMobile: boolean;
+}): ParallaxPose { … }
 ```
 
 ### src/lib/three/furniture-models.ts · signatures only
@@ -1307,4 +1354,4 @@ function makeCanvas(w: number, h: number) { … }
 export function createProceduralTextures(maxAnisotropy: number): ProceduralTextureSet { … }
 ```
 ## Not included
-- omitted (budget): 107 files — see `[omitted]` in Structure
+- omitted (budget): 113 files — see `[omitted]` in Structure
