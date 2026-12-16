@@ -4,6 +4,7 @@ import { z } from "zod";
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { db, schema } from "@/db";
+import { ensureDbReady } from "@/db/bootstrap";
 import { getSettings, shippingFor } from "@/lib/settings";
 import { evaluateCoupon, type CouponResult } from "@/lib/coupons";
 import { normalizePhone } from "@/lib/format";
@@ -41,6 +42,7 @@ export async function checkCoupon(code: string, subtotal: number): Promise<Coupo
 }
 
 export async function placeOrder(input: OrderInputType): Promise<PlaceOrderResult> {
+  await ensureDbReady();
   const parsed = OrderInput.safeParse(input);
   if (!parsed.success) {
     const field = parsed.error.issues[0]?.path[0];
@@ -155,6 +157,7 @@ export async function placeOrder(input: OrderInputType): Promise<PlaceOrderResul
 }
 
 export async function sendContactMessage(_: unknown, formData: FormData) {
+  await ensureDbReady();
   const schemaMsg = z.object({
     name: z.string().trim().min(2).max(120),
     phone: z.string().trim().max(30).optional(),

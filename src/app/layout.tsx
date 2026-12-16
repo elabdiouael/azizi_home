@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Manrope, Tajawal } from "next/font/google";
 import { getLang } from "@/lib/lang";
 import { getSettings } from "@/lib/settings";
+import { resolveMetadataBase } from "@/lib/runtime-config";
 import "./globals.css";
 
 const serif = Cormorant_Garamond({
@@ -24,9 +25,8 @@ const arabic = Tajawal({
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   return {
-    metadataBase: new URL(base),
+    metadataBase: resolveMetadataBase(process.env),
     title: {
       default: `${s.storeName} — Meubles & Décoration au Maroc`,
       template: `%s · ${s.storeName}`,

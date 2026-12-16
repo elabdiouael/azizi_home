@@ -1,11 +1,13 @@
 import { and, asc, desc, eq, gte, like, lte, notInArray, or, sql, type SQL } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { ensureDbReady } from "@/db/bootstrap";
 import type { OrderStatus } from "@/db/schema";
 
 const { orders, orderItems, products, messages } = schema;
 const VALID = notInArray(orders.status, ["cancelled", "returned"]);
 
 export async function getDashboard(days = 30) {
+  await ensureDbReady();
   const since = new Date(Date.now() - days * 86400_000);
   const prevSince = new Date(Date.now() - 2 * days * 86400_000);
 
@@ -85,6 +87,7 @@ export async function getDashboard(days = 30) {
 }
 
 export async function listOrders(opts: { status?: string; q?: string; page?: number }) {
+  await ensureDbReady();
   const where: SQL[] = [];
   if (opts.status && opts.status !== "all") where.push(eq(orders.status, opts.status as OrderStatus));
   if (opts.q) {
@@ -111,6 +114,7 @@ export async function listOrders(opts: { status?: string; q?: string; page?: num
 }
 
 export async function listCustomers(q?: string) {
+  await ensureDbReady();
   const cond = q
     ? or(like(orders.customerName, `%${q}%`), like(orders.phone, `%${q}%`), like(orders.city, `%${q}%`))
     : undefined;
@@ -131,6 +135,7 @@ export async function listCustomers(q?: string) {
 }
 
 export async function unreadMessagesCount() {
+  await ensureDbReady();
   const [{ n }] = await db
     .select({ n: sql<number>`count(*)`.mapWith(Number) })
     .from(messages)
@@ -139,6 +144,7 @@ export async function unreadMessagesCount() {
 }
 
 export async function newOrdersCount() {
+  await ensureDbReady();
   const [{ n }] = await db
     .select({ n: sql<number>`count(*)`.mapWith(Number) })
     .from(orders)

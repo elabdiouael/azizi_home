@@ -3,9 +3,11 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { cache } from "react";
 import { db, schema } from "@/db";
+import { ensureDbReady } from "@/db/bootstrap";
 import { SESSION_COOKIE, verifySession } from "./session";
 
 export const getAdmin = cache(async () => {
+  await ensureDbReady();
   const c = await cookies();
   const session = await verifySession(c.get(SESSION_COOKIE)?.value);
   if (!session) return null;

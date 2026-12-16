@@ -1,11 +1,13 @@
 import { eq, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { ensureDbReady } from "@/db/bootstrap";
 
 export type CouponResult =
   | { ok: true; code: string; discount: number; label: string }
   | { ok: false; error: string };
 
 export async function evaluateCoupon(rawCode: string, subtotal: number): Promise<CouponResult> {
+  await ensureDbReady();
   const code = rawCode.trim().toUpperCase();
   if (!code) return { ok: false, error: "Code vide" };
   const c = await db.query.coupons.findFirst({ where: eq(sql`upper(${schema.coupons.code})`, code) });

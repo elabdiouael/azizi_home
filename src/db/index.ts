@@ -3,22 +3,43 @@ import path from "node:path";
 import { createClient, type Client } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
 import * as schema from "./schema";
+import { resolveDatabaseAuthToken, resolveDatabaseUrl } from "../lib/runtime-config";
 
-const url = process.env.DATABASE_URL ?? "file:./data/azizi.db";
+function prepareClientUrl(initialUrl: string): string {
+  if (!initialUrl.startsWith("file:")) return initialUrl;
 
-// make sure the folder of a local SQLite file exists (first run)
-if (url.startsWith("file:")) {
-  const dir = path.dirname(url.slice("file:".length));
-  if (dir && dir !== "." && !fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  const filePath = initialUrl.slice("file:".length);
+  const dir = path.dirname(filePath);
+  if (dir && dir !== ".") {
+    try {
+      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+      return initialUrl;
+    } catch {
+      // Read-only deployment filesystem (e.g., Vercel /var/task): fall back to /tmp
+      try {
+        if (!fs.existsSync("/tmp")) fs.mkdirSync("/tmp", { recursive: true });
+        return "file:/tmp/azizi.db";
+      } catch {
+        return ":memory:";
+      }
+    }
+  }
+  return initialUrl;
 }
 
-const globalForDb = globalThis as unknown as { __libsql?: Client };
+const resolvedUrl = prepareClientUrl(resolveDatabaseUrl(process.env));
+
+const globalForDb = globalThis as unknown as { __libsql?: Client; __libsqlUrl?: string };
 
 const client =
   globalForDb.__libsql ??
-  createClient({ url, authToken: process.env.DATABASE_AUTH_TOKEN });
+  createClient({
+    url: resolvedUrl,
+    authToken: resolveDatabaseAuthToken(process.env),
+  });
 
-if (process.env.NODE_ENV !== "production") globalForDb.__libsql = client;
+globalForDb.__libsql = client;
+globalForDb.__libsqlUrl = resolvedUrl;
 
 export const db = drizzle(client, { schema });
-export { schema };
+export { client, resolvedUrl as databaseUrl, schema };

@@ -1,5 +1,3 @@
-import path from "node:path";
+import { resolveUploadDir } from "./runtime-config";
 
-export const UPLOAD_DIR = process.env.UPLOAD_DIR
-  ? path.resolve(/*turbopackIgnore: true*/ process.env.UPLOAD_DIR)
-  : path.join(process.cwd(), "uploads");
+export const UPLOAD_DIR = resolveUploadDir(process.env, process.cwd());

@@ -5,12 +5,14 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { db, schema } from "@/db";
+import { ensureDbReady } from "@/db/bootstrap";
 import { SESSION_COOKIE, SESSION_MAX_AGE, signSession } from "@/lib/session";
 
 // naive in-memory throttle against brute force (per server instance)
 const attempts = new Map<string, { n: number; until: number }>();
 
 export async function login(_: unknown, formData: FormData) {
+  await ensureDbReady();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
   const key = email;
