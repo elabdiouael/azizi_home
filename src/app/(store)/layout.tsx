@@ -53,9 +53,9 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
           target="_blank"
           rel="noreferrer"
           aria-label="WhatsApp"
-          className="wa-float fixed bottom-5 end-4 z-30 grid size-12 place-items-center rounded-full bg-[#25D366] text-white shadow-lg shadow-black/15 ring-4 ring-white/60 transition-all duration-300 hover:scale-105 active:scale-95 md:end-5 md:size-14"
+          className="wa-float group fixed bottom-5 end-4 z-30 grid size-12 place-items-center overflow-hidden border border-[#1a964a] bg-[#1fa855] text-white shadow-[0_14px_30px_-10px_rgb(20_18_16/0.35)] transition-all duration-300 ease-[var(--ease-soft)] hover:-translate-y-1 hover:border-ink hover:bg-ink active:scale-95 md:end-5 md:size-13"
         >
-          <WhatsAppIcon className="size-6 md:size-7" />
+          <WhatsAppIcon className="size-6 transition-transform duration-300 group-hover:scale-110" />
         </a>
       )}
     </StoreProvider>

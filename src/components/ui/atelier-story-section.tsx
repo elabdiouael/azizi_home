@@ -1,0 +1,102 @@
+import type { ComponentType } from "react";
+import { SmartImage } from "@/components/smart-image";
+import { AtelierButton } from "./button";
+
+type Pillar = {
+  icon: ComponentType<{ className?: string; strokeWidth?: number }>;
+  title: string;
+  sub: string;
+};
+
+export function AtelierStorySection({
+  eyebrow,
+  title,
+  text,
+  image,
+  storeName,
+  qualityLabel,
+  ctaLabel,
+  pillars,
+  rtl,
+}: {
+  eyebrow: string;
+  title: string;
+  text: string;
+  image: string;
+  storeName: string;
+  qualityLabel: string;
+  ctaLabel: string;
+  pillars: Pillar[];
+  rtl: boolean;
+}) {
+  return (
+    <section className="container-x pt-20 md:pt-28">
+      <div className="grid items-stretch gap-10 lg:grid-cols-[1.02fr_1fr] lg:gap-16">
+        {/* Left Framed Editorial Photography */}
+        <div className="group/story relative order-2 lg:order-1">
+          <div className="relative aspect-[4/5] h-full overflow-hidden border border-ink/12 bg-linen sm:aspect-square lg:min-h-[540px]">
+            <SmartImage
+              src={image}
+              alt={title}
+              label={storeName}
+              className="absolute inset-0 size-full transition-transform duration-[1100ms] ease-[var(--ease-soft)] group-hover/story:scale-[1.05]"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-4 border border-cream/25 transition-all duration-500 group-hover/story:inset-6 group-hover/story:border-cream/55"
+            />
+          </div>
+
+          {/* Architectural Signature Stamp that inverts on hover */}
+          <div className="absolute -bottom-5 end-4 hidden border border-ink/15 bg-paper px-6 py-5 text-ink shadow-lg transition-all duration-400 ease-[var(--ease-soft)] group-hover/story:-translate-y-1 group-hover/story:border-clay group-hover/story:bg-ink group-hover/story:text-cream sm:block md:-end-6">
+            <p className="font-display text-4xl font-medium leading-none tabular-nums text-clay transition-colors duration-300 group-hover/story:text-brass">
+              100%
+            </p>
+            <p className="mt-1.5 text-xs font-semibold tracking-[0.12em]">
+              {qualityLabel}
+            </p>
+          </div>
+        </div>
+
+        {/* Right Editorial Narrative + Hover-Inverting Pillars */}
+        <div className="order-1 flex flex-col justify-center lg:order-2">
+          <div className="mb-4 flex items-center gap-3 text-xs font-semibold tracking-[0.15em] text-clay">
+            <span aria-hidden="true" className="h-px w-8 bg-clay/60" />
+            <span>{eyebrow}</span>
+          </div>
+
+          <h2 className="text-balance font-display text-[2.45rem] font-medium leading-[1.02] tracking-[-0.015em] text-ink md:text-6xl">
+            {title}
+          </h2>
+
+          <p className="mt-5 text-[15.5px] leading-relaxed text-ink-soft md:mt-6 md:text-[17px]">
+            {text}
+          </p>
+
+          <ul className="mt-8 grid grid-cols-1 gap-px border border-ink/12 bg-ink/12 sm:grid-cols-2">
+            {pillars.map((pillar) => {
+              const Icon = pillar.icon;
+              return (
+                <li
+                  key={pillar.title}
+                  className="group/pillar flex items-center gap-3.5 bg-paper px-4 py-4 transition-colors duration-300 ease-[var(--ease-soft)] hover:bg-ink hover:text-cream"
+                >
+                  <span className="grid size-9 shrink-0 place-items-center border border-ink/12 bg-cream text-clay transition-all duration-300 group-hover/pillar:border-clay group-hover/pillar:bg-clay group-hover/pillar:text-white">
+                    <Icon className="size-4" strokeWidth={1.75} />
+                  </span>
+                  <span className="text-sm font-medium leading-snug">{pillar.title}</span>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="mt-9">
+            <AtelierButton href="/a-propos" variant="outline" size="md" arrow rtl={rtl}>
+              {ctaLabel}
+            </AtelierButton>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

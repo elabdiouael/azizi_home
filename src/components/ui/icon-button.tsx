@@ -1,0 +1,117 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+type Tone = "light" | "dark" | "glass" | "outline";
+
+const TONE_CLASSES: Record<Tone, { root: string; fill: string }> = {
+  light: {
+    root: "border border-ink/12 bg-paper text-ink hover:border-ink hover:text-cream",
+    fill: "bg-ink",
+  },
+  dark: {
+    root: "border border-ink bg-ink text-cream hover:border-clay hover:text-white",
+    fill: "bg-clay",
+  },
+  glass: {
+    root: "border border-ink/10 bg-paper/92 text-ink backdrop-blur-md hover:border-ink hover:text-cream",
+    fill: "bg-ink",
+  },
+  outline: {
+    root: "border border-cream/25 bg-transparent text-cream hover:border-clay hover:text-white",
+    fill: "bg-clay",
+  },
+};
+
+type BaseProps = {
+  children: ReactNode;
+  ariaLabel: string;
+  tone?: Tone;
+  active?: boolean;
+  badge?: number;
+  badgeKey?: number;
+  className?: string;
+  external?: boolean;
+};
+
+type IconButtonProps =
+  | (BaseProps & { href: string; onClick?: () => void })
+  | (BaseProps & { href?: undefined; onClick?: () => void; disabled?: boolean; ariaPressed?: boolean });
+
+export function AtelierIconButton(props: IconButtonProps) {
+  const {
+    children,
+    ariaLabel,
+    tone = "light",
+    active = false,
+    badge,
+    badgeKey,
+    className = "",
+  } = props;
+
+  const palette = TONE_CLASSES[tone];
+  const sharedClass = [
+    "group/ibtn relative grid size-10 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-[2px]",
+    "transition-all duration-300 ease-[var(--ease-soft)] hover:-translate-y-0.5 hover:rounded-none active:translate-y-0 active:scale-95",
+    active ? "border-clay bg-clay text-white" : palette.root,
+    className,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const inner = (
+    <>
+      {!active && (
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 translate-y-full transition-transform duration-300 ease-[var(--ease-soft)] group-hover/ibtn:translate-y-0 ${palette.fill}`}
+        />
+      )}
+      <span className="relative z-10 transition-transform duration-300 ease-[var(--ease-soft)] group-hover/ibtn:scale-110">
+        {children}
+      </span>
+      {badge !== undefined && badge > 0 && (
+        <span
+          key={badgeKey}
+          className="animate-badge-bump absolute end-1 top-1 z-20 grid min-w-[16px] place-items-center bg-clay px-1 text-[9.5px] font-bold leading-4 text-white"
+        >
+          {badge}
+        </span>
+      )}
+    </>
+  );
+
+  if (props.href !== undefined) {
+    if (props.external) {
+      return (
+        <a
+          href={props.href}
+          target="_blank"
+          rel="noreferrer"
+          onClick={props.onClick}
+          aria-label={ariaLabel}
+          className={sharedClass}
+        >
+          {inner}
+        </a>
+      );
+    }
+    return (
+      <Link href={props.href} onClick={props.onClick} aria-label={ariaLabel} className={sharedClass}>
+        {inner}
+      </Link>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={props.onClick}
+      disabled={props.disabled}
+      aria-label={ariaLabel}
+      aria-pressed={props.ariaPressed}
+      className={sharedClass}
+    >
+      {inner}
+    </button>
+  );
+}

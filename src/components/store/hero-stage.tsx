@@ -44,15 +44,18 @@ export function HeroStage({
 
   return (
     <div className="relative mx-auto w-full max-w-xl lg:max-w-none">
-      {/* Subtle architectural frame offset */}
-      <div className="pointer-events-none absolute -inset-2.5 -z-10 rounded-t-[10rem] rounded-b-[2rem] border border-brass/35 md:-inset-5 md:rounded-t-full" />
+      {/* Architectural hairline offset frame */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-2.5 -z-10 border border-brass/35 md:-inset-4"
+      />
 
       {/* Mode Switcher Bar perched cleanly on top */}
       <div className="mb-3 flex items-center justify-between gap-2">
         <div
           role="tablist"
           aria-label={dict.livePreview}
-          className="inline-flex items-center gap-1 rounded-full bg-white/90 p-1 shadow-sm ring-1 ring-ink/10"
+          className="inline-flex items-center border border-ink/12 bg-paper p-0.5"
         >
           {(
             [
@@ -70,8 +73,10 @@ export function HeroStage({
                 type="button"
                 aria-selected={active}
                 onClick={() => setStageMode(tab.id)}
-                className={`inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
-                  active ? "bg-ink text-cream shadow-sm" : "text-ink-soft hover:text-ink"
+                className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 whitespace-nowrap px-3.5 py-1.5 text-xs font-semibold tracking-[0.06em] transition-all duration-250 ease-[var(--ease-soft)] active:scale-95 ${
+                  active
+                    ? "bg-ink text-cream"
+                    : "text-ink-soft hover:bg-cream hover:text-ink"
                 }`}
               >
                 <Icon className="size-3.5" />
@@ -83,7 +88,7 @@ export function HeroStage({
 
         {/* Live 3D color swatches when 3D mode is active */}
         {stageMode === "3d" && (
-          <div className="flex items-center gap-1.5 animate-fade-in">
+          <div className="flex items-center gap-2 animate-fade-in">
             {palette.map((c) => {
               const hex = resolveColorHex(c);
               const active = color === c;
@@ -94,8 +99,10 @@ export function HeroStage({
                   onClick={() => setColor(c)}
                   title={c}
                   aria-label={`${dict.color}: ${c}`}
-                  className={`size-7 rounded-full ring-2 ring-offset-2 ring-offset-cream transition active:scale-90 ${
-                    active ? "ring-ink scale-110" : "ring-transparent hover:scale-105"
+                  className={`size-6 cursor-pointer rounded-[1px] ring-1 transition-all duration-250 active:scale-90 ${
+                    active
+                      ? "scale-110 ring-ink ring-offset-2 ring-offset-cream"
+                      : "ring-ink/20 hover:scale-110 hover:ring-clay"
                   }`}
                   style={{ backgroundColor: hex }}
                 />
@@ -106,13 +113,7 @@ export function HeroStage({
       </div>
 
       {/* Main Viewport Frame */}
-      <div
-        className={`relative aspect-[4/3] overflow-hidden bg-linen shadow-2xl shadow-ink/15 transition-[border-radius] duration-500 sm:aspect-[4/5] ${
-          stageMode === "3d"
-            ? "rounded-[1.5rem] md:rounded-[1.75rem]"
-            : "rounded-b-[1.5rem] rounded-t-[5.5rem] md:rounded-b-[1.75rem] md:rounded-t-full"
-        }`}
-      >
+      <div className="group/stage relative aspect-[4/3] overflow-hidden border border-ink/12 bg-linen shadow-[0_28px_60px_-30px_rgb(20_18_16/0.35)] sm:aspect-[4/5]">
         {stageMode === "photo" && (
           <div className="relative size-full animate-fade-in">
             <SmartImage
@@ -120,9 +121,13 @@ export function HeroStage({
               alt={heroAlt}
               label={storeName}
               loading="eager"
-              className="absolute inset-0 size-full"
+              className="absolute inset-0 size-full transition-transform duration-[1200ms] ease-[var(--ease-soft)] group-hover/stage:scale-[1.04]"
             />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/35 via-transparent to-transparent" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/40 via-transparent to-transparent" />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-3.5 border border-cream/20 transition-all duration-500 group-hover/stage:inset-5 group-hover/stage:border-cream/45"
+            />
           </div>
         )}
 
@@ -137,7 +142,7 @@ export function HeroStage({
               playsInline
               className="size-full object-cover"
             />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/30 via-transparent to-transparent" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/35 via-transparent to-transparent" />
           </div>
         )}
 
@@ -158,19 +163,21 @@ export function HeroStage({
         )}
       </div>
 
-      {/* Spotlight quick-launch card (only in photo/video mode so it never blocks 3D viewport) */}
+      {/* Spotlight quick-launch architectural card (inverts smoothly on hover) */}
       {spotlight && stageMode !== "3d" && (
-        <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-white/95 p-3 shadow-lg shadow-ink/8 ring-1 ring-ink/6 sm:absolute sm:-bottom-6 sm:start-4 sm:end-4 sm:mt-0 md:end-auto md:-start-6 md:min-w-[290px]">
+        <div className="group/spot mt-4 flex items-center justify-between gap-3 border border-ink/14 bg-paper p-3 shadow-[0_20px_42px_-22px_rgb(20_18_16/0.28)] transition-all duration-350 ease-[var(--ease-soft)] hover:-translate-y-0.5 hover:border-ink sm:absolute sm:-bottom-5 sm:start-4 sm:end-4 sm:mt-0 md:end-auto md:-start-6 md:min-w-[310px]">
           <Link href={`/produit/${spotlight.slug}`} className="flex min-w-0 items-center gap-3">
             <SmartImage
               src={spotlight.images[0]}
               alt={spotlightName}
               label={spotlight.name}
-              className="size-13 shrink-0 rounded-xl"
+              className="size-13 shrink-0 border border-ink/10"
             />
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">{spotlightName}</p>
-              <p className="text-xs font-semibold tabular-nums text-clay">
+              <p className="truncate text-sm font-semibold text-ink transition-colors duration-250 group-hover/spot:text-clay">
+                {spotlightName}
+              </p>
+              <p className="mt-0.5 font-mono text-xs font-semibold tabular-nums text-clay">
                 {formatPrice(spotlight.price, lang)}
               </p>
             </div>
@@ -179,15 +186,19 @@ export function HeroStage({
             <button
               type="button"
               onClick={() => openPreview(spotlight, "3d")}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 text-xs font-semibold text-cream transition hover:bg-clay active:scale-95"
+              className="group/s3d relative inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 overflow-hidden border border-ink bg-ink px-3 py-1.5 text-xs font-semibold text-cream transition-all duration-300 hover:border-clay active:scale-95"
             >
-              <Box className="size-3.5" />
-              <span>3D</span>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 translate-y-full bg-clay transition-transform duration-300 ease-[var(--ease-soft)] group-hover/s3d:translate-y-0"
+              />
+              <Box className="relative z-10 size-3.5" />
+              <span className="relative z-10">3D</span>
             </button>
             <Link
               href={`/produit/${spotlight.slug}`}
               aria-label={spotlightName}
-              className="grid size-9 place-items-center rounded-full border border-ink/15 text-ink transition hover:bg-linen"
+              className="grid size-9 place-items-center border border-ink/15 text-ink transition-all duration-250 hover:border-ink hover:bg-ink hover:text-cream"
             >
               <Arrow className="size-4" />
             </Link>

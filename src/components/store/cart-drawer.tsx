@@ -6,6 +6,8 @@ import { Minus, Plus, ShoppingBag, Trash2, Truck, X } from "lucide-react";
 import { useStore } from "./store-provider";
 import { useAnimatedPresence } from "@/components/motion/reveal";
 import { SmartImage } from "@/components/smart-image";
+import { AtelierButton } from "@/components/ui/button";
+import { AtelierIconButton } from "@/components/ui/icon-button";
 import { formatPrice } from "@/lib/format";
 import { t } from "@/lib/i18n";
 
@@ -16,13 +18,13 @@ export function FreeShippingBar({ subtotal }: { subtotal: number }) {
   const left = threshold - subtotal;
   const pct = Math.min(100, (subtotal / threshold) * 100);
   return (
-    <div className="rounded-xl bg-linen/70 p-3.5">
+    <div className="border border-ink/10 bg-paper p-3.5">
       <p className="flex items-center gap-2 text-[13px] font-medium">
         <Truck className="size-4 shrink-0 text-clay" />
         {left > 0 ? t(dict, "freeShippingLeft", { n: formatPrice(left, lang) }) : dict.freeShippingReached}
       </p>
-      <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-sand">
-        <div className="h-full rounded-full bg-clay transition-all duration-500 ease-[var(--ease-soft)]" style={{ width: `${pct}%` }} />
+      <div className="mt-2.5 h-1 overflow-hidden bg-sand">
+        <div className="h-full bg-clay transition-all duration-500 ease-[var(--ease-soft)]" style={{ width: `${pct}%` }} />
       </div>
     </div>
   );
@@ -42,21 +44,23 @@ export function QtyControl({
   const h = size === "lg" ? "h-12" : "h-10";
   const w = size === "lg" ? "w-11" : "w-9";
   return (
-    <div className={`inline-flex ${h} items-center rounded-full border border-ink/15 bg-white shadow-2xs`}>
+    <div className={`inline-flex ${h} items-center border border-ink/16 bg-paper`}>
       <button
         type="button"
         onClick={() => onChange(value - 1)}
-        className={`grid ${h} ${w} place-items-center rounded-s-full transition hover:text-clay active:scale-90`}
+        className={`grid ${h} ${w} cursor-pointer place-items-center transition-colors hover:bg-ink hover:text-cream active:scale-90`}
         aria-label="-"
       >
         <Minus className="size-3.5" />
       </button>
-      <span className="min-w-7 text-center text-sm font-semibold tabular-nums">{value}</span>
+      <span className="min-w-8 border-x border-ink/10 text-center font-mono text-sm font-semibold tabular-nums">
+        {value}
+      </span>
       <button
         type="button"
         onClick={() => onChange(value + 1)}
         disabled={max != null && value >= max}
-        className={`grid ${h} ${w} place-items-center rounded-e-full transition hover:text-clay active:scale-90 disabled:opacity-30`}
+        className={`grid ${h} ${w} cursor-pointer place-items-center transition-colors hover:bg-ink hover:text-cream active:scale-90 disabled:opacity-30`}
         aria-label="+"
       >
         <Plus className="size-3.5" />
@@ -114,25 +118,20 @@ export function CartDrawer() {
           <h2 className="font-display text-2xl font-semibold">
             {dict.yourCart} <span className="text-base text-stone">({items.reduce((s, i) => s + i.qty, 0)})</span>
           </h2>
-          <button
-            type="button"
-            onClick={() => setCartOpen(false)}
-            className="grid size-10 place-items-center rounded-full transition hover:bg-linen active:scale-90"
-            aria-label={dict.close}
-          >
-            <X className="size-5" />
-          </button>
+          <AtelierIconButton ariaLabel={dict.close} onClick={() => setCartOpen(false)} tone="light">
+            <X className="size-4" />
+          </AtelierIconButton>
         </div>
 
         {items.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
-            <div className="grid size-20 place-items-center rounded-full bg-linen">
+          <div className="flex flex-1 flex-col items-center justify-center gap-5 p-8 text-center">
+            <div className="grid size-20 place-items-center border border-ink/12 bg-paper">
               <ShoppingBag className="size-8 text-stone" />
             </div>
             <p className="text-ink-soft">{dict.emptyCart}</p>
-            <Link href="/boutique" onClick={() => setCartOpen(false)} className="btn btn-primary">
+            <AtelierButton href="/boutique" onClick={() => setCartOpen(false)} variant="primary" size="md" arrow rtl={lang === "ar"}>
               {dict.continueShopping}
-            </Link>
+            </AtelierButton>
           </div>
         ) : (
           <>
@@ -190,13 +189,17 @@ export function CartDrawer() {
                 <span className="text-ink-soft">{dict.subtotal}</span>
                 <span className="text-lg font-semibold tabular-nums">{formatPrice(subtotal, lang)}</span>
               </div>
-              <Link
+              <AtelierButton
                 href="/commande"
                 onClick={() => setCartOpen(false)}
-                className="btn btn-primary w-full py-4 active:scale-[0.98]"
+                variant="primary"
+                size="lg"
+                fullWidth
+                arrow
+                rtl={lang === "ar"}
               >
                 {dict.checkout}
-              </Link>
+              </AtelierButton>
               <p className="text-center text-xs text-stone">{dict.secureOrder}</p>
             </div>
           </>

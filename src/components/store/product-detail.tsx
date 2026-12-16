@@ -19,6 +19,7 @@ import { WhatsAppIcon } from "@/components/icons";
 import { Furniture3DViewer } from "@/components/three/furniture-viewer";
 import { QtyControl } from "./cart-drawer";
 import { useStore } from "./store-provider";
+import { AtelierButton } from "@/components/ui/button";
 import { discountPercent, formatPrice } from "@/lib/format";
 import { resolveColorHex, resolveModelArchetype } from "@/lib/product-preview";
 import { t } from "@/lib/i18n";
@@ -92,7 +93,7 @@ export function ProductGallery({
         <div
           role="tablist"
           aria-label={dict.livePreview}
-          className="inline-flex items-center gap-1 rounded-full bg-white/90 p-1 shadow-xs ring-1 ring-ink/10"
+          className="inline-flex items-center border border-ink/12 bg-paper p-0.5"
         >
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -104,8 +105,8 @@ export function ProductGallery({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setMode(tab.id)}
-                className={`inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
-                  isActive ? "bg-ink text-cream shadow-xs" : "text-ink-soft hover:text-ink"
+                className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 whitespace-nowrap px-3.5 py-1.5 text-xs font-semibold tracking-[0.06em] transition-all duration-250 active:scale-95 ${
+                  isActive ? "bg-ink text-cream" : "text-ink-soft hover:bg-cream hover:text-ink"
                 }`}
               >
                 <Icon className="size-3.5" />
@@ -135,8 +136,10 @@ export function ProductGallery({
                   key={i}
                   type="button"
                   onClick={() => setActive(i)}
-                  className={`relative aspect-square w-18 shrink-0 overflow-hidden rounded-xl ring-2 ring-offset-2 ring-offset-cream transition active:scale-95 md:w-20 ${
-                    i === active ? "ring-clay" : "ring-transparent opacity-70 hover:opacity-100"
+                  className={`relative aspect-square w-18 shrink-0 cursor-pointer overflow-hidden border transition-all duration-250 active:scale-95 md:w-20 ${
+                    i === active
+                      ? "border-clay ring-1 ring-clay"
+                      : "border-ink/12 opacity-70 hover:border-ink/40 hover:opacity-100"
                   }`}
                   aria-label={`Image ${i + 1}`}
                 >
@@ -145,7 +148,7 @@ export function ProductGallery({
               ))}
             </div>
           )}
-          <div className="relative aspect-[4/5] flex-1 overflow-hidden rounded-[1.75rem] bg-linen shadow-sm">
+          <div className="relative aspect-[4/5] flex-1 overflow-hidden border border-ink/12 bg-linen">
             <SmartImage
               key={active}
               src={list[active]}
@@ -159,7 +162,7 @@ export function ProductGallery({
       )}
 
       {mode === "video" && videoUrl && (
-        <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-ink shadow-sm animate-fade-in">
+        <div className="relative aspect-[4/5] overflow-hidden border border-ink/12 bg-ink animate-fade-in">
           <video
             key={videoUrl}
             src={videoUrl}
@@ -175,7 +178,7 @@ export function ProductGallery({
       )}
 
       {mode === "3d" && (
-        <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-linen shadow-sm animate-fade-in md:aspect-square">
+        <div className="relative aspect-[4/5] overflow-hidden border border-ink/12 bg-linen animate-fade-in md:aspect-square">
           <div className="absolute inset-0 size-full">
             <Furniture3DViewer
               archetype={archetype}
@@ -312,14 +315,14 @@ export function ProductBuyBox({
                   key={c}
                   type="button"
                   onClick={() => setColor(c)}
-                  className={`inline-flex min-h-[42px] items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-medium transition active:scale-95 ${
+                  className={`inline-flex min-h-[42px] cursor-pointer items-center gap-2 border px-3.5 py-2 text-sm font-medium transition-all duration-250 active:scale-95 ${
                     active
-                      ? "border-ink bg-ink text-cream shadow-xs"
-                      : "border-ink/15 bg-white text-ink hover:border-ink/45"
+                      ? "border-ink bg-ink text-cream"
+                      : "border-ink/15 bg-paper text-ink hover:border-ink hover:bg-cream"
                   }`}
                 >
                   <span
-                    className="grid size-4 place-items-center rounded-full ring-1 ring-black/15"
+                    className="grid size-4 place-items-center rounded-[1px] ring-1 ring-black/15"
                     style={{ backgroundColor: hex }}
                   >
                     {active && <Check className="size-2.5 text-white drop-shadow" />}
@@ -340,56 +343,58 @@ export function ProductBuyBox({
             max={product.stock}
             onChange={(v) => setQty(Math.max(1, Math.min(v, product.stock)))}
           />
-          <button
-            type="button"
+          <AtelierButton
             onClick={onAdd}
-            className="btn btn-outline h-12 min-w-0 flex-1 px-4 py-0 active:scale-[0.98]"
+            variant="outline"
+            size="md"
+            className="min-w-0 flex-1"
+            icon={justAdded ? <Check className="size-4" /> : undefined}
           >
-            {justAdded ? (
-              <>
-                <Check className="size-4" /> {dict.added}
-              </>
-            ) : (
-              dict.addToCart
-            )}
-          </button>
+            {justAdded ? dict.added : dict.addToCart}
+          </AtelierButton>
           <button
             type="button"
             onClick={() => toggleWish(product.id)}
             aria-label={dict.wishlist}
             aria-pressed={wished}
-            className="grid size-12 shrink-0 place-items-center rounded-full border border-ink/15 bg-white transition hover:border-ink active:scale-90"
+            className={`grid size-12 shrink-0 cursor-pointer place-items-center border transition-all duration-300 active:scale-90 ${
+              wished
+                ? "border-clay bg-clay text-white"
+                : "border-ink/15 bg-paper text-ink hover:border-ink hover:bg-ink hover:text-cream"
+            }`}
           >
-            <Heart className={`size-5 ${wished ? "animate-heart-pop fill-clay text-clay" : ""}`} />
+            <Heart className={`size-5 ${wished ? "animate-heart-pop fill-current" : ""}`} />
           </button>
         </div>
       )}
 
       <div className="mt-3 grid gap-3">
         {!soldOut && (
-          <button type="button" onClick={onBuyNow} className="btn btn-clay h-14 text-base active:scale-[0.98]">
-            {dict.buyNow} — {formatPrice(product.price * qty, lang)}
-          </button>
+          <AtelierButton onClick={onBuyNow} variant="clay" size="lg" fullWidth arrow rtl={lang === "ar"}>
+            {`${dict.buyNow} — ${formatPrice(product.price * qty, lang)}`}
+          </AtelierButton>
         )}
-        <a
+        <AtelierButton
           href={whatsappHref}
-          target="_blank"
-          rel="noreferrer"
-          className="btn h-12 bg-[#25D366] text-white hover:bg-[#1ebe5b] active:scale-[0.98]"
+          external
+          variant="whatsapp"
+          size="md"
+          fullWidth
+          icon={<WhatsAppIcon className="size-5" />}
         >
-          <WhatsAppIcon className="size-5" /> {dict.orderWhatsapp}
-        </a>
+          {dict.orderWhatsapp}
+        </AtelierButton>
       </div>
 
-      <div className="mt-8 grid grid-cols-2 overflow-hidden rounded-2xl border border-ink/8 bg-white/60 text-[13px] leading-snug">
-        <div className="flex items-center gap-3 p-4">
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-linen text-clay">
+      <div className="mt-8 grid grid-cols-2 gap-px border border-ink/12 bg-ink/12 text-[13px] leading-snug">
+        <div className="flex items-center gap-3 bg-paper p-4 transition-colors duration-250 hover:bg-ink hover:text-cream">
+          <span className="grid size-9 shrink-0 place-items-center border border-ink/12 bg-cream text-clay">
             <Truck className="size-4" />
           </span>
           <span className="font-medium">{dict.benefitDelivery}</span>
         </div>
-        <div className="flex items-center gap-3 border-s border-ink/8 p-4">
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-linen text-clay">
+        <div className="flex items-center gap-3 bg-paper p-4 transition-colors duration-250 hover:bg-ink hover:text-cream">
+          <span className="grid size-9 shrink-0 place-items-center border border-ink/12 bg-cream text-clay">
             <HandCoins className="size-4" />
           </span>
           <span className="font-medium">{dict.cod}</span>

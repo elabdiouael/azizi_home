@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getDict } from "@/lib/lang";
 import { getCategoriesWithCounts, searchProducts } from "@/lib/data";
-import { ProductCard } from "@/components/store/product-card";
+import { ProductCard } from "@/components/cards/product-card";
+import { AtelierButton } from "@/components/ui/button";
 import { MobileFilterSheet } from "@/components/store/mobile-filter-sheet";
 import { toCard } from "@/lib/card";
 import { AutoSubmitSelect } from "@/components/store/auto-submit-select";
@@ -63,12 +64,14 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       {q && <input type="hidden" name="q" value={q} />}
       {sort !== "newest" && <input type="hidden" name="sort" value={sort} />}
       <div>
-        <p className="eyebrow mb-3 text-ink">{dict.categories}</p>
-        <ul className="space-y-0.5">
+        <p className="mb-3 text-xs font-semibold tracking-[0.14em] text-clay">{dict.categories}</p>
+        <ul className="divide-y divide-ink/8 border-y border-ink/10">
           <li>
             <Link
               href={buildHref({ cat: undefined, page: undefined })}
-              className={`flex justify-between rounded-lg px-3 py-2 text-sm transition hover:bg-linen ${!cat ? "bg-linen font-semibold" : ""}`}
+              className={`flex items-center justify-between px-3 py-2.5 text-sm transition-colors duration-250 hover:bg-ink hover:text-cream ${
+                !cat ? "bg-ink font-semibold text-cream" : "bg-paper/60 text-ink"
+              }`}
             >
               {dict.allCategories}
             </Link>
@@ -77,10 +80,18 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
             <li key={c.id}>
               <Link
                 href={buildHref({ cat: c.slug, page: undefined })}
-                className={`flex justify-between rounded-lg px-3 py-2 text-sm transition hover:bg-linen ${cat === c.slug ? "bg-linen font-semibold text-clay" : ""}`}
+                className={`group/fl flex items-center justify-between px-3 py-2.5 text-sm transition-colors duration-250 hover:bg-ink hover:text-cream ${
+                  cat === c.slug ? "bg-ink font-semibold text-cream" : "bg-paper/60 text-ink"
+                }`}
               >
                 <span>{loc(c, "name", lang)}</span>
-                <span className="text-stone">{c.count}</span>
+                <span
+                  className={`font-mono text-xs tabular-nums ${
+                    cat === c.slug ? "text-brass" : "text-stone group-hover/fl:text-brass"
+                  }`}
+                >
+                  {c.count}
+                </span>
               </Link>
             </li>
           ))}
@@ -88,7 +99,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
         {cat && <input type="hidden" name="cat" value={cat} />}
       </div>
       <div>
-        <p className="eyebrow mb-3 text-ink">{dict.priceRange} (DH)</p>
+        <p className="mb-3 text-xs font-semibold tracking-[0.14em] text-clay">{dict.priceRange} (DH)</p>
         <div className="flex items-center gap-2">
           <input name="min" type="number" min={0} defaultValue={min} placeholder={dict.min} className="field py-2 text-sm" />
           <span className="text-stone">–</span>
@@ -106,8 +117,12 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
         </label>
       </div>
       <div className="flex gap-2">
-        <button className="btn btn-primary flex-1 py-3">{dict.apply}</button>
-        <Link href="/boutique" className="btn btn-outline py-3">{dict.reset}</Link>
+        <AtelierButton type="submit" variant="primary" size="sm" className="flex-1">
+          {dict.apply}
+        </AtelierButton>
+        <AtelierButton href="/boutique" variant="outline" size="sm">
+          {dict.reset}
+        </AtelierButton>
       </div>
     </form>
   );
@@ -179,12 +194,16 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 
         <div className="min-w-0">
           {result.items.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-ink/15 p-16 text-center">
+            <div className="border border-ink/12 bg-paper p-16 text-center">
               <p className="text-ink-soft">{dict.noProducts}</p>
-              <Link href="/boutique" className="btn btn-primary mt-6">{dict.reset}</Link>
+              <div className="mt-6">
+                <AtelierButton href="/boutique" variant="primary" size="md">
+                  {dict.reset}
+                </AtelierButton>
+              </div>
             </div>
           ) : (
-            <div className="grid animate-fade-up grid-cols-2 gap-x-3.5 gap-y-9 sm:gap-x-5 md:grid-cols-3 lg:gap-x-6 lg:gap-y-12">
+            <div className="grid animate-fade-up grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:gap-6">
               {result.items.map((p, i) => (
                 <ProductCard key={p.id} product={toCard(p)} priority={i < 3} />
               ))}
@@ -194,21 +213,27 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           {result.pages > 1 && (
             <nav className="mt-12 flex items-center justify-center gap-2 md:mt-14">
               {result.page > 1 && (
-                <Link href={buildHref({ page: String(result.page - 1) })} className="btn btn-outline py-2.5">{dict.previous}</Link>
+                <AtelierButton href={buildHref({ page: String(result.page - 1) })} variant="outline" size="sm">
+                  {dict.previous}
+                </AtelierButton>
               )}
               {Array.from({ length: result.pages }, (_, i) => i + 1).map((n) => (
                 <Link
                   key={n}
                   href={buildHref({ page: n > 1 ? String(n) : undefined })}
-                  className={`grid size-10 place-items-center rounded-full text-sm font-semibold transition active:scale-95 ${
-                    n === result.page ? "bg-ink text-cream" : "hover:bg-linen"
+                  className={`grid size-10 place-items-center border font-mono text-sm font-semibold tabular-nums transition-all duration-250 active:scale-95 ${
+                    n === result.page
+                      ? "border-ink bg-ink text-cream"
+                      : "border-ink/14 bg-paper text-ink hover:border-ink hover:bg-ink hover:text-cream"
                   }`}
                 >
                   {n}
                 </Link>
               ))}
               {result.page < result.pages && (
-                <Link href={buildHref({ page: String(result.page + 1) })} className="btn btn-outline py-2.5">{dict.next}</Link>
+                <AtelierButton href={buildHref({ page: String(result.page + 1) })} variant="outline" size="sm">
+                  {dict.next}
+                </AtelierButton>
               )}
             </nav>
           )}
