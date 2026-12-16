@@ -15,6 +15,7 @@ import {
 import { Furniture3DViewer } from "@/components/three/furniture-viewer";
 import { SmartImage } from "@/components/smart-image";
 import { dictionaries } from "@/lib/i18n";
+import { resolveModelArchetype } from "@/lib/product-preview";
 import { resolveReal3DMode } from "@/lib/three/photo-depth-engine";
 
 async function uploadMedia(files: File[] | FileList): Promise<string[]> {
@@ -105,17 +106,20 @@ async function extractFramesFromVideo(
 export function Studio3DField({
   images,
   initialVideoUrl,
+  initialModel3d,
   initialModel3dUrl,
   initialSpinFrames,
   productName,
 }: {
   images: string[];
   initialVideoUrl?: string | null;
+  initialModel3d?: string | null;
   initialModel3dUrl?: string | null;
   initialSpinFrames?: string[] | null;
   productName?: string;
 }) {
   const [videoUrl, setVideoUrl] = useState(initialVideoUrl ?? "");
+  const [model3d, setModel3d] = useState(initialModel3d ?? "");
   const [model3dUrl, setModel3dUrl] = useState(initialModel3dUrl ?? "");
   const [spinFrames, setSpinFrames] = useState<string[]>(initialSpinFrames ?? []);
 
@@ -129,6 +133,11 @@ export function Studio3DField({
   const glbInputRef = useRef<HTMLInputElement>(null);
   const framesInputRef = useRef<HTMLInputElement>(null);
 
+  const resolvedArchetype = resolveModelArchetype({
+    model3d: model3d || null,
+    name: productName || null,
+  });
+
   const activeMode = resolveReal3DMode({
     model3dUrl: model3dUrl || null,
     spinFrames,
@@ -136,12 +145,12 @@ export function Studio3DField({
 
   const modeSummary =
     activeMode === "glb"
-      ? "Modèle 3D réel (.GLB) actif"
+      ? "Scan 3D réel (.GLB) actif"
       : activeMode === "turntable"
-        ? `Studio 360° réel actif (${spinFrames.length} angles)`
+        ? `Tour 360° réel actif (${spinFrames.length} angles)`
         : images.length > 0
-          ? "Studio 3D Profondeur Réelle actif automatiquement depuis vos photos"
-          : "Ajoutez au moins une photo ci-dessus pour générer la vue 3D réelle";
+          ? "Modèle 3D 360° texturé depuis vos photos"
+          : "Ajoutez une photo pour extraire automatiquement les textures 3D";
 
   const handleVideoUpload = async (files: FileList | null) => {
     if (!files?.length) return;
@@ -218,16 +227,16 @@ export function Studio3DField({
       <input type="hidden" name="videoUrl" value={videoUrl} />
       <input type="hidden" name="model3dUrl" value={model3dUrl} />
       <input type="hidden" name="spinFrames" value={JSON.stringify(spinFrames)} />
-      <input type="hidden" name="model3d" value="" />
+      <input type="hidden" name="model3d" value={model3d} />
 
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 className="flex items-center gap-2 font-semibold">
             <Rotate3d className="size-4 text-clay" />
-            Studio 3D Réel & 360° (Automatique · Sans API)
+            Studio 3D 360° & Scan Réel (Sans API)
           </h2>
           <p className="mt-1 text-xs text-stone">
-            Votre vrai produit est automatiquement transformé en relief 3D photoréaliste dès que vous ajoutez une photo — aucun dessin 3D générique.
+            Les couleurs, tissus, bois sculpté et coussins sont extraits automatiquement de vos photos sur un vrai meuble 3D rotatif à 360° — ou importez un tour vidéo 360° / scan .GLB.
           </p>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
@@ -236,24 +245,44 @@ export function Studio3DField({
         </span>
       </div>
 
-      {/* Live Preview of the EXACT Real Product in Studio 3D */}
-      <div className="overflow-hidden rounded-2xl border border-stone-200 bg-[#eee5d8]">
-        {images.length > 0 || model3dUrl || spinFrames.length >= 4 ? (
-          <Furniture3DViewer
-            images={images}
-            videoUrl={videoUrl || null}
-            model3dUrl={model3dUrl || null}
-            spinFrames={spinFrames}
-            dict={dictionaries.fr}
-            title={productName || "Aperçu Studio 3D"}
-            compact
-            className="h-72 w-full sm:h-80"
-          />
-        ) : (
-          <div className="grid h-56 place-items-center px-6 text-center text-xs text-stone">
-            Ajoutez une ou plusieurs photos du produit ci-dessus : l&apos;aperçu Studio 3D réel apparaîtra instantanément ici.
-          </div>
-        )}
+      {/* Live Preview of the 360° 3D Object */}
+      <div className="overflow-hidden rounded-2xl border border-stone-200 bg-[#efe7dc]">
+        <Furniture3DViewer
+          archetype={resolvedArchetype}
+          images={images}
+          videoUrl={videoUrl || null}
+          model3dUrl={model3dUrl || null}
+          spinFrames={spinFrames}
+          dict={dictionaries.fr}
+          title={productName || "Aperçu 3D 360°"}
+          compact
+          className="h-72 w-full sm:h-80"
+        />
+      </div>
+
+      {/* 0. 360° 3D Silhouette selector */}
+      <div className="grid gap-3 rounded-xl border border-stone-200 bg-stone-50/60 p-4 sm:grid-cols-2 sm:items-center">
+        <div>
+          <span className="text-sm font-semibold">Silhouette 3D 360° (textures extraites de vos photos)</span>
+          <p className="mt-0.5 text-[11px] text-stone">
+            Choisissez la structure 3D ou laissez Automatique (détecté depuis le nom du produit).
+          </p>
+        </div>
+        <select
+          value={model3d}
+          onChange={(e) => setModel3d(e.target.value)}
+          className="admin-input bg-white text-xs"
+        >
+          <option value="">Automatique ({resolvedArchetype})</option>
+          <option value="salon">Salon marocain (L + Table Travertin + Pouf)</option>
+          <option value="sofa">Canapé moderne 3 places</option>
+          <option value="armchair">Fauteuil / Chaise sculptée</option>
+          <option value="bed">Lit suite capitonné</option>
+          <option value="dining-table">Table à manger + Chaises</option>
+          <option value="coffee-table">Table basse Travertin sculpturale</option>
+          <option value="lamp">Luminaire / Lanterne marocaine</option>
+          <option value="mirror">Miroir arche laiton & Console</option>
+        </select>
       </div>
 
       {/* 1. Showroom Video + 1-click 360° Frame Extraction */}

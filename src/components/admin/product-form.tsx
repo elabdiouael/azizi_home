@@ -106,6 +106,7 @@ export function ProductForm({ product, categories }: { product?: Product; catego
         <Studio3DField
           images={liveImages}
           initialVideoUrl={product?.videoUrl}
+          initialModel3d={product?.model3d}
           initialModel3dUrl={product?.model3dUrl}
           initialSpinFrames={product?.spinFrames}
           productName={liveName}

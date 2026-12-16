@@ -9,6 +9,7 @@ import {
   sanitizeMediaUrl,
   validateGlbHeader,
 } from "./three/photo-depth-engine";
+import { extractPhotoMaterialProfile } from "./three/photo-material-extractor";
 
 test("computePhotoDepthField produces finite [0..1] depth map elevating foreground furniture over bright top wall", () => {
   const w = 32;
@@ -128,4 +129,48 @@ test("validateGlbHeader verifies binary glTF magic bytes and version 2", () => {
   assert.equal(validateGlbHeader(valid), true);
   assert.equal(validateGlbHeader(invalid), false);
   assert.equal(validateGlbHeader(new Uint8Array([0x67, 0x6c, 0x54, 0x46])), false);
+});
+
+test("extractPhotoMaterialProfile extracts real emerald upholstery and dark cedar wood tones from synthetic product photo", () => {
+  const w = 48;
+  const h = 48;
+  const rgba = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    const ny = y / (h - 1);
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      if (ny < 0.4) {
+        // Bright sunlit riad plaster wall
+        rgba[i] = 244;
+        rgba[i + 1] = 238;
+        rgba[i + 2] = 228;
+      } else if (ny >= 0.44 && ny <= 0.72) {
+        // Rich emerald velvet sofa upholstery
+        rgba[i] = 38;
+        rgba[i + 1] = 112;
+        rgba[i + 2] = 84;
+      } else if (ny > 0.72 && ny <= 0.85) {
+        // Dark carved cedar base
+        rgba[i] = 92;
+        rgba[i + 1] = 56;
+        rgba[i + 2] = 30;
+      } else {
+        // Warm travertine/Berber rug floor
+        rgba[i] = 208;
+        rgba[i + 1] = 195;
+        rgba[i + 2] = 176;
+      }
+      rgba[i + 3] = 255;
+    }
+  }
+
+  const profile = extractPhotoMaterialProfile(rgba, w, h);
+  assert.match(profile.primaryHex, /^#[0-9a-f]{6}$/i);
+  assert.match(profile.woodHex, /^#[0-9a-f]{6}$/i);
+  // Green channel of extracted primary upholstery should clearly dominate red
+  const r = Number.parseInt(profile.primaryHex.slice(1, 3), 16);
+  const g = Number.parseInt(profile.primaryHex.slice(3, 5), 16);
+  assert.ok(g > r + 25, `Expected emerald green upholstery (${profile.primaryHex}), got r=${r}, g=${g}`);
+  assert.ok(profile.fabricRoughness >= 0.68 && profile.fabricRoughness <= 0.92);
+  assert.ok(profile.patchBox.x >= 0 && profile.patchBox.x <= 1);
 });
