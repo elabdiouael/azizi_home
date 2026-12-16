@@ -1,11 +1,11 @@
 # Project: azizi_home
-_llm_extractor v3.0 · 2026-12-16 16:29 · 36 files · ~11,439 tokens_
+_llm_extractor v3.0 · 2026-12-16 17:09 · 41 files · ~12,461 tokens_
 
 > **How to read:** comments and import/using/package lines are stripped; files marked `[sig]` show signatures only: `{ … }` / `...` = body omitted; `[omitted]` = exists in the project but left out (token budget); `***` = redacted secret.
 
 ## Overview
 **Stack:** Next.js 16, React 19, Three.js, Tailwind, Drizzle, TypeScript, Zod
-**Files:** tsx 68, ts 44, json 4, md 3, sql 2, bash 1, js 1, yaml 1, css 1
+**Files:** tsx 89, ts 46, json 4, md 3, sql 2, bash 1, js 1, yaml 1, css 1
 **Manifests:**
 - `package.json` — scripts: dev=`next dev` | build=`next build` | start=`next start` | lint=`eslint` | setup=`tsx scripts/setup.ts` | db:generate=`drizzle-kit generate` | typecheck=`tsc --noEmit` · deps: @libsql/client@0.18.0, @types/three@0.187.0, @vercel/blob@2.9.0, bcryptjs@3.0.3, drizzle-orm@0.45.4, jose@6.3.1, lucide-react@1.92.0, next@16.5.1, react@19.3.1, react-dom@19.3.1, three@0.187.0, zod@4.6.7 · devDeps: @tailwindcss/turbopack, @types/bcryptjs, @types/node, @types/react, @types/react-dom, drizzle-kit, eslint, eslint-config-next, tailwindcss, tsx, typescript
 
@@ -26,8 +26,10 @@ azizi_home/
         boutique/ (1 files omitted)
         commande/ (2 files omitted)
         contact/ (1 files omitted)
-        favoris/ (1 files omitted)
-        produit/[slug]/ (1 files omitted)
+        favoris/
+          page.tsx [sig]
+        produit/[slug]/
+          page.tsx [sig]
         suivi/
           page.tsx [sig]
         … +5 files omitted
@@ -51,17 +53,22 @@ azizi_home/
       sitemap.ts [omitted]
     components/
       admin/ (16 files omitted)
+      cards/ (8 files omitted)
       motion/ (1 files omitted)
+      navbar/ (7 files omitted)
       store/
         auto-submit-select.tsx [sig]
         contact-form.tsx [sig]
         footer.tsx [sig]
+        header.tsx
         mobile-bottom-nav.tsx [sig]
         order-view.tsx [sig]
+        product-card.tsx
         showroom-reels.tsx [sig]
         wishlist-view.tsx [sig]
-        … +9 files omitted
+        … +7 files omitted
       three/ (1 files omitted)
+      ui/ (6 files omitted)
       icons.tsx [omitted]
       smart-image.tsx [omitted]
     db/
@@ -90,8 +97,9 @@ azizi_home/
       session.ts [sig]
       settings-defaults.ts
       settings.ts [sig]
+      ui-variants.ts [sig]
       uploads.ts
-      … +6 files omitted
+      … +7 files omitted
     proxy.ts [omitted]
   README.md
   drizzle.config.ts
@@ -274,6 +282,35 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) { … }
 ```
 
+### src/app/(store)/favoris/page.tsx · signatures only
+```tsx
+import { WishlistView } from "@/components/store/wishlist-view";
+import { getDict } from "@/lib/lang";
+
+export const metadata = { title: "Favoris", robots: { index: false } };
+
+export default async function WishlistPage() { … }
+```
+
+### src/app/(store)/produit/[slug]/page.tsx · signatures only
+```tsx
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { getDict } from "@/lib/lang";
+import { getProductBySlug, getRelatedProducts } from "@/lib/data";
+import { ProductExperience } from "@/components/store/product-detail";
+import { ProductCard } from "@/components/store/product-card";
+import { Reveal } from "@/components/motion/reveal";
+import { toCard } from "@/lib/card";
+import { loc } from "@/lib/i18n";
+import { getSettings } from "@/lib/settings";
+
+export async function generateMetadata({ params }: PageProps<"/produit/[slug]">): Promise<Metadata> { … }
+
+export default async function ProductPage({ params }: PageProps<"/produit/[slug]">) { … }
+```
+
 ### src/app/(store)/suivi/page.tsx · signatures only
 ```tsx
 import { and, eq } from "drizzle-orm";
@@ -402,8 +439,9 @@ export function ContactForm() { … }
 ### src/components/store/footer.tsx · signatures only
 ```tsx
 import Link from "next/link";
-import { Mail, MapPin, Phone, Clock } from "lucide-react";
+import { Mail, MapPin, Phone, Clock, ArrowUpRight } from "lucide-react";
 import { FacebookIcon as Facebook, InstagramIcon as Instagram, TikTokIcon as TikTok } from "@/components/icons";
+import { AtelierIconButton } from "@/components/ui/icon-button";
 import type { Dict, Lang } from "@/lib/i18n";
 import type { StoreSettings } from "@/lib/settings";
 
@@ -418,6 +456,11 @@ export function Footer({
   lang: Lang;
   categories: { slug: string; name: string; nameAr: string | null }[];
 }) { … }
+```
+
+### src/components/store/header.tsx
+```tsx
+export { Navbar as Header } from "@/components/navbar/navbar";
 ```
 
 ### src/components/store/mobile-bottom-nav.tsx · signatures only
@@ -457,15 +500,19 @@ export function OrderSummaryCard({
 }) { … }
 ```
 
+### src/components/store/product-card.tsx
+```tsx
+export { ProductCard, type CardProduct } from "@/components/cards/product-card";
+```
+
 ### src/components/store/showroom-reels.tsx · signatures only
 ```tsx
 "use client";
 
 import { useState } from "react";
-import { Box, Play, ShoppingBag } from "lucide-react";
 import { useStore } from "./store-provider";
-import { formatPrice } from "@/lib/format";
 import type { CardProduct } from "@/lib/card";
+import { ReelCard } from "@/components/cards/reel-card";
 
 export function ShowroomReels({ products }: { products: CardProduct[] }) { … }
 ```
@@ -1109,6 +1156,66 @@ export function shippingFor(subtotal: number, s: StoreSettings) { … }
 export function whatsappLink(number: string, text?: string) { … }
 ```
 
+### src/lib/ui-variants.ts · signatures only
+```ts
+export type ButtonVariant = "primary" | "clay" | "outline" | "ghost" | "ivory" | "whatsapp";
+export type ButtonSize = "xs" | "sm" | "md" | "lg";
+
+export type ProductBadgeState =
+  | { kind: "sold-out" }
+  | { kind: "discount"; percent: number }
+  | { kind: "new" }
+  | null;
+
+export function resolveProductBadge(input: {
+  stock: number;
+  discountPercent: number;
+  isNew?: boolean;
+}): ProductBadgeState { … }
+
+export function formatEditorialIndex(index: number): string { … }
+
+export function getButtonVariantClasses(variant: ButtonVariant): {
+  root: string;
+  curtain: string;
+} {
+  switch (variant) {
+    case "primary":
+      return {
+        root: "border border-ink bg-ink text-cream hover:border-clay hover:text-white shadow-[0_10px_28px_-14px_rgb(20_18_16/0.5)] hover:shadow-[0_14px_34px_-12px_rgb(158_83_46/0.45)]",
+        curtain: "bg-clay",
+      };
+    case "clay":
+      return {
+        root: "border border-clay bg-clay text-white hover:border-ink hover:text-cream shadow-[0_10px_28px_-14px_rgb(158_83_46/0.55)] hover:shadow-[0_14px_34px_-12px_rgb(20_18_16/0.45)]",
+        curtain: "bg-ink",
+      };
+    case "outline":
+      return {
+        root: "border border-ink/22 bg-paper/75 text-ink hover:border-ink hover:text-cream",
+        curtain: "bg-ink",
+      };
+    case "ivory":
+      return {
+        root: "border border-cream/80 bg-cream text-ink hover:border-clay hover:text-white shadow-[0_10px_28px_-14px_rgb(0_0_0/0.35)]",
+        curtain: "bg-clay",
+      };
+    case "whatsapp":
+      return {
+        root: "border border-[#1E9E4F] bg-[#1FA855] text-white hover:border-[#137238] hover:text-white shadow-[0_10px_26px_-14px_rgb(31_168_85/0.55)]",
+        curtain: "bg-[#137238]",
+      };
+    case "ghost":
+      return {
+        root: "border border-transparent bg-transparent text-ink hover:border-ink/15 hover:text-ink",
+        curtain: "bg-linen/90",
+      };
+  }
+}
+
+export function getButtonSizeClasses(size: ButtonSize): string { … }
+```
+
 ### src/lib/uploads.ts
 ```ts
 import { resolveUploadDir } from "./runtime-config";
@@ -1200,4 +1307,4 @@ function makeCanvas(w: number, h: number) { … }
 export function createProceduralTextures(maxAnisotropy: number): ProceduralTextureSet { … }
 ```
 ## Not included
-- omitted (budget): 89 files — see `[omitted]` in Structure
+- omitted (budget): 107 files — see `[omitted]` in Structure
