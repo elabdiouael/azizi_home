@@ -1,11 +1,11 @@
 # Project: azizi_home
-_llm_extractor v3.0 · 2026-12-15 18:51 · 40 files · ~11,437 tokens_
+_llm_extractor v3.0 · 2026-12-16 13:17 · 38 files · ~12,157 tokens_
 
 > **How to read:** comments and import/using/package lines are stripped; files marked `[sig]` show signatures only: `{ … }` / `...` = body omitted; `[omitted]` = exists in the project but left out (token budget); `***` = redacted secret.
 
 ## Overview
 **Stack:** Next.js 16, React 19, Three.js, Tailwind, Drizzle, TypeScript, Zod
-**Files:** tsx 67, ts 34, json 4, md 3, sql 2, bash 1, js 1, yaml 1, css 1
+**Files:** tsx 67, ts 39, json 4, md 3, sql 2, bash 1, js 1, yaml 1, css 1
 **Manifests:**
 - `package.json` — scripts: dev=`next dev` | build=`next build` | start=`next start` | lint=`eslint` | setup=`tsx scripts/setup.ts` | db:generate=`drizzle-kit generate` | typecheck=`tsc --noEmit` · deps: @libsql/client@0.18.0, @types/three@0.187.0, @vercel/blob@2.9.0, bcryptjs@3.0.3, drizzle-orm@0.45.4, jose@6.3.1, lucide-react@1.92.0, next@16.5.1, react@19.3.1, react-dom@19.3.1, three@0.187.0, zod@4.6.7 · devDeps: @tailwindcss/turbopack, @types/bcryptjs, @types/node, @types/react, @types/react-dom, drizzle-kit, eslint, eslint-config-next, tailwindcss, tsx, typescript
 
@@ -22,15 +22,10 @@ azizi_home/
   src/
     app/
       (store)/
-        a-propos/
-          page.tsx [sig]
+        a-propos/ (1 files omitted)
         boutique/ (1 files omitted)
-        commande/
-          merci/[number]/
-            page.tsx [sig]
-          page.tsx [sig]
-        contact/
-          page.tsx [sig]
+        commande/ (2 files omitted)
+        contact/ (1 files omitted)
         favoris/
           page.tsx [sig]
         produit/[slug]/
@@ -72,8 +67,10 @@ azizi_home/
       icons.tsx [omitted]
       smart-image.tsx [omitted]
     db/
-      index.ts
+      bootstrap.ts [sig]
+      index.ts [sig]
       schema.ts
+      seed-data.ts [omitted]
     lib/
       three/
         furniture-models.ts [sig]
@@ -83,17 +80,20 @@ azizi_home/
       card.ts [sig]
       cities.ts
       coupons.ts [sig]
-      data.ts [sig]
       format.ts [sig]
       lang.ts [sig]
       order-status.ts
       order-token.ts [sig]
       product-preview.ts [sig]
+      runtime-config.ts [sig]
       session.ts [sig]
-      settings.ts
+      settings-defaults.ts
+      settings.ts [sig]
       uploads.ts
+      data.ts [omitted]
       i18n.ts [omitted]
       product-preview.test.ts [omitted]
+      runtime-config.test.ts [omitted]
     proxy.ts [omitted]
   README.md
   drizzle.config.ts
@@ -246,6 +246,7 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Manrope, Tajawal } from "next/font/google";
 import { getLang } from "@/lib/lang";
 import { getSettings } from "@/lib/settings";
+import { resolveMetadataBase } from "@/lib/runtime-config";
 import "./globals.css";
 
 const serif = Cormorant_Garamond({
@@ -273,65 +274,6 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) { … }
-```
-
-### src/app/(store)/a-propos/page.tsx · signatures only
-```tsx
-import Link from "next/link";
-import { Truck, HandCoins, ShieldCheck, Headset } from "lucide-react";
-import { getDict } from "@/lib/lang";
-import { getSettings } from "@/lib/settings";
-import { loc } from "@/lib/i18n";
-import { SmartImage } from "@/components/smart-image";
-
-export const metadata = { title: "À propos" };
-
-export default async function AboutPage() { … }
-```
-
-### src/app/(store)/commande/page.tsx · signatures only
-```tsx
-import type { Metadata } from "next";
-import { getDict } from "@/lib/lang";
-import { CheckoutForm } from "@/components/store/checkout-form";
-import { MOROCCAN_CITIES } from "@/lib/cities";
-
-export const metadata: Metadata = { title: "Commande", robots: { index: false } };
-
-export default async function CheckoutPage() { … }
-```
-
-### src/app/(store)/commande/merci/[number]/page.tsx · signatures only
-```tsx
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { eq } from "drizzle-orm";
-import { CheckCircle2 } from "lucide-react";
-import { db, schema } from "@/db";
-import { getDict } from "@/lib/lang";
-import { getSettings, whatsappLink } from "@/lib/settings";
-import { verifyOrderToken } from "@/lib/order-token";
-import { t } from "@/lib/i18n";
-import { OrderSummaryCard, StatusTimeline } from "@/components/store/order-view";
-import { WhatsAppIcon } from "@/components/icons";
-
-export const metadata = { title: "Merci", robots: { index: false } };
-
-export default async function ThankYouPage({ params, searchParams }: PageProps<"/commande/merci/[number]">) { … }
-```
-
-### src/app/(store)/contact/page.tsx · signatures only
-```tsx
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
-import { InstagramIcon as Instagram } from "@/components/icons";
-import { getDict } from "@/lib/lang";
-import { getSettings, whatsappLink } from "@/lib/settings";
-import { ContactForm } from "@/components/store/contact-form";
-import { WhatsAppIcon } from "@/components/icons";
-
-export const metadata = { title: "Contact" };
-
-export default async function ContactPage() { … }
 ```
 
 ### src/app/(store)/favoris/page.tsx · signatures only
@@ -386,6 +328,7 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { db, schema } from "@/db";
+import { ensureDbReady } from "@/db/bootstrap";
 import { SESSION_COOKIE, SESSION_MAX_AGE, signSession } from "@/lib/session";
 
 const attempts = new Map<string, { n: number; until: number }>();
@@ -543,31 +486,178 @@ import { fetchCards } from "@/app/actions/catalog";
 export function WishlistView() { … }
 ```
 
-### src/db/index.ts
+### src/db/bootstrap.ts · signatures only
+```ts
+import type { Client } from "@libsql/client";
+import type { LibSQLDatabase } from "drizzle-orm/libsql";
+import { eq, sql } from "drizzle-orm";
+import bcrypt from "bcryptjs";
+import { client as defaultClient, db as defaultDb, schema } from "./index";
+import {
+  SEED_CATEGORIES,
+  SEED_COUPONS,
+  SEED_MESSAGES,
+  SEED_PRODUCTS,
+  slugify,
+} from "./seed-data";
+import { DEFAULT_SETTINGS } from "../lib/settings-defaults";
+
+const SCHEMA_STATEMENTS = [
+  `CREATE TABLE IF NOT EXISTS admins (
+    id integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+    name text NOT NULL,
+    email text NOT NULL,
+    password_hash text NOT NULL,
+    created_at integer DEFAULT (unixepoch()) NOT NULL
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS admins_email_unique ON admins (email)`,
+  `CREATE TABLE IF NOT EXISTS categories (
+    id integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+    name text NOT NULL,
+    name_ar text,
+    slug text NOT NULL,
+    description text,
+    description_ar text,
+    image text,
+    sort_order integer DEFAULT 0 NOT NULL,
+    created_at integer DEFAULT (unixepoch()) NOT NULL
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS categories_slug_unique ON categories (slug)`,
+  `CREATE TABLE IF NOT EXISTS coupons (
+    id integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+    code text NOT NULL,
+    type text DEFAULT 'percent' NOT NULL,
+    value integer NOT NULL,
+    min_order integer DEFAULT 0 NOT NULL,
+    max_uses integer,
+    used_count integer DEFAULT 0 NOT NULL,
+    active integer DEFAULT 1 NOT NULL,
+    expires_at integer,
+    created_at integer DEFAULT (unixepoch()) NOT NULL
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS coupons_code_unique ON coupons (code)`,
+  `CREATE TABLE IF NOT EXISTS messages (
+    id integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+    name text NOT NULL,
+    phone text,
+    email text,
+    message text NOT NULL,
+    read integer DEFAULT 0 NOT NULL,
+    created_at integer DEFAULT (unixepoch()) NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS orders (
+    id integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+    number text NOT NULL,
+    customer_name text NOT NULL,
+    phone text NOT NULL,
+    email text,
+    city text NOT NULL,
+    address text NOT NULL,
+    note text,
+    subtotal integer NOT NULL,
+    discount integer DEFAULT 0 NOT NULL,
+    shipping_fee integer DEFAULT 0 NOT NULL,
+    total integer NOT NULL,
+    coupon_code text,
+    payment_method text DEFAULT 'cod' NOT NULL,
+    status text DEFAULT 'new' NOT NULL,
+    admin_note text,
+    created_at integer DEFAULT (unixepoch()) NOT NULL,
+    updated_at integer DEFAULT (unixepoch()) NOT NULL
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS orders_number_unique ON orders (number)`,
+  `CREATE INDEX IF NOT EXISTS orders_status_idx ON orders (status)`,
+  `CREATE INDEX IF NOT EXISTS orders_phone_idx ON orders (phone)`,
+  `CREATE TABLE IF NOT EXISTS products (
+    id integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+    name text NOT NULL,
+    name_ar text,
+    slug text NOT NULL,
+    description text,
+    description_ar text,
+    price integer NOT NULL,
+    compare_at_price integer,
+    stock integer DEFAULT 0 NOT NULL,
+    sku text,
+    category_id integer,
+    images text DEFAULT '[]' NOT NULL,
+    video_url text,
+    model_3d text,
+    colors text DEFAULT '[]' NOT NULL,
+    dimensions text,
+    material text,
+    featured integer DEFAULT 0 NOT NULL,
+    active integer DEFAULT 1 NOT NULL,
+    created_at integer DEFAULT (unixepoch()) NOT NULL,
+    updated_at integer DEFAULT (unixepoch()) NOT NULL,
+    FOREIGN KEY (category_id) REFERENCES categories(id) ON UPDATE no action ON DELETE set null
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS products_slug_unique ON products (slug)`,
+  `CREATE INDEX IF NOT EXISTS products_category_idx ON products (category_id)`,
+  `CREATE TABLE IF NOT EXISTS order_items (
+    id integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+    order_id integer NOT NULL,
+    product_id integer,
+    name text NOT NULL,
+    image text,
+    price integer NOT NULL,
+    quantity integer NOT NULL,
+    color text,
+    FOREIGN KEY (order_id) REFERENCES orders(id) ON UPDATE no action ON DELETE cascade,
+    FOREIGN KEY (product_id) REFERENCES products(id) ON UPDATE no action ON DELETE set null
+  )`,
+  `CREATE TABLE IF NOT EXISTS order_events (
+    id integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+    order_id integer NOT NULL,
+    status text NOT NULL,
+    note text,
+    created_at integer DEFAULT (unixepoch()) NOT NULL,
+    FOREIGN KEY (order_id) REFERENCES orders(id) ON UPDATE no action ON DELETE cascade
+  )`,
+  `CREATE TABLE IF NOT EXISTS settings (
+    key text PRIMARY KEY NOT NULL,
+    value text NOT NULL
+  )`,
+];
+
+export async function bootstrapDatabase(
+  targetClient: Client,
+  targetDb: LibSQLDatabase<typeof schema>,
+  opts: { seedDemo?: boolean } = {},
+) { … }
+
+const globalForBootstrap = globalThis as unknown as { __aziziDbReady?: Promise<void> };
+
+export function ensureDbReady(): Promise<void> { … }
+```
+
+### src/db/index.ts · signatures only
 ```ts
 import fs from "node:fs";
 import path from "node:path";
 import { createClient, type Client } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
 import * as schema from "./schema";
+import { resolveDatabaseAuthToken, resolveDatabaseUrl } from "../lib/runtime-config";
 
-const url = process.env.DATABASE_URL ?? "file:./data/azizi.db";
+function prepareClientUrl(initialUrl: string): string { … }
 
-if (url.startsWith("file:")) {
-  const dir = path.dirname(url.slice("file:".length));
-  if (dir && dir !== "." && !fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-}
+const resolvedUrl = prepareClientUrl(resolveDatabaseUrl(process.env));
 
-const globalForDb = globalThis as unknown as { __libsql?: Client };
+const globalForDb = globalThis as unknown as { __libsql?: Client; __libsqlUrl?: string };
 
 const client =
   globalForDb.__libsql ??
-  createClient({ url, authToken: process.env.DATABASE_AUTH_TOKEN });
+  createClient({
+    url: resolvedUrl,
+    authToken: resolveDatabaseAuthToken(process.env),
+  });
 
-if (process.env.NODE_ENV !== "production") globalForDb.__libsql = client;
+globalForDb.__libsql = client;
+globalForDb.__libsqlUrl = resolvedUrl;
 
 export const db = drizzle(client, { schema });
-export { schema };
+export { client, resolvedUrl as databaseUrl, schema };
 ```
 
 ### src/db/schema.ts
@@ -733,6 +823,7 @@ export type Message = typeof messages.$inferSelect;
 ```ts
 import { and, asc, desc, eq, gte, like, lte, notInArray, or, sql, type SQL } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { ensureDbReady } from "@/db/bootstrap";
 import type { OrderStatus } from "@/db/schema";
 
 const { orders, orderItems, products, messages } = schema;
@@ -756,6 +847,7 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { cache } from "react";
 import { db, schema } from "@/db";
+import { ensureDbReady } from "@/db/bootstrap";
 import { SESSION_COOKIE, verifySession } from "./session";
 
 export const getAdmin = cache(async () => { … });
@@ -805,49 +897,13 @@ export const MOROCCAN_CITIES = [
 ```ts
 import { eq, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { ensureDbReady } from "@/db/bootstrap";
 
 export type CouponResult =
   | { ok: true; code: string; discount: number; label: string }
   | { ok: false; error: string };
 
 export async function evaluateCoupon(rawCode: string, subtotal: number): Promise<CouponResult> { … }
-```
-
-### src/lib/data.ts · signatures only
-```ts
-import { and, asc, desc, eq, gte, inArray, isNotNull, like, lte, ne, or, sql, gt, type SQL } from "drizzle-orm";
-import { db, schema } from "@/db";
-
-const { products, categories } = schema;
-
-export async function getCategories() { … }
-
-export async function getCategoriesWithCounts() { … }
-
-export async function getFeaturedProducts(limit = 8) { … }
-
-export async function getNewProducts(limit = 8) { … }
-
-export type ShopQuery = {
-  q?: string;
-  cat?: string;
-  min?: number;
-  max?: number;
-  promo?: boolean;
-  instock?: boolean;
-  sort?: string;
-  page?: number;
-};
-
-export const PAGE_SIZE = 12;
-
-export async function searchProducts(query: ShopQuery) { … }
-
-export async function getProductBySlug(slug: string) { … }
-
-export async function getRelatedProducts(productId: number, categoryId: number | null, limit = 4) { … }
-
-export async function getProductsByIds(ids: number[]) { … }
 ```
 
 ### src/lib/format.ts · signatures only
@@ -1003,6 +1059,27 @@ export function getMobileStickyRatio(
 ): number { … }
 ```
 
+### src/lib/runtime-config.ts · signatures only
+```ts
+import path from "node:path";
+
+export type RuntimeEnv = Record<string, string | undefined>;
+
+const REMOTE_DB_SCHEME = /^(libsql|https?|wss?):\/\//i;
+
+export function isReadOnlyServerless(env: RuntimeEnv = process.env): boolean { … }
+
+export function resolveDatabaseUrl(env: RuntimeEnv = process.env): string { … }
+
+export function resolveDatabaseAuthToken(env: RuntimeEnv = process.env): string | undefined { … }
+
+export function resolveSiteUrl(env: RuntimeEnv = process.env): string { … }
+
+export function resolveMetadataBase(env: RuntimeEnv = process.env): URL { … }
+
+export function resolveUploadDir(env: RuntimeEnv = process.env, cwd = process.cwd()): string { … }
+```
+
 ### src/lib/session.ts · signatures only
 ```ts
 import { SignJWT, jwtVerify } from "jose";
@@ -1021,12 +1098,8 @@ export async function verifySession(token?: string): Promise<SessionPayload | nu
 export const SESSION_MAX_AGE = MAX_AGE;
 ```
 
-### src/lib/settings.ts
+### src/lib/settings-defaults.ts
 ```ts
-import { eq } from "drizzle-orm";
-import { cache } from "react";
-import { db, schema } from "@/db";
-
 export type StoreSettings = {
   storeName: string;
   logoUrl: string;
@@ -1108,47 +1181,32 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   deliveryDelayAr: "من 24 إلى 72 ساعة حسب المدينة",
   showroomMapUrl: "",
 };
+```
 
-export const getSettings = cache(async (): Promise<StoreSettings> => {
-  try {
-    const row = await db.query.settings.findFirst({
-      where: eq(schema.settings.key, "store"),
-    });
-    return { ...DEFAULT_SETTINGS, ...((row?.value as Partial<StoreSettings>) ?? {}) };
-  } catch {
-    return DEFAULT_SETTINGS;
-  }
-});
+### src/lib/settings.ts · signatures only
+```ts
+import { eq } from "drizzle-orm";
+import { cache } from "react";
+import { db, schema } from "@/db";
+import { ensureDbReady } from "@/db/bootstrap";
+import { DEFAULT_SETTINGS, type StoreSettings } from "./settings-defaults";
 
-export async function saveSettings(patch: Partial<StoreSettings>) {
-  const current = await getSettings();
-  const value = { ...current, ...patch };
-  await db
-    .insert(schema.settings)
-    .values({ key: "store", value })
-    .onConflictDoUpdate({ target: schema.settings.key, set: { value } });
-  return value;
-}
+export { DEFAULT_SETTINGS, type StoreSettings };
 
-export function shippingFor(subtotal: number, s: StoreSettings) {
-  if (subtotal <= 0) return 0;
-  if (s.freeShippingThreshold > 0 && subtotal >= s.freeShippingThreshold) return 0;
-  return s.shippingFee;
-}
+export const getSettings = cache(async (): Promise<StoreSettings> => { … });
 
-export function whatsappLink(number: string, text?: string) {
-  const n = number.replace(/[^\d]/g, "");
-  return `https://wa.me/${n}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
-}
+export async function saveSettings(patch: Partial<StoreSettings>) { … }
+
+export function shippingFor(subtotal: number, s: StoreSettings) { … }
+
+export function whatsappLink(number: string, text?: string) { … }
 ```
 
 ### src/lib/uploads.ts
 ```ts
-import path from "node:path";
+import { resolveUploadDir } from "./runtime-config";
 
-export const UPLOAD_DIR = process.env.UPLOAD_DIR
-  ? path.resolve( process.env.UPLOAD_DIR)
-  : path.join(process.cwd(), "uploads");
+export const UPLOAD_DIR = resolveUploadDir(process.env, process.cwd());
 ```
 
 ### src/lib/three/furniture-models.ts · signatures only
@@ -1197,4 +1255,4 @@ function makeCanvas(w: number, h: number) { … }
 export function createProceduralTextures(maxAnisotropy: number): ProceduralTextureSet { … }
 ```
 ## Not included
-- omitted (budget): 74 files — see `[omitted]` in Structure
+- omitted (budget): 81 files — see `[omitted]` in Structure
