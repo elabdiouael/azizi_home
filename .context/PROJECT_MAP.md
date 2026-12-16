@@ -1,11 +1,11 @@
 # Project: azizi_home
-_llm_extractor v3.0 · 2026-12-16 14:54 · 36 files · ~12,207 tokens_
+_llm_extractor v3.0 · 2026-12-16 15:15 · 36 files · ~12,232 tokens_
 
 > **How to read:** comments and import/using/package lines are stripped; files marked `[sig]` show signatures only: `{ … }` / `...` = body omitted; `[omitted]` = exists in the project but left out (token budget); `***` = redacted secret.
 
 ## Overview
 **Stack:** Next.js 16, React 19, Three.js, Tailwind, Drizzle, TypeScript, Zod
-**Files:** tsx 68, ts 41, json 4, md 3, sql 2, bash 1, js 1, yaml 1, css 1
+**Files:** tsx 68, ts 43, json 4, md 3, sql 2, bash 1, js 1, yaml 1, css 1
 **Manifests:**
 - `package.json` — scripts: dev=`next dev` | build=`next build` | start=`next start` | lint=`eslint` | setup=`tsx scripts/setup.ts` | db:generate=`drizzle-kit generate` | typecheck=`tsc --noEmit` · deps: @libsql/client@0.18.0, @types/three@0.187.0, @vercel/blob@2.9.0, bcryptjs@3.0.3, drizzle-orm@0.45.4, jose@6.3.1, lucide-react@1.92.0, next@16.5.1, react@19.3.1, react-dom@19.3.1, three@0.187.0, zod@4.6.7 · devDeps: @tailwindcss/turbopack, @types/bcryptjs, @types/node, @types/react, @types/react-dom, drizzle-kit, eslint, eslint-config-next, tailwindcss, tsx, typescript
 
@@ -74,6 +74,8 @@ azizi_home/
         furniture-models.ts [sig]
         procedural-textures.ts [sig]
         photo-depth-engine.ts [omitted]
+        photo-material-extractor.ts [omitted]
+        photoreal-furniture.ts [omitted]
       admin-data.ts [sig]
       auth.ts [sig]
       card.ts [sig]
@@ -1257,4 +1259,4 @@ function makeCanvas(w: number, h: number) { … }
 export function createProceduralTextures(maxAnisotropy: number): ProceduralTextureSet { … }
 ```
 ## Not included
-- omitted (budget): 86 files — see `[omitted]` in Structure
+- omitted (budget): 88 files — see `[omitted]` in Structure
