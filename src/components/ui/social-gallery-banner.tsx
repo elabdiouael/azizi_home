@@ -16,7 +16,7 @@ export function SocialGalleryBanner({
 
   return (
     <section className="container-x pt-20 md:pt-28">
-      <div className="group/social relative isolate flex flex-col items-center overflow-hidden border border-ink/12 bg-paper px-6 py-16 text-center transition-colors duration-500 hover:border-ink/35 md:py-22">
+      <div className="group/social relative isolate flex flex-col items-center overflow-hidden rounded-[28px] border border-ink/12 bg-paper/84 px-6 py-16 text-center shadow-[0_24px_60px_-34px_rgba(20,18,16,0.22)] transition-colors duration-500 hover:border-clay/45 md:py-22">
         {/* Expanding architectural rings on hover */}
         <div
           aria-hidden="true"
@@ -27,8 +27,8 @@ export function SocialGalleryBanner({
           className="pointer-events-none absolute left-1/2 top-full -z-10 size-[30rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-brass/20 transition-transform duration-700 ease-[var(--ease-soft)] group-hover/social:scale-110 group-hover/social:border-clay/30"
         />
 
-        {/* Icon tile that morphs from obsidian to clay on hover */}
-        <div className="grid size-14 place-items-center border border-ink bg-ink text-cream transition-all duration-400 ease-[var(--ease-soft)] group-hover/social:-translate-y-1 group-hover/social:border-clay group-hover/social:bg-clay">
+        {/* Icon orb that morphs from obsidian to clay on hover */}
+        <div className="grid size-14 place-items-center rounded-full border border-ink bg-ink text-cream shadow-md transition-all duration-400 ease-[var(--ease-soft)] group-hover/social:-translate-y-1 group-hover/social:border-clay group-hover/social:bg-clay">
           <Instagram className="size-6" />
         </div>
 

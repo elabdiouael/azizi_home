@@ -35,7 +35,7 @@ export function ReelCard({
   return (
     <article
       onMouseEnter={onActivate}
-      className="group/reel relative w-[70vw] max-w-[265px] shrink-0 snap-start overflow-hidden border border-ink/15 bg-ink text-cream transition-all duration-400 ease-[var(--ease-soft)] hover:-translate-y-1.5 hover:border-brass/70 hover:shadow-[0_24px_48px_-22px_rgb(20_18_16/0.5)] md:w-auto md:max-w-none"
+      className="group/reel relative w-[70vw] max-w-[265px] shrink-0 snap-start overflow-hidden rounded-[22px] border border-ink/15 bg-ink text-cream shadow-[0_20px_44px_-24px_rgba(20,18,16,0.42)] transition-all duration-400 ease-[var(--ease-soft)] hover:-translate-y-1.5 hover:border-brass/70 hover:shadow-[0_26px_52px_-22px_rgba(20,18,16,0.52)] md:w-auto md:max-w-none"
     >
       <div className="relative aspect-[9/14] w-full overflow-hidden">
         <video
@@ -60,16 +60,16 @@ export function ReelCard({
         {/* Inner hairline frame illuminated on hover */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-2 border border-cream/0 transition-all duration-400 group-hover/reel:border-brass/50"
+          className="pointer-events-none absolute inset-2 rounded-[16px] border border-cream/0 transition-all duration-400 group-hover/reel:border-brass/50"
         />
 
-        {/* Top quick launchers */}
+        {/* Top sculpted quick launchers */}
         <div className="absolute inset-x-3 top-3 z-10 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => onOpenPreview("video")}
             aria-label={`${dict.videoPreview} — ${name}`}
-            className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 border border-cream/25 bg-ink/70 px-2.5 py-1 text-[11px] font-semibold text-cream backdrop-blur-md transition-all duration-250 hover:border-clay hover:bg-clay hover:text-white active:scale-95"
+            className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full border border-cream/25 bg-ink/82 px-3 py-1 text-[11px] font-semibold text-cream transition-all duration-250 hover:border-clay hover:bg-clay hover:text-white active:scale-95"
           >
             <Play className="size-3 fill-current" />
             <span>{dict.videoPreview}</span>
@@ -79,14 +79,14 @@ export function ReelCard({
             type="button"
             onClick={() => onOpenPreview("3d")}
             aria-label={`${dict.studio3d} — ${name}`}
-            className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 border border-ink/15 bg-paper/95 px-2.5 py-1 text-[11px] font-semibold text-ink transition-all duration-250 hover:border-clay hover:bg-clay hover:text-white active:scale-95"
+            className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full border border-ink/15 bg-paper/95 px-3 py-1 text-[11px] font-semibold text-ink transition-all duration-250 hover:border-clay hover:bg-clay hover:text-white active:scale-95"
           >
-            <Box className="size-3" />
+            <Box className="size-3 text-clay" />
             <span>3D</span>
           </button>
         </div>
 
-        {/* Bottom editorial caption + curtain quick-add */}
+        {/* Bottom editorial caption + sculpted capsule quick-add */}
         <div className="absolute inset-x-0 bottom-0 z-10 p-3.5">
           <button
             type="button"
@@ -105,16 +105,16 @@ export function ReelCard({
             <button
               type="button"
               onClick={handleAdd}
-              className={`group/radd relative mt-3 inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 overflow-hidden border px-3 py-1.5 text-[11.5px] font-semibold tracking-[0.06em] transition-all duration-300 active:scale-95 ${
+              className={`group/radd relative mt-3 inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 overflow-hidden rounded-full border px-3 py-1.5 text-[11.5px] font-semibold tracking-[0.04em] transition-all duration-300 active:scale-95 ${
                 added
                   ? "border-olive bg-olive text-white"
-                  : "border-cream/30 bg-ink/50 text-cream backdrop-blur-md hover:border-clay hover:text-white"
+                  : "border-cream/30 bg-ink/75 text-cream hover:border-clay hover:text-white"
               }`}
             >
               {!added && (
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 translate-y-full bg-clay transition-transform duration-300 ease-[var(--ease-soft)] group-hover/radd:translate-y-0"
+                  className="pointer-events-none absolute inset-0 translate-y-full rounded-full bg-clay transition-transform duration-300 ease-[var(--ease-soft)] group-hover/radd:translate-y-0"
                 />
               )}
               <span className="relative z-10 inline-flex items-center gap-1.5">

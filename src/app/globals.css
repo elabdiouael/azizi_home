@@ -180,7 +180,7 @@ body::before {
   }
 }
 
-/* Legacy class compatibility upgraded to architectural curtain-hover style */
+/* Legacy class compatibility upgraded to sculpted luxury capsule style */
 @utility btn {
   position: relative;
   display: inline-flex;
@@ -188,20 +188,19 @@ body::before {
   justify-content: center;
   gap: 0.55rem;
   overflow: hidden;
-  border-radius: 2px;
+  border-radius: 9999px;
   padding: 0.85rem 1.75rem;
   font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  transition: transform 0.25s var(--ease-soft), background-color 0.35s var(--ease-soft), color 0.35s var(--ease-soft), border-color 0.35s var(--ease-soft), box-shadow 0.35s var(--ease-soft);
+  letter-spacing: 0.05em;
+  transition: transform 0.28s var(--ease-soft), background-color 0.32s var(--ease-soft), color 0.32s var(--ease-soft), border-color 0.32s var(--ease-soft), box-shadow 0.32s var(--ease-soft);
   cursor: pointer;
   white-space: nowrap;
   &:hover:not(:disabled) {
-    transform: translateY(-1px);
+    transform: translateY(-2px);
   }
   &:active:not(:disabled) {
-    transform: translateY(0) scale(0.985);
+    transform: translateY(0) scale(0.98);
   }
   &:disabled {
     opacity: 0.5;
@@ -211,31 +210,33 @@ body::before {
 
 @utility btn-primary {
   border: 1px solid var(--color-ink);
-  background: var(--color-ink);
+  background: linear-gradient(180deg, #24201c 0%, #141210 100%);
   color: var(--color-cream);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 12px 26px -14px rgb(20 18 16 / 0.55);
   &:hover:not(:disabled) {
     border-color: var(--color-clay);
     background: var(--color-clay);
     color: white;
-    box-shadow: 0 14px 30px -14px rgb(158 83 46 / 0.55);
+    box-shadow: 0 16px 32px -12px rgb(158 83 46 / 0.52);
   }
 }
 
 @utility btn-clay {
   border: 1px solid var(--color-clay);
-  background: var(--color-clay);
+  background: linear-gradient(180deg, #b5643a 0%, #954b27 100%);
   color: white;
+  box-shadow: inset 0 1px 0 rgba(255, 244, 232, 0.28), 0 14px 28px -14px rgb(158 83 46 / 0.58);
   &:hover:not(:disabled) {
     border-color: var(--color-ink);
     background: var(--color-ink);
     color: var(--color-cream);
-    box-shadow: 0 14px 30px -14px rgb(20 18 16 / 0.5);
+    box-shadow: 0 16px 32px -12px rgb(20 18 16 / 0.5);
   }
 }
 
 @utility btn-outline {
-  border: 1px solid color-mix(in oklab, var(--color-ink) 26%, transparent);
-  background: transparent;
+  border: 1px solid color-mix(in oklab, var(--color-ink) 20%, transparent);
+  background: color-mix(in oklab, var(--color-paper) 92%, transparent);
   color: var(--color-ink);
   &:hover:not(:disabled) {
     border-color: var(--color-ink);
@@ -246,10 +247,10 @@ body::before {
 
 @utility field {
   width: 100%;
-  border-radius: 2px;
+  border-radius: 1rem;
   border: 1px solid color-mix(in oklab, var(--color-ink) 16%, transparent);
   background: var(--color-paper);
-  padding: 0.78rem 1rem;
+  padding: 0.78rem 1.05rem;
   font-size: 0.9375rem;
   outline: none;
   transition: border-color 0.25s var(--ease-soft), box-shadow 0.25s var(--ease-soft), background-color 0.25s var(--ease-soft);

@@ -17,7 +17,7 @@ export function Footer({
   categories: { slug: string; name: string; nameAr: string | null }[];
 }) {
   return (
-    <footer className="relative mt-24 border-t border-brass/30 bg-ink text-cream/75 md:mt-32">
+    <footer className="relative z-10 mt-24 border-t border-brass/30 bg-ink text-cream/75 md:mt-32">
       <div className="container-x grid grid-cols-2 gap-x-8 gap-y-12 py-16 md:py-20 lg:grid-cols-[1.45fr_1fr_1fr_1.25fr]">
         <div className="col-span-2 lg:col-span-1">
           <p

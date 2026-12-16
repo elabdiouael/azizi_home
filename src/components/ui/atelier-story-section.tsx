@@ -34,7 +34,7 @@ export function AtelierStorySection({
       <div className="grid items-stretch gap-10 lg:grid-cols-[1.02fr_1fr] lg:gap-16">
         {/* Left Framed Editorial Photography */}
         <div className="group/story relative order-2 lg:order-1">
-          <div className="relative aspect-[4/5] h-full overflow-hidden border border-ink/12 bg-linen sm:aspect-square lg:min-h-[540px]">
+          <div className="relative aspect-[4/5] h-full overflow-hidden rounded-[28px] border border-ink/12 bg-linen shadow-[0_28px_60px_-32px_rgba(20,18,16,0.34)] sm:aspect-square lg:min-h-[540px]">
             <SmartImage
               src={image}
               alt={title}
@@ -43,12 +43,12 @@ export function AtelierStorySection({
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-4 border border-cream/25 transition-all duration-500 group-hover/story:inset-6 group-hover/story:border-cream/55"
+              className="pointer-events-none absolute inset-4 rounded-[20px] border border-cream/25 transition-all duration-500 group-hover/story:inset-6 group-hover/story:border-cream/55"
             />
           </div>
 
-          {/* Architectural Signature Stamp that inverts on hover */}
-          <div className="absolute -bottom-5 end-4 hidden border border-ink/15 bg-paper px-6 py-5 text-ink shadow-lg transition-all duration-400 ease-[var(--ease-soft)] group-hover/story:-translate-y-1 group-hover/story:border-clay group-hover/story:bg-ink group-hover/story:text-cream sm:block md:-end-6">
+          {/* Sculpted Signature Stamp that inverts on hover */}
+          <div className="absolute -bottom-5 end-4 hidden rounded-3xl border border-ink/14 bg-paper/96 px-6 py-5 text-ink shadow-[0_22px_44px_-20px_rgba(20,18,16,0.32)] transition-all duration-400 ease-[var(--ease-soft)] group-hover/story:-translate-y-1 group-hover/story:border-clay group-hover/story:bg-ink group-hover/story:text-cream sm:block md:-end-6">
             <p className="font-display text-4xl font-medium leading-none tabular-nums text-clay transition-colors duration-300 group-hover/story:text-brass">
               100%
             </p>
@@ -73,15 +73,15 @@ export function AtelierStorySection({
             {text}
           </p>
 
-          <ul className="mt-8 grid grid-cols-1 gap-px border border-ink/12 bg-ink/12 sm:grid-cols-2">
+          <ul className="mt-8 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {pillars.map((pillar) => {
               const Icon = pillar.icon;
               return (
                 <li
                   key={pillar.title}
-                  className="group/pillar flex items-center gap-3.5 bg-paper px-4 py-4 transition-colors duration-300 ease-[var(--ease-soft)] hover:bg-ink hover:text-cream"
+                  className="group/pillar flex items-center gap-3.5 rounded-2xl border border-ink/10 bg-paper/84 px-4 py-3.5 transition-all duration-300 ease-[var(--ease-soft)] hover:-translate-y-0.5 hover:border-ink hover:bg-ink hover:text-cream"
                 >
-                  <span className="grid size-9 shrink-0 place-items-center border border-ink/12 bg-cream text-clay transition-all duration-300 group-hover/pillar:border-clay group-hover/pillar:bg-clay group-hover/pillar:text-white">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full border border-ink/12 bg-cream text-clay transition-all duration-300 group-hover/pillar:border-clay group-hover/pillar:bg-clay group-hover/pillar:text-white">
                     <Icon className="size-4" strokeWidth={1.75} />
                   </span>
                   <span className="text-sm font-medium leading-snug">{pillar.title}</span>

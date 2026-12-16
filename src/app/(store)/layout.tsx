@@ -4,6 +4,7 @@ import { CartDrawer } from "@/components/store/cart-drawer";
 import { LivePreviewModal } from "@/components/store/live-preview-modal";
 import { MobileBottomNav } from "@/components/store/mobile-bottom-nav";
 import { Footer } from "@/components/store/footer";
+import { AmbientAtelierBackground } from "@/components/three/ambient-atelier-bg";
 import { getDict } from "@/lib/lang";
 import { getSettings, whatsappLink } from "@/lib/settings";
 import { getCategories, getFeaturedProducts } from "@/lib/data";
@@ -34,6 +35,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
         freeShippingThreshold: settings.freeShippingThreshold,
       }}
     >
+      <AmbientAtelierBackground />
       <Header
         storeName={settings.storeName}
         logoUrl={settings.logoUrl}
@@ -42,7 +44,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
         instagram={settings.instagram}
         phone={settings.phone}
       />
-      <main>{children}</main>
+      <main className="relative z-10">{children}</main>
       <Footer settings={settings} dict={dict} lang={lang} categories={navCats} />
       <CartDrawer />
       <LivePreviewModal />
@@ -53,9 +55,9 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
           target="_blank"
           rel="noreferrer"
           aria-label="WhatsApp"
-          className="wa-float group fixed bottom-5 end-4 z-30 grid size-12 place-items-center overflow-hidden border border-[#1a964a] bg-[#1fa855] text-white shadow-[0_14px_30px_-10px_rgb(20_18_16/0.35)] transition-all duration-300 ease-[var(--ease-soft)] hover:-translate-y-1 hover:border-ink hover:bg-ink active:scale-95 md:end-5 md:size-13"
+          className="wa-float group fixed bottom-5 end-4 z-30 grid size-12 place-items-center overflow-hidden rounded-full border border-[#146B43] bg-gradient-to-b from-[#1A8454] to-[#115E3C] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_16px_32px_-10px_rgba(17,94,60,0.52)] transition-all duration-300 ease-[var(--ease-soft)] hover:-translate-y-1 hover:border-ink hover:from-ink hover:to-ink active:scale-95 md:end-5 md:size-13"
         >
-          <WhatsAppIcon className="size-6 transition-transform duration-300 group-hover:scale-110" />
+          <WhatsAppIcon className="size-5.5 transition-transform duration-300 group-hover:scale-110" />
         </a>
       )}
     </StoreProvider>

@@ -88,12 +88,12 @@ export function ProductGallery({
 
   return (
     <div className="space-y-3.5">
-      {/* Interactive Stage Mode Bar */}
-      <div className="flex items-center justify-between gap-2">
+      {/* Interactive Sculpted Stage Mode Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div
           role="tablist"
           aria-label={dict.livePreview}
-          className="inline-flex items-center border border-ink/12 bg-paper p-0.5"
+          className="inline-flex items-center gap-1 rounded-full border border-ink/12 bg-paper/94 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_12px_26px_-16px_rgba(20,18,16,0.22)]"
         >
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -105,30 +105,32 @@ export function ProductGallery({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setMode(tab.id)}
-                className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 whitespace-nowrap px-3.5 py-1.5 text-xs font-semibold tracking-[0.06em] transition-all duration-250 active:scale-95 ${
-                  isActive ? "bg-ink text-cream" : "text-ink-soft hover:bg-cream hover:text-ink"
+                className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-semibold tracking-[0.04em] transition-all duration-300 ease-[var(--ease-soft)] active:scale-95 ${
+                  isActive
+                    ? "bg-ink text-cream shadow-[0_8px_18px_-8px_rgba(20,18,16,0.5)]"
+                    : "text-ink-soft hover:bg-linen/80 hover:text-ink"
                 }`}
               >
-                <Icon className="size-3.5" />
+                <Icon className={`size-3.5 ${isActive ? "text-brass" : ""}`} />
                 <span>{tab.label}</span>
               </button>
             );
           })}
         </div>
         {mode === "3d" && selectedColor && (
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-soft animate-fade-in">
+          <span className="inline-flex items-center gap-2 text-xs font-medium text-ink-soft animate-fade-in">
             <span
-              className="size-3.5 rounded-full ring-1 ring-black/15"
+              className="size-3.5 rounded-full ring-2 ring-paper shadow-sm"
               style={{ backgroundColor: resolveColorHex(selectedColor) }}
             />
-            <span className="truncate max-w-[110px]">{selectedColor}</span>
+            <span className="max-w-[120px] truncate">{selectedColor}</span>
           </span>
         )}
       </div>
 
       {/* Main Stage */}
       {mode === "photos" && (
-        <div className="flex flex-col-reverse gap-3 md:flex-row">
+        <div className="flex flex-col-reverse gap-3.5 md:flex-row">
           {list.length > 1 && (
             <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1 md:w-20 md:flex-col md:pb-0">
               {list.map((src, i) => (
@@ -136,10 +138,10 @@ export function ProductGallery({
                   key={i}
                   type="button"
                   onClick={() => setActive(i)}
-                  className={`relative aspect-square w-18 shrink-0 cursor-pointer overflow-hidden border transition-all duration-250 active:scale-95 md:w-20 ${
+                  className={`relative aspect-square w-18 shrink-0 cursor-pointer overflow-hidden rounded-2xl border transition-all duration-250 active:scale-95 md:w-20 ${
                     i === active
-                      ? "border-clay ring-1 ring-clay"
-                      : "border-ink/12 opacity-70 hover:border-ink/40 hover:opacity-100"
+                      ? "border-clay ring-2 ring-clay/30 shadow-md"
+                      : "border-ink/12 opacity-75 hover:border-ink/40 hover:opacity-100"
                   }`}
                   aria-label={`Image ${i + 1}`}
                 >
@@ -148,7 +150,7 @@ export function ProductGallery({
               ))}
             </div>
           )}
-          <div className="relative aspect-[4/5] flex-1 overflow-hidden border border-ink/12 bg-linen">
+          <div className="relative aspect-[4/5] flex-1 overflow-hidden rounded-[26px] border border-ink/10 bg-linen shadow-[0_26px_60px_-34px_rgba(20,18,16,0.3)]">
             <SmartImage
               key={active}
               src={list[active]}
@@ -162,7 +164,7 @@ export function ProductGallery({
       )}
 
       {mode === "video" && videoUrl && (
-        <div className="relative aspect-[4/5] overflow-hidden border border-ink/12 bg-ink animate-fade-in">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-[26px] border border-ink/12 bg-ink shadow-[0_26px_60px_-34px_rgba(20,18,16,0.35)] animate-fade-in">
           <video
             key={videoUrl}
             src={videoUrl}
@@ -178,7 +180,7 @@ export function ProductGallery({
       )}
 
       {mode === "3d" && (
-        <div className="relative aspect-[4/5] overflow-hidden border border-ink/12 bg-linen animate-fade-in md:aspect-square">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-[26px] border border-ink/12 bg-linen shadow-[0_26px_60px_-34px_rgba(20,18,16,0.3)] animate-fade-in md:aspect-square">
           <div className="absolute inset-0 size-full">
             <Furniture3DViewer
               archetype={archetype}
@@ -271,12 +273,16 @@ export function ProductBuyBox({
   };
 
   return (
-    <div>
+    <div className="min-w-0 rounded-[28px] border border-ink/8 bg-paper/82 p-4 shadow-[0_24px_60px_-38px_rgba(20,18,16,0.2)] sm:p-8 lg:p-9">
       {product.categoryName && <p className="eyebrow mb-3">{product.categoryName}</p>}
-      <h1 className="font-display text-4xl font-medium leading-[1.04] md:text-5xl">{name}</h1>
+      <h1 className="text-balance font-display text-4xl font-medium leading-[1.03] tracking-[-0.015em] md:text-[3.25rem]">
+        {name}
+      </h1>
 
       <div className="mt-5 flex flex-wrap items-baseline gap-3">
-        <span className="text-3xl font-semibold tabular-nums">{formatPrice(product.price, lang)}</span>
+        <span className="text-3xl font-semibold tabular-nums text-ink">
+          {formatPrice(product.price, lang)}
+        </span>
         {off > 0 && (
           <>
             <span className="text-lg tabular-nums text-stone line-through">
@@ -303,10 +309,10 @@ export function ProductBuyBox({
       {product.colors.length > 0 && (
         <div className="mt-7">
           <p className="mb-3 text-sm">
-            <span className="font-semibold">{dict.color} :</span>{" "}
+            <span className="font-semibold text-ink">{dict.color} :</span>{" "}
             <span className="text-ink-soft">{color}</span>
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2.5">
             {product.colors.map((c) => {
               const hex = resolveColorHex(c);
               const active = c === color;
@@ -315,17 +321,19 @@ export function ProductBuyBox({
                   key={c}
                   type="button"
                   onClick={() => setColor(c)}
-                  className={`inline-flex min-h-[42px] cursor-pointer items-center gap-2 border px-3.5 py-2 text-sm font-medium transition-all duration-250 active:scale-95 ${
+                  className={`group/sw inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-full border ps-2 pe-4 py-1.5 text-sm font-medium transition-all duration-300 ease-[var(--ease-soft)] hover:-translate-y-0.5 active:scale-95 ${
                     active
-                      ? "border-ink bg-ink text-cream"
-                      : "border-ink/15 bg-paper text-ink hover:border-ink hover:bg-cream"
+                      ? "border-ink bg-ink text-cream shadow-[0_12px_24px_-12px_rgba(20,18,16,0.52)]"
+                      : "border-ink/14 bg-paper/95 text-ink shadow-[0_6px_16px_-12px_rgba(20,18,16,0.2)] hover:border-clay/60 hover:bg-cream"
                   }`}
                 >
                   <span
-                    className="grid size-4 place-items-center rounded-[1px] ring-1 ring-black/15"
+                    className={`grid size-6 place-items-center rounded-full ring-2 transition-transform duration-300 group-hover/sw:scale-105 ${
+                      active ? "ring-brass/90" : "ring-black/10"
+                    }`}
                     style={{ backgroundColor: hex }}
                   >
-                    {active && <Check className="size-2.5 text-white drop-shadow" />}
+                    {active && <Check className="size-3 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]" strokeWidth={2.6} />}
                   </span>
                   <span>{c}</span>
                 </button>
@@ -336,7 +344,7 @@ export function ProductBuyBox({
       )}
 
       {!soldOut && (
-        <div className="mt-8 flex gap-3">
+        <div className="mt-8 flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
           <QtyControl
             size="lg"
             value={qty}
@@ -347,8 +355,8 @@ export function ProductBuyBox({
             onClick={onAdd}
             variant="outline"
             size="md"
-            className="min-w-0 flex-1"
-            icon={justAdded ? <Check className="size-4" /> : undefined}
+            className="min-w-0 flex-1 px-4 text-[13px] sm:px-6 sm:text-sm"
+            icon={justAdded ? <Check className="size-3.5" /> : undefined}
           >
             {justAdded ? dict.added : dict.addToCart}
           </AtelierButton>
@@ -357,10 +365,10 @@ export function ProductBuyBox({
             onClick={() => toggleWish(product.id)}
             aria-label={dict.wishlist}
             aria-pressed={wished}
-            className={`grid size-12 shrink-0 cursor-pointer place-items-center border transition-all duration-300 active:scale-90 ${
+            className={`grid size-12 shrink-0 cursor-pointer place-items-center rounded-full border transition-all duration-300 ease-[var(--ease-soft)] hover:-translate-y-0.5 active:scale-90 ${
               wished
-                ? "border-clay bg-clay text-white"
-                : "border-ink/15 bg-paper text-ink hover:border-ink hover:bg-ink hover:text-cream"
+                ? "border-clay bg-clay text-white shadow-[0_12px_24px_-10px_rgba(158,83,46,0.55)]"
+                : "border-ink/16 bg-paper/95 text-ink shadow-[0_8px_18px_-14px_rgba(20,18,16,0.24)] hover:border-ink hover:bg-ink hover:text-cream"
             }`}
           >
             <Heart className={`size-5 ${wished ? "animate-heart-pop fill-current" : ""}`} />
@@ -368,9 +376,17 @@ export function ProductBuyBox({
         </div>
       )}
 
-      <div className="mt-3 grid gap-3">
+      <div className="mt-3.5 grid gap-3">
         {!soldOut && (
-          <AtelierButton onClick={onBuyNow} variant="clay" size="lg" fullWidth arrow rtl={lang === "ar"}>
+          <AtelierButton
+            onClick={onBuyNow}
+            variant="clay"
+            size="lg"
+            fullWidth
+            arrow
+            rtl={lang === "ar"}
+            className="text-[13px] sm:text-[15px]"
+          >
             {`${dict.buyNow} — ${formatPrice(product.price * qty, lang)}`}
           </AtelierButton>
         )}
@@ -380,33 +396,35 @@ export function ProductBuyBox({
           variant="whatsapp"
           size="md"
           fullWidth
-          icon={<WhatsAppIcon className="size-5" />}
+          icon={<WhatsAppIcon className="size-4" />}
         >
           {dict.orderWhatsapp}
         </AtelierButton>
       </div>
 
-      <div className="mt-8 grid grid-cols-2 gap-px border border-ink/12 bg-ink/12 text-[13px] leading-snug">
-        <div className="flex items-center gap-3 bg-paper p-4 transition-colors duration-250 hover:bg-ink hover:text-cream">
-          <span className="grid size-9 shrink-0 place-items-center border border-ink/12 bg-cream text-clay">
+      <div className="mt-7 grid grid-cols-1 gap-2.5 text-[13px] leading-snug sm:grid-cols-2">
+        <div className="group/tr flex items-center gap-3 rounded-2xl border border-ink/10 bg-cream/75 p-3.5 transition-all duration-300 hover:border-ink hover:bg-ink hover:text-cream">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full border border-ink/10 bg-paper text-clay transition-colors duration-300 group-hover/tr:border-clay group-hover/tr:bg-clay group-hover/tr:text-white">
             <Truck className="size-4" />
           </span>
           <span className="font-medium">{dict.benefitDelivery}</span>
         </div>
-        <div className="flex items-center gap-3 bg-paper p-4 transition-colors duration-250 hover:bg-ink hover:text-cream">
-          <span className="grid size-9 shrink-0 place-items-center border border-ink/12 bg-cream text-clay">
+        <div className="group/tr flex items-center gap-3 rounded-2xl border border-ink/10 bg-cream/75 p-3.5 transition-all duration-300 hover:border-ink hover:bg-ink hover:text-cream">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full border border-ink/10 bg-paper text-clay transition-colors duration-300 group-hover/tr:border-clay group-hover/tr:bg-clay group-hover/tr:text-white">
             <HandCoins className="size-4" />
           </span>
           <span className="font-medium">{dict.cod}</span>
         </div>
       </div>
 
-      <div className="mt-10 divide-y divide-ink/10 border-y border-ink/10">
+      <div className="mt-8 divide-y divide-ink/10 border-y border-ink/10">
         {product.description && (
           <details open className="group py-5">
             <summary className="flex cursor-pointer list-none items-center justify-between font-semibold">
               {dict.description}
-              <span className="text-xl text-stone transition group-open:rotate-45">+</span>
+              <span className="grid size-7 place-items-center rounded-full border border-ink/12 text-base text-stone transition-transform duration-300 group-open:rotate-45 group-open:border-ink group-open:text-ink">
+                +
+              </span>
             </summary>
             <p className="mt-4 whitespace-pre-line leading-relaxed text-ink-soft">{product.description}</p>
           </details>
@@ -415,7 +433,9 @@ export function ProductBuyBox({
           <details className="group py-5">
             <summary className="flex cursor-pointer list-none items-center justify-between font-semibold">
               {dict.details}
-              <span className="text-xl text-stone transition group-open:rotate-45">+</span>
+              <span className="grid size-7 place-items-center rounded-full border border-ink/12 text-base text-stone transition-transform duration-300 group-open:rotate-45 group-open:border-ink group-open:text-ink">
+                +
+              </span>
             </summary>
             <dl className="mt-4 space-y-3 text-sm">
               {product.dimensions && (
@@ -438,32 +458,38 @@ export function ProductBuyBox({
         )}
       </div>
 
-      <button type="button" onClick={share} className="mt-5 inline-flex items-center gap-2 text-sm text-stone hover:text-ink">
-        {copied ? <Check className="size-4 text-olive" /> : <Share2 className="size-4" />}
+      <button
+        type="button"
+        onClick={share}
+        className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-full border border-ink/12 bg-paper px-4 py-2 text-xs font-semibold text-ink-soft transition-all duration-250 hover:border-ink hover:bg-ink hover:text-cream active:scale-95"
+      >
+        {copied ? <Check className="size-3.5 text-olive" /> : <Share2 className="size-3.5" />}
         {copied ? (lang === "ar" ? "تم نسخ الرابط" : "Lien copié") : dict.share}
       </button>
 
-      {/* Mobile sticky buy bar (replaces mobile-tab-bar via CSS rule) */}
+      {/* Mobile sculpted sticky buy bar (replaces mobile-tab-bar via CSS rule, stays <15% viewport height) */}
       {!soldOut && (
-        <div className="buy-bar fixed inset-x-0 bottom-0 z-30 flex items-center gap-2.5 border-t border-ink/10 bg-cream/95 px-4 py-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgb(31_27_23/0.07)] backdrop-blur-md lg:hidden">
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-xs text-stone">{name}</p>
-            <p className="whitespace-nowrap font-semibold tabular-nums">{formatPrice(product.price * qty, lang)}</p>
+        <div className="buy-bar fixed inset-x-3 bottom-2.5 z-40 flex items-center gap-2 rounded-full border border-ink/14 bg-paper/96 px-3.5 py-2 shadow-[0_18px_40px_-14px_rgba(20,18,16,0.34)] lg:hidden">
+          <div className="min-w-0 flex-1 ps-1">
+            <p className="truncate text-[11px] font-medium text-stone">{name}</p>
+            <p className="whitespace-nowrap font-mono text-sm font-bold tabular-nums text-ink">
+              {formatPrice(product.price * qty, lang)}
+            </p>
           </div>
           {onOpen3D && (
             <button
               type="button"
               onClick={onOpen3D}
               aria-label={dict.studio3d}
-              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-ink/15 bg-white px-3.5 text-xs font-semibold text-ink transition active:scale-95"
+              className="inline-flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-ink/16 bg-cream px-3.5 text-xs font-semibold text-ink transition active:scale-95"
             >
               <Box className="size-4 text-clay" />
               <span>3D</span>
             </button>
           )}
-          <button type="button" onClick={onBuyNow} className="btn btn-clay h-11 shrink-0 px-5 py-0 active:scale-95">
+          <AtelierButton onClick={onBuyNow} variant="clay" size="sm" arrow rtl={lang === "ar"}>
             {dict.buyNow}
-          </button>
+          </AtelierButton>
         </div>
       )}
     </div>
@@ -481,7 +507,7 @@ export function ProductExperience({ product }: { product: DetailProduct }) {
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-      <div className="lg:sticky lg:top-24 lg:self-start">
+      <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
         <ProductGallery
           images={product.images}
           name={product.name}

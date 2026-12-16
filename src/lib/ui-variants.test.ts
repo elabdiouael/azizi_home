@@ -32,14 +32,19 @@ test("formatEditorialIndex zero-pads single-digit indices cleanly", () => {
   assert.equal(formatEditorialIndex(9), "10");
 });
 
-test("button variant and size classes provide distinct curtain hover layers", () => {
+test("button variant and size classes provide distinct curtain hover layers and sculpted orbs", () => {
   const primary = getButtonVariantClasses("primary");
   assert.match(primary.root, /bg-ink/);
   assert.equal(primary.curtain, "bg-clay");
+  assert.match(primary.orb, /group-hover\/btn:bg-white/);
 
   const outline = getButtonVariantClasses("outline");
   assert.match(outline.root, /bg-paper/);
   assert.equal(outline.curtain, "bg-ink");
+
+  const whatsapp = getButtonVariantClasses("whatsapp");
+  assert.match(whatsapp.root, /#146B43/);
+  assert.equal(whatsapp.curtain, "bg-[#0B3E27]");
 
   assert.match(getButtonSizeClasses("lg"), /min-h-\[54px\]/);
 });

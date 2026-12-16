@@ -43,17 +43,7 @@ export function ProductCard({
   };
 
   return (
-    <article className="group/card relative flex flex-col border border-ink/10 bg-paper/75 transition-all duration-400 ease-[var(--ease-soft)] hover:-translate-y-1.5 hover:border-ink/40 hover:shadow-[0_24px_48px_-28px_rgb(20_18_16/0.32)]">
-      {/* Architectural corner register ticks that illuminate cleanly on hover */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -start-px -top-px z-20 size-2.5 border-s-2 border-t-2 border-clay opacity-0 transition-opacity duration-300 group-hover/card:opacity-100"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-px -end-px z-20 size-2.5 border-b-2 border-e-2 border-clay opacity-0 transition-opacity duration-300 group-hover/card:opacity-100"
-      />
-
+    <article className="group/card relative flex flex-col overflow-hidden rounded-[22px] border border-ink/10 bg-paper/86 shadow-[0_14px_34px_-26px_rgba(20,18,16,0.22)] transition-all duration-400 ease-[var(--ease-soft)] hover:-translate-y-1.5 hover:border-clay/40 hover:shadow-[0_26px_52px_-26px_rgba(20,18,16,0.34)]">
       {/* Gallery Media Stage */}
       <div className="relative aspect-[4/5] w-full overflow-hidden bg-linen">
         <ProductCardMedia

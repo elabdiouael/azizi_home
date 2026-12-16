@@ -44,18 +44,18 @@ export function HeroStage({
 
   return (
     <div className="relative mx-auto w-full max-w-xl lg:max-w-none">
-      {/* Architectural hairline offset frame */}
+      {/* Subtle sculpted brass offset frame */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-2.5 -z-10 border border-brass/35 md:-inset-4"
+        className="pointer-events-none absolute -inset-2 -z-10 rounded-[34px] border border-brass/40 md:-inset-3.5"
       />
 
-      {/* Mode Switcher Bar perched cleanly on top */}
-      <div className="mb-3 flex items-center justify-between gap-2">
+      {/* Sculpted Pill Mode Switcher perched cleanly above stage */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div
           role="tablist"
           aria-label={dict.livePreview}
-          className="inline-flex items-center border border-ink/12 bg-paper p-0.5"
+          className="inline-flex items-center gap-1 rounded-full border border-ink/12 bg-paper/94 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_12px_26px_-16px_rgba(20,18,16,0.22)]"
         >
           {(
             [
@@ -73,20 +73,20 @@ export function HeroStage({
                 type="button"
                 aria-selected={active}
                 onClick={() => setStageMode(tab.id)}
-                className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 whitespace-nowrap px-3.5 py-1.5 text-xs font-semibold tracking-[0.06em] transition-all duration-250 ease-[var(--ease-soft)] active:scale-95 ${
+                className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold tracking-[0.04em] transition-all duration-300 ease-[var(--ease-soft)] active:scale-95 ${
                   active
-                    ? "bg-ink text-cream"
-                    : "text-ink-soft hover:bg-cream hover:text-ink"
+                    ? "bg-ink text-cream shadow-[0_8px_18px_-8px_rgba(20,18,16,0.5)]"
+                    : "text-ink-soft hover:bg-linen/80 hover:text-ink"
                 }`}
               >
-                <Icon className="size-3.5" />
+                <Icon className={`size-3.5 ${active ? "text-brass" : ""}`} />
                 <span>{tab.label}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Live 3D color swatches when 3D mode is active */}
+        {/* Live 3D circular color swatches when 3D mode is active */}
         {stageMode === "3d" && (
           <div className="flex items-center gap-2 animate-fade-in">
             {palette.map((c) => {
@@ -99,10 +99,10 @@ export function HeroStage({
                   onClick={() => setColor(c)}
                   title={c}
                   aria-label={`${dict.color}: ${c}`}
-                  className={`size-6 cursor-pointer rounded-[1px] ring-1 transition-all duration-250 active:scale-90 ${
+                  className={`size-6 cursor-pointer rounded-full ring-2 transition-all duration-250 active:scale-90 ${
                     active
                       ? "scale-110 ring-ink ring-offset-2 ring-offset-cream"
-                      : "ring-ink/20 hover:scale-110 hover:ring-clay"
+                      : "ring-paper hover:scale-110 hover:ring-clay"
                   }`}
                   style={{ backgroundColor: hex }}
                 />
@@ -112,8 +112,8 @@ export function HeroStage({
         )}
       </div>
 
-      {/* Main Viewport Frame */}
-      <div className="group/stage relative aspect-[4/3] overflow-hidden border border-ink/12 bg-linen shadow-[0_28px_60px_-30px_rgb(20_18_16/0.35)] sm:aspect-[4/5]">
+      {/* Main Sculpted Viewport Frame */}
+      <div className="group/stage relative aspect-[4/3] overflow-hidden rounded-[28px] border border-ink/12 bg-linen shadow-[0_32px_68px_-32px_rgba(20,18,16,0.4)] sm:aspect-[4/3.85] lg:aspect-[1/1.02]">
         {stageMode === "photo" && (
           <div className="relative size-full animate-fade-in">
             <SmartImage
@@ -123,10 +123,10 @@ export function HeroStage({
               loading="eager"
               className="absolute inset-0 size-full transition-transform duration-[1200ms] ease-[var(--ease-soft)] group-hover/stage:scale-[1.04]"
             />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/40 via-transparent to-transparent" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/42 via-transparent to-transparent" />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-3.5 border border-cream/20 transition-all duration-500 group-hover/stage:inset-5 group-hover/stage:border-cream/45"
+              className="pointer-events-none absolute inset-3.5 rounded-[20px] border border-cream/22 transition-all duration-500 group-hover/stage:inset-5 group-hover/stage:border-cream/48"
             />
           </div>
         )}
@@ -163,15 +163,15 @@ export function HeroStage({
         )}
       </div>
 
-      {/* Spotlight quick-launch architectural card (inverts smoothly on hover) */}
+      {/* Floating Sculpted Spotlight Piece Card */}
       {spotlight && stageMode !== "3d" && (
-        <div className="group/spot mt-4 flex items-center justify-between gap-3 border border-ink/14 bg-paper p-3 shadow-[0_20px_42px_-22px_rgb(20_18_16/0.28)] transition-all duration-350 ease-[var(--ease-soft)] hover:-translate-y-0.5 hover:border-ink sm:absolute sm:-bottom-5 sm:start-4 sm:end-4 sm:mt-0 md:end-auto md:-start-6 md:min-w-[310px]">
+        <div className="group/spot mt-3.5 flex items-center justify-between gap-3 rounded-full border border-ink/12 bg-paper/95 p-2 pe-2.5 shadow-[0_24px_48px_-22px_rgba(20,18,16,0.34)] transition-all duration-350 ease-[var(--ease-soft)] hover:-translate-y-0.5 hover:border-clay/50 sm:absolute sm:-bottom-5 sm:start-4 sm:end-4 sm:mt-0 md:end-auto md:-start-6 md:min-w-[330px]">
           <Link href={`/produit/${spotlight.slug}`} className="flex min-w-0 items-center gap-3">
             <SmartImage
               src={spotlight.images[0]}
               alt={spotlightName}
               label={spotlight.name}
-              className="size-13 shrink-0 border border-ink/10"
+              className="size-12 shrink-0 rounded-full border border-ink/10"
             />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-ink transition-colors duration-250 group-hover/spot:text-clay">
@@ -186,19 +186,19 @@ export function HeroStage({
             <button
               type="button"
               onClick={() => openPreview(spotlight, "3d")}
-              className="group/s3d relative inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 overflow-hidden border border-ink bg-ink px-3 py-1.5 text-xs font-semibold text-cream transition-all duration-300 hover:border-clay active:scale-95"
+              className="group/s3d relative inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 overflow-hidden rounded-full border border-ink bg-ink px-3.5 py-1.5 text-xs font-semibold text-cream transition-all duration-300 hover:border-clay active:scale-95"
             >
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 translate-y-full bg-clay transition-transform duration-300 ease-[var(--ease-soft)] group-hover/s3d:translate-y-0"
+                className="pointer-events-none absolute inset-0 translate-y-full rounded-full bg-clay transition-transform duration-300 ease-[var(--ease-soft)] group-hover/s3d:translate-y-0"
               />
-              <Box className="relative z-10 size-3.5" />
+              <Box className="relative z-10 size-3.5 text-brass transition-colors group-hover/s3d:text-white" />
               <span className="relative z-10">3D</span>
             </button>
             <Link
               href={`/produit/${spotlight.slug}`}
               aria-label={spotlightName}
-              className="grid size-9 place-items-center border border-ink/15 text-ink transition-all duration-250 hover:border-ink hover:bg-ink hover:text-cream"
+              className="grid size-9 place-items-center rounded-full border border-ink/14 bg-cream text-ink transition-all duration-250 hover:border-ink hover:bg-ink hover:text-cream"
             >
               <Arrow className="size-4" />
             </Link>

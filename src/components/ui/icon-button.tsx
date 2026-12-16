@@ -5,19 +5,19 @@ type Tone = "light" | "dark" | "glass" | "outline";
 
 const TONE_CLASSES: Record<Tone, { root: string; fill: string }> = {
   light: {
-    root: "border border-ink/12 bg-paper text-ink hover:border-ink hover:text-cream",
+    root: "border border-ink/14 bg-paper/92 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_8px_18px_-12px_rgba(20,18,16,0.22)] hover:border-ink hover:text-cream hover:shadow-[0_12px_24px_-12px_rgba(20,18,16,0.42)]",
     fill: "bg-ink",
   },
   dark: {
-    root: "border border-ink bg-ink text-cream hover:border-clay hover:text-white",
+    root: "border border-ink bg-ink text-cream shadow-[0_10px_22px_-12px_rgba(20,18,16,0.5)] hover:border-clay hover:text-white",
     fill: "bg-clay",
   },
   glass: {
-    root: "border border-ink/10 bg-paper/92 text-ink backdrop-blur-md hover:border-ink hover:text-cream",
+    root: "border border-ink/12 bg-paper/94 text-ink shadow-[0_10px_22px_-12px_rgba(20,18,16,0.28)] hover:border-ink hover:text-cream",
     fill: "bg-ink",
   },
   outline: {
-    root: "border border-cream/25 bg-transparent text-cream hover:border-clay hover:text-white",
+    root: "border border-cream/30 bg-transparent text-cream hover:border-clay hover:text-white",
     fill: "bg-clay",
   },
 };
@@ -50,9 +50,9 @@ export function AtelierIconButton(props: IconButtonProps) {
 
   const palette = TONE_CLASSES[tone];
   const sharedClass = [
-    "group/ibtn relative grid size-10 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-[2px]",
-    "transition-all duration-300 ease-[var(--ease-soft)] hover:-translate-y-0.5 hover:rounded-none active:translate-y-0 active:scale-95",
-    active ? "border-clay bg-clay text-white" : palette.root,
+    "group/ibtn relative grid size-10 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-full",
+    "transition-all duration-300 ease-[var(--ease-soft)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95",
+    active ? "border-clay bg-clay text-white shadow-[0_10px_22px_-10px_rgba(158,83,46,0.55)]" : palette.root,
     className,
   ]
     .filter(Boolean)
@@ -63,7 +63,7 @@ export function AtelierIconButton(props: IconButtonProps) {
       {!active && (
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 translate-y-full transition-transform duration-300 ease-[var(--ease-soft)] group-hover/ibtn:translate-y-0 ${palette.fill}`}
+          className={`pointer-events-none absolute inset-0 translate-y-full rounded-full transition-transform duration-300 ease-[var(--ease-soft)] group-hover/ibtn:translate-y-0 ${palette.fill}`}
         />
       )}
       <span className="relative z-10 transition-transform duration-300 ease-[var(--ease-soft)] group-hover/ibtn:scale-110">
@@ -72,7 +72,7 @@ export function AtelierIconButton(props: IconButtonProps) {
       {badge !== undefined && badge > 0 && (
         <span
           key={badgeKey}
-          className="animate-badge-bump absolute end-1 top-1 z-20 grid min-w-[16px] place-items-center bg-clay px-1 text-[9.5px] font-bold leading-4 text-white"
+          className="animate-badge-bump absolute end-0.5 top-0.5 z-20 grid min-w-[16px] place-items-center rounded-full bg-clay px-1 text-[9.5px] font-bold leading-4 text-white ring-1 ring-paper"
         >
           {badge}
         </span>

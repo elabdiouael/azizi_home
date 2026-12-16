@@ -88,7 +88,7 @@ export function Navbar({
   return (
     <>
       {announcement && (
-        <div className="border-b border-cream/10 bg-ink text-cream">
+        <div className="relative z-30 border-b border-cream/10 bg-ink text-cream">
           <div className="container-x flex min-h-8 items-center justify-center py-1.5 text-center text-[11.5px] font-medium tracking-[0.06em] text-cream/90">
             {announcement}
           </div>
@@ -98,13 +98,13 @@ export function Navbar({
       <header
         className={`sticky top-0 z-40 border-b transition-all duration-400 ease-[var(--ease-soft)] ${
           scrolled
-            ? "border-ink/12 bg-paper/90 shadow-[0_14px_38px_-24px_rgb(20_18_16/0.22)] backdrop-blur-xl"
-            : "border-ink/8 bg-cream/95 backdrop-blur-sm"
+            ? "border-ink/12 bg-paper/95 shadow-[0_14px_38px_-24px_rgb(20_18_16/0.22)]"
+            : "border-ink/8 bg-cream/88"
         }`}
       >
         <div
           className={`container-x flex items-center justify-between gap-4 transition-[height] duration-300 lg:gap-8 ${
-            scrolled ? "h-[54px] md:h-[68px]" : "h-[54px] md:h-[82px]"
+            scrolled ? "h-[50px] md:h-[68px]" : "h-[50px] md:h-[80px]"
           }`}
         >
           {/* Zone 1: Brand Wordmark (+ Mobile Menu Trigger) */}

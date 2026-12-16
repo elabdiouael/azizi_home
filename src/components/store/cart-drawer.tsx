@@ -42,25 +42,27 @@ export function QtyControl({
   size?: "sm" | "lg";
 }) {
   const h = size === "lg" ? "h-12" : "h-10";
-  const w = size === "lg" ? "w-11" : "w-9";
+  const btn = size === "lg" ? "size-9" : "size-7";
   return (
-    <div className={`inline-flex ${h} items-center border border-ink/16 bg-paper`}>
+    <div
+      className={`inline-flex ${h} items-center gap-1 rounded-full border border-ink/16 bg-paper/95 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_8px_18px_-14px_rgba(20,18,16,0.22)]`}
+    >
       <button
         type="button"
         onClick={() => onChange(value - 1)}
-        className={`grid ${h} ${w} cursor-pointer place-items-center transition-colors hover:bg-ink hover:text-cream active:scale-90`}
+        className={`grid ${btn} cursor-pointer place-items-center rounded-full text-ink transition-all duration-200 hover:bg-ink hover:text-cream active:scale-90`}
         aria-label="-"
       >
         <Minus className="size-3.5" />
       </button>
-      <span className="min-w-8 border-x border-ink/10 text-center font-mono text-sm font-semibold tabular-nums">
+      <span className="min-w-7 text-center font-mono text-sm font-semibold tabular-nums text-ink">
         {value}
       </span>
       <button
         type="button"
         onClick={() => onChange(value + 1)}
         disabled={max != null && value >= max}
-        className={`grid ${h} ${w} cursor-pointer place-items-center transition-colors hover:bg-ink hover:text-cream active:scale-90 disabled:opacity-30`}
+        className={`grid ${btn} cursor-pointer place-items-center rounded-full text-ink transition-all duration-200 hover:bg-ink hover:text-cream active:scale-90 disabled:opacity-30`}
         aria-label="+"
       >
         <Plus className="size-3.5" />

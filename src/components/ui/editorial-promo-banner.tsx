@@ -22,11 +22,11 @@ export function EditorialPromoBanner({
 }) {
   return (
     <section className="container-x pt-20 md:pt-28">
-      <div className="group/promo relative isolate overflow-hidden border border-ink/15 bg-ink text-cream transition-colors duration-500 hover:border-brass/50">
+      <div className="group/promo relative isolate overflow-hidden rounded-[28px] border border-ink/15 bg-ink text-cream shadow-[0_32px_70px_-34px_rgba(20,18,16,0.48)] transition-colors duration-500 hover:border-brass/50">
         {/* Inner architectural frame that illuminates cleanly on hover */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-3 z-20 border border-cream/10 transition-colors duration-500 group-hover/promo:border-brass/40 md:inset-5"
+          className="pointer-events-none absolute inset-3 z-20 rounded-[20px] border border-cream/12 transition-colors duration-500 group-hover/promo:border-brass/45 md:inset-5"
         />
 
         <div className="grid items-stretch md:grid-cols-2">
