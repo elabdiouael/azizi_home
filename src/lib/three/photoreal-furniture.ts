@@ -1,12 +1,17 @@
 import * as THREE from "three";
 import type { Model3DArchetype, SwatchSpec } from "@/lib/product-preview";
 import type { PhotoDrivenTextureSet, PhotoMaterialProfile } from "./photo-material-extractor";
+import {
+  attachPhotoProjectionWrapping,
+  type PhotoProjectionController,
+} from "./photo-projection-shader";
 
 export type PhotorealFurniture = {
   group: THREE.Group;
   primaryMaterials: THREE.MeshPhysicalMaterial[];
   accentMaterials: THREE.MeshPhysicalMaterial[];
   explodableParts: { mesh: THREE.Object3D; restY: number; liftY: number }[];
+  photoProjection: PhotoProjectionController;
   defaultCamera: [number, number, number];
   frontCamera: [number, number, number];
   backCamera: [number, number, number];
@@ -168,6 +173,7 @@ function addFlutedTravertinePedestal(
   core.position.y = height * 0.5;
   core.castShadow = !isSoftwareGl;
   core.receiveShadow = !isSoftwareGl;
+  core.userData.photoWrap = true;
   ped.add(core);
 
   // Sculpted vertical semicircular ribs along both broad faces
@@ -182,6 +188,7 @@ function addFlutedTravertinePedestal(
       rib.position.set(rx, height * 0.5, side * (depth * 0.5));
       rib.castShadow = !isSoftwareGl;
       rib.receiveShadow = !isSoftwareGl;
+      rib.userData.photoWrap = true;
       ped.add(rib);
     }
   }
@@ -408,7 +415,7 @@ export function buildPhotorealFurniture(
     }),
   );
 
-  // 10. Woven Beni Ouarain Rug
+  // 10. Woven Beni Ouarain Rug & Natural Braided Jute Rug
   const rugMat = trackMat(
     new THREE.MeshStandardMaterial({
       color: new THREE.Color("#ffffff"),
@@ -419,8 +426,30 @@ export function buildPhotorealFurniture(
       metalness: 0,
     }),
   );
+  const juteRugMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: new THREE.Color("#ffffff"),
+      map: textures.juteRugMap,
+      bumpMap: textures.rugBump,
+      bumpScale: 0.032,
+      roughness: 0.94,
+      metalness: 0,
+    }),
+  );
+  const knitThrowMat = trackMat(
+    new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color("#ffffff"),
+      map: textures.knitThrowMap,
+      bumpMap: textures.fabricBumpMap,
+      bumpScale: 0.022,
+      roughness: 0.92,
+      metalness: 0,
+      sheen: 0.35,
+      sheenColor: new THREE.Color("#fff8ec"),
+    }),
+  );
 
-  // 11. Organic Twig & Book Materials
+  // 11. Organic Twig, Book & Fruit Materials
   const twigMat = trackMat(
     new THREE.MeshStandardMaterial({
       color: new THREE.Color("#3b2d22"),
@@ -433,6 +462,14 @@ export function buildPhotorealFurniture(
       color: new THREE.Color("#4f331c"),
       roughness: 0.42,
       metalness: 0.06,
+    }),
+  );
+  const figMat = trackMat(
+    new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color("#362028"),
+      roughness: 0.44,
+      metalness: 0.02,
+      clearcoat: 0.25,
     }),
   );
   const mirrorGlass = trackMat(
@@ -451,6 +488,7 @@ export function buildPhotorealFurniture(
     rot: [number, number, number] = [0, 0, 0],
     liftY = 0,
     scale: [number, number, number] = [1, 1, 1],
+    photoWrap = true,
   ) => {
     const m = new THREE.Mesh(geo, mat);
     m.position.set(...pos);
@@ -458,6 +496,10 @@ export function buildPhotorealFurniture(
     m.scale.set(...scale);
     m.castShadow = !isSoftwareGl;
     m.receiveShadow = !isSoftwareGl;
+    if (photoWrap && mat !== rugMat && mat !== juteRugMat) {
+      m.userData.photoWrap = true;
+      m.userData.photoTintable = primaryMaterials.includes(mat as THREE.MeshPhysicalMaterial);
+    }
     group.add(m);
     if (liftY > 0) {
       explodableParts.push({ mesh: m, restY: pos[1], liftY });
@@ -472,10 +514,12 @@ export function buildPhotorealFurniture(
   let detailCamera: [number, number, number] = [1.15, 0.88, 1.48];
   let defaultTarget: [number, number, number] = [0, 0.44, 0.05];
   let detailTarget: [number, number, number] = [-0.22, 0.38, 0.35];
+  let photoCamera: [number, number, number] = [0, 1.1, 3.4];
+  let photoTarget: [number, number, number] = [0, 0.46, 0.05];
 
   if (archetype === "salon") {
     // 1. Plush hand-knotted Beni Ouarain wool rug (grounded on y = 0.026 so zero Z-fighting)
-    addMesh(trackGeo(new THREE.BoxGeometry(3.75, 0.022, 2.85)), rugMat, [0.1, 0.026, 0.18]);
+    addMesh(trackGeo(new THREE.BoxGeometry(3.75, 0.022, 2.85)), rugMat, [0.1, 0.026, 0.18], [0, 0, 0], 0, [1, 1, 1], false);
 
     // 2. Recessed dark shadow-gap toe-kick beneath carved cedar plinths (architectural grounding)
     addMesh(trackGeo(new THREE.BoxGeometry(2.58, 0.05, 0.88)), darkCedarMat, [-0.14, 0.06, -0.58]);
@@ -542,6 +586,7 @@ export function buildPhotorealFurniture(
     slab.position.set(-0.34, 0.33, 0.46);
     slab.castShadow = !isSoftwareGl;
     slab.receiveShadow = !isSoftwareGl;
+    slab.userData.photoWrap = true;
     tableGroup.add(slab);
     explodableParts.push({ mesh: slab, restY: 0.33, liftY: 0.28 });
 
@@ -551,7 +596,6 @@ export function buildPhotorealFurniture(
     group.add(tableGroup);
 
     // 9. Styled Coffee-Table Accents: Olive-wood bowl, stacked art books, stoneware vase + twigs
-    // Carved olive-wood fruit bowl
     const bowlPts = [
       new THREE.Vector2(0.06, 0),
       new THREE.Vector2(0.14, 0.025),
@@ -560,10 +604,13 @@ export function buildPhotorealFurniture(
       new THREE.Vector2(0.06, 0.02),
     ];
     addMesh(trackGeo(new THREE.LatheGeometry(bowlPts, 24)), oliveWoodMat, [-0.54, 0.368, 0.52], [0, 0, 0], 0.46);
-    // Stacked linen-bound art books
+    // Dark Moroccan figs nestled inside the olive-wood bowl
+    const figGeo = trackGeo(new THREE.SphereGeometry(0.026, 12, 10));
+    for (const [fx, fz] of [[-0.58, 0.51], [-0.52, 0.54], [-0.51, 0.49], [-0.55, 0.52]]) {
+      addMesh(figGeo, figMat, [fx, 0.402, fz], [0, 0, 0], 0.48, [1, 1.18, 1]);
+    }
     addMesh(trackGeo(new THREE.BoxGeometry(0.28, 0.034, 0.22)), pillowLinenMat, [-0.14, 0.386, 0.58], [0, -0.18, 0], 0.44);
     addMesh(trackGeo(new THREE.BoxGeometry(0.24, 0.026, 0.19)), darkCedarMat, [-0.15, 0.416, 0.57], [0, -0.12, 0], 0.52);
-    // Matte stoneware ceramic vase + dried branches
     const vasePts = [
       new THREE.Vector2(0.045, 0),
       new THREE.Vector2(0.092, 0.075),
@@ -586,8 +633,106 @@ export function buildPhotorealFurniture(
     detailCamera = [-1.05, 0.88, 1.85];
     defaultTarget = [0.08, 0.42, 0.1];
     detailTarget = [-0.26, 0.4, 0.32];
+    photoCamera = [-2.1, 1.25, 3.45];
+    photoTarget = [0.05, 0.42, 0.1];
+  } else if (archetype === "corner-sofa") {
+    // Modern Deep-Seated L-Shaped Modular Corner Sectional on natural braided jute rug (matches Oslo!)
+    addMesh(trackGeo(new THREE.BoxGeometry(3.65, 0.022, 2.75)), juteRugMat, [0.04, 0.026, 0.16], [0, 0, 0], 0, [1, 1, 1], false);
+
+    // Low dark wood feet + recessed under-frame shadow apron
+    const footGeo = trackGeo(new THREE.CylinderGeometry(0.036, 0.026, 0.09, 12));
+    for (const [lx, lz] of [
+      [-1.36, -0.84],
+      [-1.36, -0.08],
+      [0.0, -0.84],
+      [1.24, -0.84],
+      [0.34, 1.04],
+      [1.24, 1.04],
+    ]) {
+      addMesh(footGeo, darkCedarMat, [lx, 0.065, lz]);
+    }
+    addMesh(trackGeo(new THREE.BoxGeometry(2.74, 0.04, 0.86)), darkCedarMat, [-0.06, 0.095, -0.46]);
+    addMesh(trackGeo(new THREE.BoxGeometry(0.94, 0.04, 1.62)), darkCedarMat, [0.84, 0.095, 0.28]);
+
+    // Tailored modular L-base deck (separate upholstered modules with crisp vertical seam channels!)
+    const modBase = trackGeo(createPlushCushionGeo(0.84, 0.2, 0.94, 0.01, 0.16));
+    addMesh(modBase, fabricPrimary, [-0.88, 0.205, -0.46]);
+    addMesh(modBase, fabricPrimary, [-0.02, 0.205, -0.46]);
+    addMesh(trackGeo(createPlushCushionGeo(0.98, 0.2, 0.94, 0.01, 0.16)), fabricPrimary, [0.85, 0.205, -0.46]);
+    addMesh(trackGeo(createPlushCushionGeo(0.98, 0.2, 0.96, 0.01, 0.16)), fabricPrimary, [0.85, 0.205, 0.52]);
+
+    // Subtle recessed piping trim band between modular base & deep seat cushions
+    addMesh(trackGeo(new THREE.BoxGeometry(2.58, 0.024, 0.88)), fabricPiping, [-0.05, 0.305, -0.44]);
+    addMesh(trackGeo(new THREE.BoxGeometry(0.92, 0.024, 1.62)), fabricPiping, [0.84, 0.305, 0.28]);
+
+    // 4 deep sculpted plush modular seat cushions
+    const mainSeat = trackGeo(createPlushCushionGeo(0.83, 0.22, 0.88, 0.032, 0.24));
+    const cornerSeat = trackGeo(createPlushCushionGeo(0.92, 0.22, 0.88, 0.03, 0.22));
+    const wingSeat = trackGeo(createPlushCushionGeo(0.92, 0.22, 0.96, 0.032, 0.24));
+    addMesh(mainSeat, fabricPrimary, [-0.88, 0.42, -0.42], [0, 0, 0], 0.22);
+    addMesh(mainSeat, fabricPrimary, [-0.02, 0.42, -0.42], [0, 0, 0], 0.25);
+    addMesh(cornerSeat, fabricPrimary, [0.84, 0.42, -0.42], [0, 0, 0], 0.23);
+    addMesh(wingSeat, fabricPrimary, [0.84, 0.42, 0.52], [0, 0, 0], 0.22);
+
+    // 360° finished upholstered outer back wall + right return wall + wide square armrests
+    addMesh(trackGeo(createPlushCushionGeo(2.88, 0.54, 0.22, 0.014, 0.16)), fabricPrimary, [-0.06, 0.56, -0.88], [0, 0, 0], 0.14);
+    addMesh(trackGeo(createPlushCushionGeo(0.22, 0.54, 1.98, 0.014, 0.16)), fabricPrimary, [1.3, 0.56, 0.14], [0, 0, 0], 0.14);
+    // Bold tailored left & front-right square armrests
+    addMesh(trackGeo(createPlushCushionGeo(0.26, 0.49, 0.98, 0.018, 0.18)), fabricPrimary, [-1.4, 0.52, -0.46], [0, 0, 0], 0.16);
+    addMesh(trackGeo(createPlushCushionGeo(1.04, 0.49, 0.25, 0.018, 0.18)), fabricPrimary, [0.84, 0.52, 1.06], [0, 0, 0], 0.16);
+
+    // Plump angled backrest cushions wrapping the L-corner
+    const backCush = trackGeo(createPlushCushionGeo(0.81, 0.4, 0.2, 0.034, 0.28));
+    addMesh(backCush, fabricPrimary, [-0.86, 0.7, -0.71], [-0.14, 0.02, 0], 0.38);
+    addMesh(backCush, fabricPrimary, [-0.02, 0.7, -0.71], [-0.14, 0, 0], 0.4);
+    addMesh(backCush, fabricPrimary, [0.82, 0.7, -0.71], [-0.14, -0.05, 0], 0.38);
+    const sideBack = trackGeo(createPlushCushionGeo(0.2, 0.4, 0.86, 0.034, 0.28));
+    addMesh(sideBack, fabricPrimary, [1.14, 0.7, 0.22], [0, 0, 0.14], 0.38);
+
+    // Sculpted chunky oatmeal knit throw blanket draped organically across the center seat & front edge
+    addMesh(
+      trackGeo(createPlushCushionGeo(0.46, 0.048, 0.78, 0.016, 0.34)),
+      knitThrowMat,
+      [-0.22, 0.545, -0.34],
+      [0.06, 0.08, -0.04],
+      0.34,
+    );
+    addMesh(
+      trackGeo(createPlushCushionGeo(0.44, 0.38, 0.06, 0.014, 0.32)),
+      knitThrowMat,
+      [-0.2, 0.36, 0.045],
+      [-0.08, 0.08, 0],
+      0.34,
+    );
+    addMesh(
+      trackGeo(createPlushCushionGeo(0.24, 0.36, 0.055, 0.012, 0.3)),
+      knitThrowMat,
+      [-0.36, 0.34, 0.055],
+      [-0.1, 0.14, 0.08],
+      0.34,
+    );
+
+    // 6 organic editorial throw pillows (warm terracotta velvet + raw ivory linen matching Oslo!)
+    const bigPil = trackGeo(createOrganicPillowGeo(0.44, 0.41, 0.15));
+    const smPil = trackGeo(createOrganicPillowGeo(0.38, 0.36, 0.14));
+    addMesh(bigPil, fabricAccent, [-1.08, 0.67, -0.5], [-0.22, 0.52, 0.06], 0.56);
+    addMesh(smPil, pillowLinenMat, [-0.74, 0.65, -0.54], [-0.22, 0.18, -0.05], 0.6);
+    addMesh(bigPil, fabricAccent, [0.28, 0.67, -0.56], [-0.24, -0.14, 0.04], 0.58);
+    addMesh(smPil, fabricAccent, [0.76, 0.66, -0.52], [-0.24, -0.52, -0.05], 0.62);
+    addMesh(bigPil, pillowLinenMat, [0.96, 0.66, 0.2], [-0.14, -1.25, 0.06], 0.56);
+    addMesh(smPil, fabricAccent, [0.92, 0.65, 0.68], [-0.16, -1.48, -0.05], 0.6);
+
+    defaultCamera = [-1.62, 1.3, 3.65];
+    frontCamera = [0.0, 1.05, 3.75];
+    backCamera = [2.5, 1.55, -3.1];
+    topCamera = [0.0, 4.4, 0.75];
+    detailCamera = [-0.72, 0.88, 1.72];
+    defaultTarget = [0.0, 0.48, 0.05];
+    detailTarget = [-0.1, 0.5, -0.15];
+    photoCamera = [-1.35, 1.08, 3.65];
+    photoTarget = [0.0, 0.48, 0.06];
   } else if (archetype === "sofa") {
-    addMesh(trackGeo(new THREE.BoxGeometry(3.2, 0.02, 2.2)), rugMat, [0, 0.025, 0.1]);
+    addMesh(trackGeo(new THREE.BoxGeometry(3.2, 0.02, 2.2)), juteRugMat, [0, 0.025, 0.1], [0, 0, 0], 0, [1, 1, 1], false);
 
     // Tapered walnut legs with brushed brass ferrules (4)
     const legGeo = trackGeo(new THREE.CylinderGeometry(0.032, 0.022, 0.16, 14));
@@ -632,8 +777,10 @@ export function buildPhotorealFurniture(
     detailCamera = [0.95, 0.82, 1.35];
     defaultTarget = [0, 0.46, 0];
     detailTarget = [0, 0.52, 0];
+    photoCamera = [0.65, 0.98, 2.95];
+    photoTarget = [0, 0.46, 0];
   } else if (archetype === "armchair") {
-    addMesh(trackGeo(new THREE.CylinderGeometry(1.15, 1.15, 0.02, 48)), rugMat, [0, 0.025, 0]);
+    addMesh(trackGeo(new THREE.CylinderGeometry(1.15, 1.15, 0.02, 48)), rugMat, [0, 0.025, 0], [0, 0, 0], 0, [1, 1, 1], false);
 
     // Sculptural cedar swivel plinth + brushed brass ring
     addMesh(trackGeo(new THREE.CylinderGeometry(0.42, 0.45, 0.08, 36)), carvedCedarMat, [0, 0.065, 0]);
@@ -662,8 +809,10 @@ export function buildPhotorealFurniture(
     detailCamera = [0.82, 0.78, 1.02];
     defaultTarget = [0, 0.46, 0];
     detailTarget = [0, 0.54, 0];
+    photoCamera = [0.55, 0.95, 2.25];
+    photoTarget = [0, 0.46, 0];
   } else if (archetype === "bed") {
-    addMesh(trackGeo(new THREE.BoxGeometry(3.2, 0.02, 3.0)), rugMat, [0, 0.025, 0.08]);
+    addMesh(trackGeo(new THREE.BoxGeometry(3.2, 0.02, 3.0)), rugMat, [0, 0.025, 0.08], [0, 0, 0], 0, [1, 1, 1], false);
 
     // Low brass recessed feet
     const footGeo = trackGeo(new THREE.CylinderGeometry(0.032, 0.028, 0.08, 12));
@@ -704,8 +853,10 @@ export function buildPhotorealFurniture(
     detailCamera = [1.05, 0.98, 1.25];
     defaultTarget = [-0.08, 0.54, -0.05];
     detailTarget = [0, 0.68, -0.55];
+    photoCamera = [0.8, 1.35, 3.25];
+    photoTarget = [-0.05, 0.55, -0.05];
   } else if (archetype === "dining-table") {
-    addMesh(trackGeo(new THREE.BoxGeometry(3.4, 0.02, 2.4)), rugMat, [0, 0.025, 0]);
+    addMesh(trackGeo(new THREE.BoxGeometry(3.4, 0.02, 2.4)), rugMat, [0, 0.025, 0], [0, 0, 0], 0, [1, 1, 1], false);
     // Thick solid Atlas cedar slab tabletop
     addMesh(trackGeo(createChiseledSlabGeo(2.26, 0.08, 1.08)), carvedCedarMat, [0, 0.76, 0], [0, 0, 0], 0.36);
     // Fluted cedar architectural pedestal legs + brass stretcher
@@ -725,18 +876,24 @@ export function buildPhotorealFurniture(
       const seat = new THREE.Mesh(chairSeat, fabricPrimary);
       seat.position.set(0, 0.45, 0);
       seat.castShadow = !isSoftwareGl;
+      seat.userData.photoWrap = true;
+      seat.userData.photoTintable = true;
       ch.add(seat);
       const back = new THREE.Mesh(chairBack, fabricPrimary);
       back.position.set(0, 0.67, -0.2);
       back.rotation.x = -0.1;
       back.castShadow = !isSoftwareGl;
+      back.userData.photoWrap = true;
+      back.userData.photoTintable = true;
       ch.add(back);
       for (const [lx, lz] of [[-0.18, -0.17], [0.18, -0.17], [-0.18, 0.17], [0.18, 0.17]]) {
         const leg = new THREE.Mesh(cLeg, darkCedarMat);
         leg.position.set(lx, 0.23, lz);
+        leg.userData.photoWrap = true;
         ch.add(leg);
         const ft = new THREE.Mesh(cFoot, brassMat);
         ft.position.set(lx, 0.025, lz);
+        ft.userData.photoWrap = true;
         ch.add(ft);
       }
       group.add(ch);
@@ -761,8 +918,10 @@ export function buildPhotorealFurniture(
     detailCamera = [1.05, 1.05, 1.35];
     defaultTarget = [0, 0.52, 0];
     detailTarget = [0, 0.78, 0];
+    photoCamera = [0.95, 1.35, 3.1];
+    photoTarget = [0, 0.52, 0];
   } else if (archetype === "coffee-table") {
-    addMesh(trackGeo(new THREE.BoxGeometry(2.6, 0.02, 2.6)), rugMat, [0, 0.025, 0]);
+    addMesh(trackGeo(new THREE.BoxGeometry(2.6, 0.02, 2.6)), rugMat, [0, 0.025, 0], [0, 0, 0], 0, [1, 1, 1], false);
     // Interlocking fluted travertine pedestals + chiseled honed slab
     addFlutedTravertinePedestal(group, 0, 0.036, 0, 0.34, 0.96, 0.18, travertineMat, trackGeo, isSoftwareGl);
     addFlutedTravertinePedestal(group, 0, 0.036, 0, 0.34, 0.18, 0.96, travertineMat, trackGeo, isSoftwareGl);
@@ -797,8 +956,10 @@ export function buildPhotorealFurniture(
     detailCamera = [0.88, 0.78, 1.05];
     defaultTarget = [0, 0.38, 0];
     detailTarget = [0, 0.48, 0];
+    photoCamera = [0.85, 1.05, 2.35];
+    photoTarget = [0, 0.38, 0];
   } else if (archetype === "lamp") {
-    addMesh(trackGeo(new THREE.CylinderGeometry(1.15, 1.15, 0.02, 48)), rugMat, [0, 0.025, 0]);
+    addMesh(trackGeo(new THREE.CylinderGeometry(1.15, 1.15, 0.02, 48)), rugMat, [0, 0.025, 0], [0, 0, 0], 0, [1, 1, 1], false);
     // Weighted Travertine plinth + brushed brass collar
     addMesh(trackGeo(new THREE.CylinderGeometry(0.28, 0.3, 0.1, 32)), travertineMat, [-0.42, 0.08, 0]);
     addMesh(trackGeo(new THREE.CylinderGeometry(0.24, 0.24, 0.028, 32)), brassMat, [-0.42, 0.14, 0]);
@@ -858,9 +1019,11 @@ export function buildPhotorealFurniture(
     detailCamera = [1.1, 1.45, 1.15];
     defaultTarget = [0.05, 0.98, 0];
     detailTarget = [0.42, 1.52, 0];
+    photoCamera = [0.45, 1.15, 2.9];
+    photoTarget = [0.05, 0.98, 0];
   } else {
     // "mirror" — Arched Hammered Brass Moroccan Mirror + Fluted Travertine Console & Pouf
-    addMesh(trackGeo(new THREE.BoxGeometry(2.6, 0.02, 1.8)), rugMat, [0, 0.025, 0.2]);
+    addMesh(trackGeo(new THREE.BoxGeometry(2.6, 0.02, 1.8)), rugMat, [0, 0.025, 0.2], [0, 0, 0], 0, [1, 1, 1], false);
     addMesh(trackGeo(createChiseledSlabGeo(1.42, 0.065, 0.46)), travertineMat, [0, 0.78, 0.1], [0, 0, 0], 0.22);
     addFlutedTravertinePedestal(group, -0.5, 0.036, 0.1, 0.72, 0.16, 0.34, travertineMat, trackGeo, isSoftwareGl);
     addFlutedTravertinePedestal(group, 0.5, 0.036, 0.1, 0.72, 0.16, 0.34, travertineMat, trackGeo, isSoftwareGl);
@@ -919,13 +1082,27 @@ export function buildPhotorealFurniture(
     detailCamera = [0.85, 1.25, 1.25];
     defaultTarget = [0, 0.98, 0.05];
     detailTarget = [0, 1.15, 0];
+    photoCamera = [0.35, 1.2, 2.95];
+    photoTarget = [0, 0.98, 0.05];
   }
+
+  // Wrap the REAL product photograph directly onto the 3D furniture geometry (with seamless 360° PBR backfill!)
+  const photoProjection = attachPhotoProjectionWrapping({
+    root: group,
+    photoMap: textures.photoProjMap,
+    photoCamPos: photoCamera,
+    photoTarget,
+    fgBox: profile.fgBox,
+    baseLuminance: profile.baseLuminance,
+    initialSwatchHex: overrideSwatch?.hex ?? null,
+  });
 
   return {
     group,
     primaryMaterials,
     accentMaterials,
     explodableParts,
+    photoProjection,
     defaultCamera,
     frontCamera,
     backCamera,
@@ -934,6 +1111,7 @@ export function buildPhotorealFurniture(
     defaultTarget,
     detailTarget,
     dispose() {
+      photoProjection.dispose();
       geometries.forEach((g) => g.dispose());
       materials.forEach((m) => m.dispose());
     },

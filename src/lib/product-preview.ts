@@ -1,5 +1,6 @@
 export type Model3DArchetype =
   | "salon"
+  | "corner-sofa"
   | "sofa"
   | "armchair"
   | "bed"
@@ -74,6 +75,7 @@ export function resolveColorHex(colorName?: string | null): string {
 
 const VALID_ARCHETYPES: readonly Model3DArchetype[] = [
   "salon",
+  "corner-sofa",
   "sofa",
   "armchair",
   "bed",
@@ -89,12 +91,21 @@ export function resolveModelArchetype(input: {
   name?: string | null;
   categorySlug?: string | null;
 }): Model3DArchetype {
-  if (input.model3d && VALID_ARCHETYPES.includes(input.model3d as Model3DArchetype)) {
-    return input.model3d as Model3DArchetype;
-  }
   const haystack = normalizeKey(
     [input.slug, input.name, input.categorySlug].filter(Boolean).join(" "),
   );
+  const isCornerSofaName =
+    haystack.includes("angle") ||
+    haystack.includes("corner") ||
+    haystack.includes("meridienne") ||
+    haystack.includes("sectionnel");
+
+  if (input.model3d && VALID_ARCHETYPES.includes(input.model3d as Model3DArchetype)) {
+    if (input.model3d === "sofa" && isCornerSofaName) {
+      return "corner-sofa";
+    }
+    return input.model3d as Model3DArchetype;
+  }
   if (haystack.includes("salon") || haystack.includes("sedari") || haystack.includes("beldi")) {
     return "salon";
   }
@@ -105,7 +116,7 @@ export function resolveModelArchetype(input: {
     return "armchair";
   }
   if (haystack.includes("canape") || haystack.includes("lounge") || haystack.includes("oslo")) {
-    return "sofa";
+    return isCornerSofaName ? "corner-sofa" : "sofa";
   }
   if (haystack.includes("manger") || haystack.includes("buffet") || haystack.includes("cedre")) {
     return "dining-table";

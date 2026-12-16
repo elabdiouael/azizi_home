@@ -567,6 +567,7 @@ export function Furniture3DViewer({
         activeFurniture.accentMaterials.forEach((m) => {
           m.color.set(activeProfile.cushionAccentHex);
         });
+        activeFurniture.photoProjection.setSwatchOverride(null);
       } else if (nextColor) {
         const spec = resolveColorSpec(nextColor);
         _tmpColor.set(spec.hex);
@@ -579,6 +580,7 @@ export function Furniture3DViewer({
         activeFurniture.accentMaterials.forEach((m) => {
           m.color.set(spec.accentHex);
         });
+        activeFurniture.photoProjection.setSwatchOverride(spec.hex);
       }
       requestRender();
     };
@@ -725,6 +727,22 @@ export function Furniture3DViewer({
 
       const userSwitched =
         Boolean(stateRef.current.colorName) && stateRef.current.colorName !== mountInitialColor;
+      const initialSwatch =
+        !userSwitched && stateRef.current.colorName
+          ? resolveColorSpec(stateRef.current.colorName)
+          : null;
+      // Blend extracted real-photo color with subtle initial swatch guidance if the photo's dark shadows muted the hue
+      if (initialSwatch) {
+        const photoCol = new THREE.Color(profile.primaryHex);
+        const swatchCol = new THREE.Color(initialSwatch.hex);
+        photoCol.lerp(swatchCol, 0.55);
+        profile = {
+          ...profile,
+          primaryHex: `#${photoCol.getHexString()}`,
+        };
+        activeProfile = profile;
+      }
+
       const swatchOverride =
         userSwitched && stateRef.current.colorName
           ? resolveColorSpec(stateRef.current.colorName)
@@ -736,6 +754,9 @@ export function Furniture3DViewer({
         profile,
         swatchOverride,
         isSoftwareGl,
+      );
+      built.photoProjection.setSelfIllum(
+        stateRef.current.mood === "evening" ? 0.09 : stateRef.current.mood === "warm" ? 0.2 : 0.28,
       );
       activeFurniture = built;
       subjectRoot.rotation.set(0, 0, 0);
@@ -829,6 +850,9 @@ export function Furniture3DViewer({
       rimLight.color.setHex(cfg.rimColor);
       rimLight.intensity = cfg.rimInt;
       renderer.toneMappingExposure = cfg.exposure;
+      activeFurniture?.photoProjection.setSelfIllum(
+        m === "evening" ? 0.09 : m === "warm" ? 0.2 : 0.28,
+      );
       requestRender();
     };
 

@@ -1,5 +1,12 @@
 import * as THREE from "three";
 
+export type NormalizedBox = {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+};
+
 export type PhotoMaterialProfile = {
   primaryHex: string;
   primaryDarkHex: string;
@@ -11,8 +18,19 @@ export type PhotoMaterialProfile = {
   poufHex: string;
   fabricRoughness: number;
   fabricSheen: number;
+  baseLuminance: number;
   /** Normalized [0..1] crop region inside the photo containing the cleanest upholstery patch. */
   patchBox: { x: number; y: number; size: number };
+  /** Detected normalized [0..1] bounding box of the foreground furniture silhouette in the photo. */
+  fgBox: NormalizedBox;
+};
+
+export type ForegroundSegmentation = {
+  mask: Float32Array;
+  width: number;
+  height: number;
+  fgBox: NormalizedBox;
+  bgColor: [number, number, number];
 };
 
 export const DEFAULT_PHOTO_PROFILE: PhotoMaterialProfile = {
@@ -26,7 +44,9 @@ export const DEFAULT_PHOTO_PROFILE: PhotoMaterialProfile = {
   poufHex: "#9e532b",
   fabricRoughness: 0.84,
   fabricSheen: 0.52,
+  baseLuminance: 0.45,
   patchBox: { x: 0.35, y: 0.52, size: 0.22 },
+  fgBox: { minX: 0.08, minY: 0.34, maxX: 0.92, maxY: 0.9 },
 };
 
 function clampByte(v: number): number {
@@ -89,9 +109,228 @@ function finalizeColor(acc: RgbAccum, fallbackHex: string): string {
 }
 
 /**
+ * Pure TypeScript foreground furniture segmentation (zero external APIs).
+ * Separates the hero furniture object from walls, ceiling, windows, and margins,
+ * fills interior bright cushions/tables via scanline silhouette closure, and returns
+ * a smoothly feathered [0..1] alpha mask + tight normalized foreground bounding box.
+ */
+export function segmentFurnitureForeground(
+  rgba: Uint8ClampedArray,
+  width: number,
+  height: number,
+): ForegroundSegmentation {
+  const total = width * height;
+  const mask = new Float32Array(total);
+  if (width < 4 || height < 4 || rgba.length < total * 4) {
+    mask.fill(1);
+    return {
+      mask,
+      width,
+      height,
+      fgBox: { ...DEFAULT_PHOTO_PROFILE.fgBox },
+      bgColor: [232, 224, 212],
+    };
+  }
+
+  // 1. Estimate wall/background color from upper 16% strip & top-left/top-right corners
+  let bgR = 0;
+  let bgG = 0;
+  let bgB = 0;
+  let bgW = 0;
+  const topRows = Math.max(2, Math.floor(height * 0.16));
+  for (let y = 0; y < topRows; y++) {
+    for (let x = 0; x < width; x++) {
+      const idx = (y * width + x) * 4;
+      const r = rgba[idx];
+      const g = rgba[idx + 1];
+      const b = rgba[idx + 2];
+      const [, s, v] = rgbToHsv(r, g, b);
+      // Walls/studio backdrops are relatively bright & low-to-medium saturation
+      const w = (v > 0.5 ? 1.4 : 0.45) * (s < 0.28 ? 1.3 : 0.4);
+      bgR += r * w;
+      bgG += g * w;
+      bgB += b * w;
+      bgW += w;
+    }
+  }
+  const wallR = bgW > 0 ? bgR / bgW : 230;
+  const wallG = bgW > 0 ? bgG / bgW : 222;
+  const wallB = bgW > 0 ? bgB / bgW : 210;
+  const wallLum = (0.299 * wallR + 0.587 * wallG + 0.114 * wallB) / 255;
+
+  // 2. Raw per-pixel foreground likelihood
+  const raw = new Float32Array(total);
+  for (let y = 0; y < height; y++) {
+    const ny = y / (height - 1);
+    for (let x = 0; x < width; x++) {
+      const nx = x / (width - 1);
+      const idx = (y * width + x) * 4;
+      const r = rgba[idx];
+      const g = rgba[idx + 1];
+      const b = rgba[idx + 2];
+      const [, s, v] = rgbToHsv(r, g, b);
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+
+      // Color distance from wall (weighted toward chroma differences so sage green stands out sharply from warm cream!)
+      const dr = r - wallR;
+      const dg = g - wallG;
+      const db = b - wallB;
+      const rgbDist = Math.hypot(dr, dg, db) / 255;
+      // Chromatic shift independent of brightness (great for muted sage/slate/taupe vs warm wall)
+      const meanP = (r + g + b) / 3 + 1;
+      const meanW = (wallR + wallG + wallB) / 3 + 1;
+      const chromaDist = Math.hypot(
+        r / meanP - wallR / meanW,
+        g / meanP - wallG / meanW,
+        b / meanP - wallB / meanW,
+      );
+
+      // Spatial prior: furniture rarely sits in the top 20% ceiling/arch band
+      const yPrior =
+        ny < 0.16
+          ? 0.05
+          : ny < 0.34
+            ? 0.25 + ((ny - 0.16) / 0.18) * 0.55
+            : ny <= 0.88
+              ? 1.0
+              : Math.max(0.2, 1.0 - (ny - 0.88) / 0.14);
+      const xPrior = nx < 0.04 || nx > 0.96 ? 0.55 : 1.0;
+
+      const darkerThanWall = Math.max(0, wallLum - lum);
+      const score =
+        (rgbDist * 2.1 + chromaDist * 1.9 + darkerThanWall * 0.9 + (s > 0.22 ? 0.16 : 0)) *
+        yPrior *
+        xPrior;
+
+      // Reject blown-out white window highlights in upper portion
+      const isBlownWall = lum > 0.92 && s < 0.1 && ny < 0.55;
+      const p = isBlownWall ? 0 : Math.max(0, Math.min(1, (score - 0.24) / 0.32));
+      raw[y * width + x] = v < 0.04 && ny < 0.2 ? 0 : p;
+    }
+  }
+
+  // 3. Scanline silhouette interior fill so cream throw pillows & light travertine tables inside the furniture never turn transparent!
+  const filled = new Float32Array(raw);
+  const startRow = Math.floor(height * 0.26);
+  const endRow = Math.floor(height * 0.92);
+  for (let y = startRow; y <= endRow; y++) {
+    let leftX = -1;
+    let rightX = -1;
+    for (let x = 0; x < width; x++) {
+      if (raw[y * width + x] >= 0.55) {
+        if (leftX === -1) leftX = x;
+        rightX = x;
+      }
+    }
+    if (leftX !== -1 && rightX - leftX > width * 0.16) {
+      for (let x = leftX; x <= rightX; x++) {
+        const idx = (y * width + x) * 4;
+        const lum = (0.299 * rgba[idx] + 0.587 * rgba[idx + 1] + 0.114 * rgba[idx + 2]) / 255;
+        if (lum < 0.96) {
+          filled[y * width + x] = Math.max(filled[y * width + x], 0.92);
+        }
+      }
+    }
+  }
+
+  // 4. Smooth 3x3 box feather pass so silhouette borders dissolve cleanly into seamless 360° PBR fabric
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      let sum = 0;
+      let cnt = 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        const yy = y + dy;
+        if (yy < 0 || yy >= height) continue;
+        for (let dx = -1; dx <= 1; dx++) {
+          const xx = x + dx;
+          if (xx < 0 || xx >= width) continue;
+          sum += filled[yy * width + xx];
+          cnt++;
+        }
+      }
+      mask[y * width + x] = cnt > 0 ? sum / cnt : filled[y * width + x];
+    }
+  }
+
+  // 5. Compute tight robust bounding box (5th..95th percentile of foreground pixels)
+  const colCounts = new Float32Array(width);
+  const rowCounts = new Float32Array(height);
+  let totalFg = 0;
+  for (let y = Math.floor(height * 0.22); y < Math.floor(height * 0.95); y++) {
+    for (let x = 0; x < width; x++) {
+      const m = mask[y * width + x];
+      if (m > 0.45) {
+        colCounts[x] += m;
+        rowCounts[y] += m;
+        totalFg += m;
+      }
+    }
+  }
+
+  let minX = DEFAULT_PHOTO_PROFILE.fgBox.minX;
+  let maxX = DEFAULT_PHOTO_PROFILE.fgBox.maxX;
+  let minY = DEFAULT_PHOTO_PROFILE.fgBox.minY;
+  let maxY = DEFAULT_PHOTO_PROFILE.fgBox.maxY;
+
+  if (totalFg > width * height * 0.05) {
+    let acc = 0;
+    for (let x = 0; x < width; x++) {
+      acc += colCounts[x];
+      if (acc >= totalFg * 0.03) {
+        minX = x / (width - 1);
+        break;
+      }
+    }
+    acc = 0;
+    for (let x = width - 1; x >= 0; x--) {
+      acc += colCounts[x];
+      if (acc >= totalFg * 0.03) {
+        maxX = x / (width - 1);
+        break;
+      }
+    }
+    acc = 0;
+    for (let y = 0; y < height; y++) {
+      acc += rowCounts[y];
+      if (acc >= totalFg * 0.04) {
+        minY = y / (height - 1);
+        break;
+      }
+    }
+    acc = 0;
+    for (let y = height - 1; y >= 0; y--) {
+      acc += rowCounts[y];
+      if (acc >= totalFg * 0.03) {
+        maxY = y / (height - 1);
+        break;
+      }
+    }
+  }
+
+  // Clamp to realistic architectural bounds so degenerate images never crush projection UVs
+  minX = Math.max(0.03, Math.min(0.32, minX));
+  maxX = Math.min(0.97, Math.max(minX + 0.36, maxX));
+  minY = Math.max(0.22, Math.min(0.54, minY));
+  maxY = Math.min(0.95, Math.max(minY + 0.28, maxY));
+
+  return {
+    mask,
+    width,
+    height,
+    fgBox: {
+      minX: Number(minX.toFixed(3)),
+      minY: Number(minY.toFixed(3)),
+      maxX: Number(maxX.toFixed(3)),
+      maxY: Number(maxY.toFixed(3)),
+    },
+    bgColor: [wallR, wallG, wallB],
+  };
+}
+
+/**
  * Pure TypeScript computer-vision material extractor (zero external APIs).
- * Analyzes spatial zones & color clusters of ANY uploaded product photo to extract
- * authentic upholstery, carved wood, accent pillow, stone, and rug palettes + fabric patch box.
+ * Uses foreground segmentation to separate furniture from walls/floors, then extracts
+ * authentic upholstery, carved wood, accent pillow, stone, and rug palettes + fgBox.
  */
 export function extractPhotoMaterialProfile(
   rgba: Uint8ClampedArray,
@@ -102,7 +341,14 @@ export function extractPhotoMaterialProfile(
     return { ...DEFAULT_PHOTO_PROFILE };
   }
 
-  const primaryAcc: RgbAccum = { r: 0, g: 0, b: 0, w: 0 };
+  const seg = segmentFurnitureForeground(rgba, width, height);
+  const [wallR, wallG, wallB] = seg.bgColor;
+
+  // Hue-binned clustering inside the segmented foreground sofa body so the DOMINANT upholstery color
+  // (whether muted sage green, caramel velvet, navy, emerald, or charcoal) wins over small bright throw pillows!
+  const NUM_BINS = 12; // 30° hue buckets + 1 neutral-dark bucket
+  const hueBins: RgbAccum[] = Array.from({ length: NUM_BINS + 1 }, () => ({ r: 0, g: 0, b: 0, w: 0 }));
+
   const primaryFallback: RgbAccum = { r: 0, g: 0, b: 0, w: 0 };
   const woodAcc: RgbAccum = { r: 0, g: 0, b: 0, w: 0 };
   const cushionLightAcc: RgbAccum = { r: 0, g: 0, b: 0, w: 0 };
@@ -114,33 +360,53 @@ export function extractPhotoMaterialProfile(
   let textureEnergy = 0;
   let textureCount = 0;
 
-  // 1. Spatial-zone material clustering
+  const boxW = Math.max(0.05, seg.fgBox.maxX - seg.fgBox.minX);
+  const boxH = Math.max(0.05, seg.fgBox.maxY - seg.fgBox.minY);
+
   for (let y = 0; y < height; y++) {
     const ny = y / (height - 1);
     for (let x = 0; x < width; x++) {
       const nx = x / (width - 1);
-      const idx = (y * width + x) * 4;
+      const pIdx = y * width + x;
+      const idx = pIdx * 4;
       const r = rgba[idx];
       const g = rgba[idx + 1];
       const b = rgba[idx + 2];
       const [h, s, v] = rgbToHsv(r, g, b);
       const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      const fgW = seg.mask[pIdx];
 
-      // Skip blown-out window/sky highlights in upper half
+      // Skip blown-out window/sky highlights
       if (lum > 0.9 && s < 0.12 && ny < 0.65) continue;
 
-      // Primary upholstery body: mid-lower center of furniture photograph
-      if (nx >= 0.16 && nx <= 0.82 && ny >= 0.44 && ny <= 0.78) {
-        // Ignore pure dark shadows and bright neutral wall/cushion highlights
-        if (v >= 0.22 && v <= 0.82) {
-          const centerW = 1 - Math.abs(nx - 0.48) * 0.85;
-          addSample(primaryFallback, r, g, b, Math.max(0.15, centerW));
-          // Strongly favor rich furniture upholstery (distinct color saturation, excluding pale walls)
-          if (s >= 0.28 && v >= 0.28 && v <= 0.78) {
-            const satBoost = Math.pow(s, 1.65) * 4.5;
-            addSample(primaryAcc, r, g, b, Math.max(0.15, centerW) * satBoost);
-          } else if (s >= 0.14 && v >= 0.24 && v <= 0.62) {
-            addSample(primaryAcc, r, g, b, Math.max(0.1, centerW) * 0.55);
+      // Relative coordinates inside detected furniture bounding box
+      const fx = (nx - seg.fgBox.minX) / boxW;
+      const fy = (ny - seg.fgBox.minY) / boxH;
+
+      // Primary upholstery body: core seat & front cushions of foreground furniture
+      if (fgW > 0.45 && fx >= 0.08 && fx <= 0.92 && fy >= 0.18 && fy <= 0.86) {
+        const wallDist = Math.hypot(r - wallR, g - wallG, b - wallB) / 255;
+        if (v >= 0.24 && v <= 0.84) {
+          const centerW = 1 - Math.abs(fx - 0.5) * 0.65;
+          addSample(primaryFallback, r, g, b, Math.max(0.2, centerW) * fgW);
+
+          // Exclude near-wall cream/beige highlights and pale throw blankets from voting as main sofa upholstery
+          const isWallOrCream = (wallDist < 0.18 && lum > 0.62 && s < 0.26) || (lum > 0.74 && s < 0.24);
+          if (!isWallOrCream) {
+            const binIdx = s < 0.09 ? NUM_BINS : Math.floor(h / 30) % NUM_BINS;
+            // Cool/rich non-beige hues (sage green, emerald, navy, terracotta, deep caramel) stand out sharply from cream walls
+            const isNonWallHue = h >= 65 && h <= 320;
+            const hueBoost = isNonWallHue ? 1.85 : 1.0;
+            const satWeight = s >= 0.09 ? 1.1 + Math.min(3.2, Math.pow(s, 1.35) * 3.6) : 0.65;
+            const seatZoneBoost = fy >= 0.36 && fy <= 0.8 ? 1.45 : 0.8;
+            const w =
+              Math.max(0.2, centerW) *
+              fgW *
+              hueBoost *
+              satWeight *
+              seatZoneBoost *
+              (0.4 + wallDist * 1.6);
+            addSample(hueBins[binIdx], r, g, b, w);
           }
 
           if (x > 0 && y > 0) {
@@ -156,46 +422,54 @@ export function extractPhotoMaterialProfile(
       }
 
       // Carved cedar / dark walnut wood base: lower-mid dark warm hues
-      if (ny >= 0.56 && ny <= 0.88 && nx >= 0.12 && nx <= 0.86) {
-        const isWarmWood = h >= 12 && h <= 46 && s >= 0.24 && v >= 0.12 && v <= 0.46;
+      if (ny >= 0.56 && ny <= 0.9 && nx >= 0.1 && nx <= 0.9) {
+        const isWarmWood = h >= 12 && h <= 46 && s >= 0.22 && v >= 0.12 && v <= 0.48;
         if (isWarmWood) {
-          addSample(woodAcc, r, g, b, 1 + (0.46 - v) * 2.0);
+          addSample(woodAcc, r, g, b, 1 + (0.48 - v) * 2.0);
         }
       }
 
       // Throw pillows / light textiles: upper-mid furniture zone
-      if (ny >= 0.42 && ny <= 0.66 && nx >= 0.18 && nx <= 0.78) {
-        if (lum >= 0.58 && lum <= 0.88 && s <= 0.28) {
+      if (fgW > 0.4 && fx >= 0.06 && fx <= 0.94 && fy >= 0.04 && fy <= 0.62) {
+        if (lum >= 0.62 && lum <= 0.92 && s <= 0.26) {
           addSample(cushionLightAcc, r, g, b, 1);
-        } else if (lum >= 0.28 && lum <= 0.58 && s >= 0.12 && s <= 0.48) {
-          addSample(cushionAccentAcc, r, g, b, 1);
+        } else if (s >= 0.28 && v >= 0.28 && v <= 0.78) {
+          // Terracotta / rust / patterned throw pillows stand out strongly in saturation
+          const warmAccentBoost = h <= 42 || h >= 335 ? 2.4 : 1.0;
+          addSample(cushionAccentAcc, r, g, b, (1 + s * 2.2) * warmAccentBoost);
         }
       }
 
-      // Travertine / stone foreground tabletop: lower-right / lower-center light warm stone
-      if (ny >= 0.68 && ny <= 0.94 && nx >= 0.32 && nx <= 0.92) {
+      // Travertine / stone foreground tabletop: lower-center light warm stone
+      if (ny >= 0.68 && ny <= 0.94 && nx >= 0.28 && nx <= 0.92) {
         if (lum >= 0.46 && lum <= 0.84 && s <= 0.34) {
           addSample(stoneAcc, r, g, b, 1);
         }
       }
 
-      // Berber rug / studio floor: bottom edge
+      // Berber / jute rug / studio floor: bottom edge
       if (ny >= 0.84 && ny <= 0.98) {
-        if (lum >= 0.38 && lum <= 0.85) {
+        if (lum >= 0.34 && lum <= 0.85) {
           addSample(rugAcc, r, g, b, 1);
         }
       }
 
       // Terracotta / leather accent (pouf, ceramic, copper)
-      if (ny >= 0.5 && ny <= 0.85 && h >= 8 && h <= 34 && s >= 0.45 && v >= 0.28 && v <= 0.75) {
+      if (ny >= 0.46 && ny <= 0.85 && h >= 6 && h <= 34 && s >= 0.4 && v >= 0.26 && v <= 0.75) {
         addSample(poufAcc, r, g, b, s);
       }
     }
   }
 
+  // Pick the dominant foreground upholstery hue cluster!
+  let winningBin = hueBins[0];
+  for (const bin of hueBins) {
+    if (bin.w > winningBin.w) winningBin = bin;
+  }
+
   const primaryHex =
-    primaryAcc.w > 8
-      ? finalizeColor(primaryAcc, DEFAULT_PHOTO_PROFILE.primaryHex)
+    winningBin.w > 12
+      ? finalizeColor(winningBin, DEFAULT_PHOTO_PROFILE.primaryHex)
       : finalizeColor(primaryFallback, DEFAULT_PHOTO_PROFILE.primaryHex);
   const woodHex = finalizeColor(woodAcc, DEFAULT_PHOTO_PROFILE.woodHex);
   const cushionLightHex = finalizeColor(cushionLightAcc, DEFAULT_PHOTO_PROFILE.cushionLightHex);
@@ -204,13 +478,15 @@ export function extractPhotoMaterialProfile(
   const rugHex = finalizeColor(rugAcc, DEFAULT_PHOTO_PROFILE.rugHex);
   const poufHex = finalizeColor(poufAcc, DEFAULT_PHOTO_PROFILE.poufHex);
 
-  // 2. Find cleanest homogeneous real upholstery patch matching primaryHex
   const [pr, pg, pb] = hexToRgb(primaryHex);
+  const baseLuminance = Number(((0.299 * pr + 0.587 * pg + 0.114 * pb) / 255).toFixed(3));
+
+  // 2. Find cleanest homogeneous real upholstery patch matching primaryHex
   const grid = 6;
   const cellW = Math.max(2, Math.floor(width / grid));
   const cellH = Math.max(2, Math.floor(height / grid));
   let bestScore = Infinity;
-  let bestBox = { x: 0.34, y: 0.54, size: 0.22 };
+  let bestBox = { x: 0.34, y: 0.54, size: 0.18 };
 
   for (let gy = 2; gy <= 4; gy++) {
     for (let gx = 1; gx <= 4; gx++) {
@@ -242,7 +518,6 @@ export function extractPhotoMaterialProfile(
       }
       variance /= n * 3;
       const colorDist = Math.hypot(mr - pr, mg - pg, mb - pb);
-      // Prefer blocks close to primaryHex with subtle textile grain (not blown edges)
       const score = colorDist * 1.15 + variance * 0.85;
       if (score < bestScore) {
         bestScore = score;
@@ -270,11 +545,15 @@ export function extractPhotoMaterialProfile(
     poufHex,
     fabricRoughness: Number(fabricRoughness.toFixed(2)),
     fabricSheen: Number(fabricSheen.toFixed(2)),
+    baseLuminance,
     patchBox: bestBox,
+    fgBox: seg.fgBox,
   };
 }
 
 export type PhotoDrivenTextureSet = {
+  /** Real product photograph RGBA texture (Alpha = feathered foreground furniture mask) for 3D camera projection wrapping! */
+  photoProjMap: THREE.CanvasTexture | null;
   fabricDetailMap: THREE.CanvasTexture;
   fabricBumpMap: THREE.CanvasTexture;
   carvedWoodMap: THREE.CanvasTexture;
@@ -284,7 +563,9 @@ export type PhotoDrivenTextureSet = {
   travertineMap: THREE.CanvasTexture;
   travertineBump: THREE.CanvasTexture;
   rugMap: THREE.CanvasTexture;
+  juteRugMap: THREE.CanvasTexture;
   rugBump: THREE.CanvasTexture;
+  knitThrowMap: THREE.CanvasTexture;
   poufMap: THREE.CanvasTexture;
   poufBump: THREE.CanvasTexture;
   contactShadowMap: THREE.CanvasTexture;
@@ -299,11 +580,9 @@ function makeCanvas(w: number, h: number) {
 }
 
 /**
- * Generates high-craft PBR textures directly informed by the actual uploaded photograph:
- *  - Seamless mirrored real upholstery weave extracted from the photo's patchBox
- *  - Hand-carved Moroccan Amazigh cedar plinth (X-motif & geometric rails) in the photo's wood tone
- *  - Handwoven Moroccan Berber kilim & slub linen throw pillow textures
- *  - Honed natural travertine stone, plush Beni Ouarain wool rug, and stitched Moroccan leather pouf
+ * Generates both:
+ *  - High-resolution RGBA Real Photo Projection Map (with foreground silhouette alpha so walls never bleed!)
+ *  - Seamless 360° PBR backfill textures (photo-extracted micro-weave, carved cedar, kilim, travertine, rug, pouf)
  */
 export function createPhotoDrivenTextures(
   img: HTMLImageElement | null,
@@ -312,13 +591,48 @@ export function createPhotoDrivenTextures(
 ): PhotoDrivenTextureSet {
   const aniso = Math.max(1, Math.min(maxAnisotropy, 8));
 
-  // 1. Real Photo-Derived Seamless Upholstery Micro-Weave + Bump
+  // 0. High-Res Foreground-Masked Real Photo Texture for 3D Camera Projection Wrapping!
+  let photoProjMap: THREE.CanvasTexture | null = null;
+  if (img && img.naturalWidth >= 64 && img.naturalHeight >= 64) {
+    const texSize = 768;
+    const proj = makeCanvas(texSize, texSize);
+    proj.ctx.drawImage(img, 0, 0, texSize, texSize);
+
+    // Compute smooth foreground alpha mask at fast 192x192 resolution, then upsample smoothly into RGBA alpha channel
+    const maskRes = 192;
+    const small = makeCanvas(maskRes, maskRes);
+    small.ctx.drawImage(img, 0, 0, maskRes, maskRes);
+    const smallData = small.ctx.getImageData(0, 0, maskRes, maskRes).data;
+    const seg = segmentFurnitureForeground(smallData, maskRes, maskRes);
+
+    // Paint alpha into full-res projection canvas
+    const imgData = proj.ctx.getImageData(0, 0, texSize, texSize);
+    const d = imgData.data;
+    const scale = maskRes / texSize;
+    for (let y = 0; y < texSize; y++) {
+      const sy = Math.min(maskRes - 1, Math.floor(y * scale));
+      const rowOff = sy * maskRes;
+      for (let x = 0; x < texSize; x++) {
+        const sx = Math.min(maskRes - 1, Math.floor(x * scale));
+        const a = seg.mask[rowOff + sx];
+        d[(y * texSize + x) * 4 + 3] = clampByte(a * 255);
+      }
+    }
+    proj.ctx.putImageData(imgData, 0, 0);
+
+    photoProjMap = new THREE.CanvasTexture(proj.canvas);
+    photoProjMap.colorSpace = THREE.SRGBColorSpace;
+    photoProjMap.wrapS = photoProjMap.wrapT = THREE.ClampToEdgeWrapping;
+    photoProjMap.minFilter = THREE.LinearMipmapLinearFilter;
+    photoProjMap.magFilter = THREE.LinearFilter;
+    photoProjMap.anisotropy = aniso;
+  }
+
+  // 1. Real Photo-Derived Seamless Upholstery Micro-Weave + Bump (for 360° sides/back & occluded zones)
   const fab = makeCanvas(256, 256);
   const fabBump = makeCanvas(256, 256);
 
   if (img && img.naturalWidth >= 32 && img.naturalHeight >= 32) {
-    // Extract a clean upholstery crop and high-pass filter it to keep ONLY fine micro-weave/suede nap
-    // (removes macro shadows/edges so cushions NEVER show tiled kaleidoscope stripes!)
     const cropSize = Math.max(24, Math.round(Math.min(img.naturalWidth, img.naturalHeight) * 0.14));
     const sx = Math.min(img.naturalWidth - cropSize, Math.max(0, Math.round(profile.patchBox.x * img.naturalWidth)));
     const sy = Math.min(img.naturalHeight - cropSize, Math.max(0, Math.round(profile.patchBox.y * img.naturalHeight)));
@@ -328,7 +642,6 @@ export function createPhotoDrivenTextures(
     raw.ctx.drawImage(img, sx, sy, cropSize, cropSize, 0, 0, size, size);
     const rawData = raw.ctx.getImageData(0, 0, size, size);
 
-    // Compute luminance & local 5x5 low-pass mean for clean high-pass textile grain extraction
     const lum = new Float32Array(size * size);
     for (let i = 0; i < size * size; i++) {
       const o = i * 4;
@@ -339,7 +652,6 @@ export function createPhotoDrivenTextures(
     const bump = raw.ctx.createImageData(size, size);
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
-        // Local 5x5 average (wrapped seamlessly)
         let localMean = 0;
         for (let dy = -2; dy <= 2; dy++) {
           const yy = (y + dy + size) % size;
@@ -352,11 +664,9 @@ export function createPhotoDrivenTextures(
 
         const i = y * size + x;
         const hp = Math.max(-16, Math.min(16, (lum[i] - localMean) * 0.85));
-        // Subtle woven warp/weft thread micro-structure blended with photo's real high-pass nap
         const warp = Math.sin(x * 1.57) * 2.5 + Math.cos(y * 1.57) * 2.5;
         const micro = (((x * 37 + y * 91) % 11) - 5) * 0.7;
 
-        // Smooth edge feathering towards neutral 240 so 2x2 mirror tile has zero visible border
         const ex = Math.min(x, size - 1 - x) / 14;
         const ey = Math.min(y, size - 1 - y) / 14;
         const fade = Math.min(1, ex, ey);
@@ -377,41 +687,28 @@ export function createPhotoDrivenTextures(
     }
     raw.ctx.putImageData(detail, 0, 0);
 
-    // 2x2 mirror tile guarantees zero visible seam lines at any wrap angle
-    fab.ctx.drawImage(raw.canvas, 0, 0);
-    fab.ctx.save();
-    fab.ctx.translate(256, 0);
-    fab.ctx.scale(-1, 1);
-    fab.ctx.drawImage(raw.canvas, 0, 0);
-    fab.ctx.restore();
-    fab.ctx.save();
-    fab.ctx.translate(0, 256);
-    fab.ctx.scale(1, -1);
-    fab.ctx.drawImage(raw.canvas, 0, 0);
-    fab.ctx.restore();
-    fab.ctx.save();
-    fab.ctx.translate(256, 256);
-    fab.ctx.scale(-1, -1);
-    fab.ctx.drawImage(raw.canvas, 0, 0);
-    fab.ctx.restore();
+    const mirrorDraw = (target: CanvasRenderingContext2D, srcCanvas: HTMLCanvasElement) => {
+      target.drawImage(srcCanvas, 0, 0);
+      target.save();
+      target.translate(256, 0);
+      target.scale(-1, 1);
+      target.drawImage(srcCanvas, 0, 0);
+      target.restore();
+      target.save();
+      target.translate(0, 256);
+      target.scale(1, -1);
+      target.drawImage(srcCanvas, 0, 0);
+      target.restore();
+      target.save();
+      target.translate(256, 256);
+      target.scale(-1, -1);
+      target.drawImage(srcCanvas, 0, 0);
+      target.restore();
+    };
 
+    mirrorDraw(fab.ctx, raw.canvas);
     raw.ctx.putImageData(bump, 0, 0);
-    fabBump.ctx.drawImage(raw.canvas, 0, 0);
-    fabBump.ctx.save();
-    fabBump.ctx.translate(256, 0);
-    fabBump.ctx.scale(-1, 1);
-    fabBump.ctx.drawImage(raw.canvas, 0, 0);
-    fabBump.ctx.restore();
-    fabBump.ctx.save();
-    fabBump.ctx.translate(0, 256);
-    fabBump.ctx.scale(1, -1);
-    fabBump.ctx.drawImage(raw.canvas, 0, 0);
-    fabBump.ctx.restore();
-    fabBump.ctx.save();
-    fabBump.ctx.translate(256, 256);
-    fabBump.ctx.scale(-1, -1);
-    fabBump.ctx.drawImage(raw.canvas, 0, 0);
-    fabBump.ctx.restore();
+    mirrorDraw(fabBump.ctx, raw.canvas);
   } else {
     fab.ctx.fillStyle = "#ece9e4";
     fab.ctx.fillRect(0, 0, 256, 256);
@@ -441,7 +738,7 @@ export function createPhotoDrivenTextures(
   fabricBumpMap.repeat.set(5, 5);
   fabricBumpMap.anisotropy = aniso;
 
-  // 2. Hand-Carved Moroccan Amazigh Cedar Plinth (photo-matched wood tone + geometric X carving)
+  // 2. Hand-Carved Moroccan Amazigh Cedar Plinth
   const [wr, wg, wb] = hexToRgb(profile.woodHex);
   const wood = makeCanvas(512, 256);
   const woodB = makeCanvas(512, 256);
@@ -456,7 +753,6 @@ export function createPhotoDrivenTextures(
   woodB.ctx.fillStyle = "#9a9a9a";
   woodB.ctx.fillRect(0, 0, 512, 256);
 
-  // Organic longitudinal Atlas cedar wood grain
   for (let i = 0; i < 95; i++) {
     const y = (i / 95) * 256;
     const wave = Math.sin(i * 0.24) * 7;
@@ -471,7 +767,6 @@ export function createPhotoDrivenTextures(
     wood.ctx.stroke();
   }
 
-  // Upper & lower recessed mitered molding rails
   const grooveDark = `rgba(${clampByte(wr * 0.35)},${clampByte(wg * 0.3)},${clampByte(wb * 0.25)},0.75)`;
   const grooveHi = `rgba(${clampByte(wr * 1.38)},${clampByte(wg * 1.32)},${clampByte(wb * 1.2)},0.35)`;
   for (const ry of [38, 218]) {
@@ -483,12 +778,10 @@ export function createPhotoDrivenTextures(
     woodB.ctx.fillRect(0, ry - 4, 512, 7);
   }
 
-  // Carved Moroccan Amazigh X & chevron geometric frieze inside the plinth band
   const motifStep = 64;
   wood.ctx.lineCap = "round";
   woodB.ctx.lineCap = "round";
   for (let cx = 32; cx < 512; cx += motifStep) {
-    // Deep recessed X motif
     wood.ctx.strokeStyle = grooveDark;
     wood.ctx.lineWidth = 6.5;
     wood.ctx.beginPath();
@@ -496,12 +789,10 @@ export function createPhotoDrivenTextures(
     wood.ctx.lineTo(cx + 18, 184);
     wood.ctx.moveTo(cx + 18, 72);
     wood.ctx.lineTo(cx - 18, 184);
-    // Flanking vertical carved notches
     wood.ctx.moveTo(cx - 32, 82);
     wood.ctx.lineTo(cx - 32, 174);
     wood.ctx.stroke();
 
-    // Subtle sunlit carved edge highlight
     wood.ctx.strokeStyle = grooveHi;
     wood.ctx.lineWidth = 2;
     wood.ctx.beginPath();
@@ -509,7 +800,6 @@ export function createPhotoDrivenTextures(
     wood.ctx.lineTo(cx + 20, 187);
     wood.ctx.stroke();
 
-    // Matching deep normal/bump groove
     woodB.ctx.strokeStyle = "#181818";
     woodB.ctx.lineWidth = 7;
     woodB.ctx.beginPath();
@@ -537,12 +827,10 @@ export function createPhotoDrivenTextures(
   const kilim = makeCanvas(512, 512);
   kilim.ctx.fillStyle = profile.cushionLightHex;
   kilim.ctx.fillRect(0, 0, 512, 512);
-  // Subtle slub threads
   for (let y = 0; y < 512; y += 3) {
     kilim.ctx.fillStyle = y % 6 === 0 ? "rgba(255,252,245,0.22)" : "rgba(60,44,30,0.08)";
     kilim.ctx.fillRect(0, y, 512, 2);
   }
-  // Horizontal woven Moroccan bands + diamond motifs
   const bands = [
     { y: 72, h: 18, color: profile.woodHex },
     { y: 102, h: 8, color: profile.cushionAccentHex },
@@ -554,7 +842,6 @@ export function createPhotoDrivenTextures(
     kilim.ctx.fillStyle = band.color;
     kilim.ctx.fillRect(0, band.y, 512, band.h);
   }
-  // Berber geometric lozenges inside central band
   kilim.ctx.strokeStyle = profile.cushionLightHex;
   kilim.ctx.lineWidth = 5;
   for (let x = 32; x < 512; x += 64) {
@@ -585,7 +872,7 @@ export function createPhotoDrivenTextures(
   linenMap.repeat.set(2, 2);
   linenMap.anisotropy = aniso;
 
-  // 5. Honed Travertine Stone (photo-matched stone tone + natural sedimentary veining & pores)
+  // 5. Honed Travertine Stone
   const [sr, sg, sb] = hexToRgb(profile.stoneHex);
   const trav = makeCanvas(512, 512);
   const travB = makeCanvas(256, 256);
@@ -620,7 +907,7 @@ export function createPhotoDrivenTextures(
   travertineBump.repeat.set(2, 2);
   travertineBump.anisotropy = aniso;
 
-  // 6. Plush Hand-Knotted Berber Beni Ouarain Rug
+  // 6. Plush Hand-Knotted Berber / Jute Rug
   const [rr, rg, rb] = hexToRgb(profile.rugHex);
   const rug = makeCanvas(512, 512);
   const rugB = makeCanvas(256, 256);
@@ -637,9 +924,8 @@ export function createPhotoDrivenTextures(
     rugB.ctx.fillStyle = i % 2 === 0 ? "#c2c2c2" : "#555555";
     rugB.ctx.fillRect(rx >> 1, ry >> 1, 2, 2);
   }
-  // Soft organic hand-knotted Berber diamond lattice
-  rug.ctx.strokeStyle = "rgba(66,56,46,0.34)";
-  rug.ctx.lineWidth = 3.5;
+  rug.ctx.strokeStyle = "rgba(66,56,46,0.28)";
+  rug.ctx.lineWidth = 3;
   const step = 128;
   for (let r = -1; r < 5; r++) {
     for (let c = -1; c < 5; c++) {
@@ -665,6 +951,58 @@ export function createPhotoDrivenTextures(
   rugBump.repeat.set(3, 3);
   rugBump.anisotropy = aniso;
 
+  // 6b. Warm Braided Natural Jute / Sisal Rug (for contemporary sofas & armchairs)
+  const jute = makeCanvas(512, 512);
+  jute.ctx.fillStyle = rgbToHex(
+    Math.min(224, rr * 1.02),
+    Math.min(204, rg * 0.96),
+    Math.min(176, rb * 0.88),
+  );
+  jute.ctx.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 512; y += 8) {
+    const shade = y % 16 === 0 ? "rgba(255,248,232,0.22)" : "rgba(92,68,42,0.18)";
+    jute.ctx.fillStyle = shade;
+    jute.ctx.fillRect(0, y, 512, 4);
+    for (let x = (y % 16 === 0 ? 0 : 12); x < 512; x += 24) {
+      jute.ctx.fillStyle = "rgba(74,54,32,0.2)";
+      jute.ctx.fillRect(x, y, 10, 3);
+      jute.ctx.fillStyle = "rgba(250,242,226,0.24)";
+      jute.ctx.fillRect(x + 10, y + 3, 10, 3);
+    }
+  }
+  const juteRugMap = new THREE.CanvasTexture(jute.canvas);
+  juteRugMap.colorSpace = THREE.SRGBColorSpace;
+  juteRugMap.wrapS = juteRugMap.wrapT = THREE.RepeatWrapping;
+  juteRugMap.repeat.set(3.2, 3.2);
+  juteRugMap.anisotropy = aniso;
+
+  // 6c. Chunky Oatmeal Knit Throw Blanket Weave
+  const knit = makeCanvas(256, 256);
+  knit.ctx.fillStyle = profile.cushionLightHex;
+  knit.ctx.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 256; y += 12) {
+    for (let x = 0; x < 256; x += 12) {
+      knit.ctx.strokeStyle = "rgba(118,98,78,0.26)";
+      knit.ctx.lineWidth = 2;
+      knit.ctx.beginPath();
+      knit.ctx.moveTo(x + 2, y + 2);
+      knit.ctx.lineTo(x + 6, y + 10);
+      knit.ctx.lineTo(x + 10, y + 2);
+      knit.ctx.stroke();
+      knit.ctx.strokeStyle = "rgba(255,252,246,0.34)";
+      knit.ctx.lineWidth = 1.4;
+      knit.ctx.beginPath();
+      knit.ctx.moveTo(x + 3, y + 1);
+      knit.ctx.lineTo(x + 6, y + 8);
+      knit.ctx.stroke();
+    }
+  }
+  const knitThrowMap = new THREE.CanvasTexture(knit.canvas);
+  knitThrowMap.colorSpace = THREE.SRGBColorSpace;
+  knitThrowMap.wrapS = knitThrowMap.wrapT = THREE.RepeatWrapping;
+  knitThrowMap.repeat.set(3, 3);
+  knitThrowMap.anisotropy = aniso;
+
   // 7. Hand-Stitched Moroccan Leather Pouf
   const pouf = makeCanvas(512, 256);
   const poufB = makeCanvas(512, 256);
@@ -672,7 +1010,6 @@ export function createPhotoDrivenTextures(
   pouf.ctx.fillRect(0, 0, 512, 256);
   poufB.ctx.fillStyle = "#888888";
   poufB.ctx.fillRect(0, 0, 512, 256);
-  // 16 stitched leather panel seams
   for (let i = 0; i < 16; i++) {
     const x = (i / 16) * 512;
     pouf.ctx.fillStyle = "rgba(38,18,8,0.45)";
@@ -703,6 +1040,7 @@ export function createPhotoDrivenTextures(
   const contactShadowMap = new THREE.CanvasTexture(sh.canvas);
 
   return {
+    photoProjMap,
     fabricDetailMap,
     fabricBumpMap,
     carvedWoodMap,
@@ -712,11 +1050,14 @@ export function createPhotoDrivenTextures(
     travertineMap,
     travertineBump,
     rugMap,
+    juteRugMap,
     rugBump,
+    knitThrowMap,
     poufMap,
     poufBump,
     contactShadowMap,
     dispose() {
+      photoProjMap?.dispose();
       fabricDetailMap.dispose();
       fabricBumpMap.dispose();
       carvedWoodMap.dispose();
@@ -726,7 +1067,9 @@ export function createPhotoDrivenTextures(
       travertineMap.dispose();
       travertineBump.dispose();
       rugMap.dispose();
+      juteRugMap.dispose();
       rugBump.dispose();
+      knitThrowMap.dispose();
       poufMap.dispose();
       poufBump.dispose();
       contactShadowMap.dispose();

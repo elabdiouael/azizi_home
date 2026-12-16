@@ -275,6 +275,7 @@ export function Studio3DField({
         >
           <option value="">Automatique ({resolvedArchetype})</option>
           <option value="salon">Salon marocain (L + Table Travertin + Pouf)</option>
+          <option value="corner-sofa">Canapé d&apos;angle moderne (L)</option>
           <option value="sofa">Canapé moderne 3 places</option>
           <option value="armchair">Fauteuil / Chaise sculptée</option>
           <option value="bed">Lit suite capitonné</option>

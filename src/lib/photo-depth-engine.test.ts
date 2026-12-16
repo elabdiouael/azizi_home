@@ -9,7 +9,13 @@ import {
   sanitizeMediaUrl,
   validateGlbHeader,
 } from "./three/photo-depth-engine";
-import { extractPhotoMaterialProfile } from "./three/photo-material-extractor";
+import * as THREE from "three";
+import {
+  extractPhotoMaterialProfile,
+  segmentFurnitureForeground,
+} from "./three/photo-material-extractor";
+import { computeFittedProjectionMatrix } from "./three/photo-projection-shader";
+import { resolveModelArchetype } from "./product-preview";
 
 test("computePhotoDepthField produces finite [0..1] depth map elevating foreground furniture over bright top wall", () => {
   const w = 32;
@@ -173,4 +179,86 @@ test("extractPhotoMaterialProfile extracts real emerald upholstery and dark ceda
   assert.ok(g > r + 25, `Expected emerald green upholstery (${profile.primaryHex}), got r=${r}, g=${g}`);
   assert.ok(profile.fabricRoughness >= 0.68 && profile.fabricRoughness <= 0.92);
   assert.ok(profile.patchBox.x >= 0 && profile.patchBox.x <= 1);
+});
+
+test("segmentFurnitureForeground separates muted sage-green sofa from bright beige wall and keeps interior cream pillows solid", () => {
+  const w = 64;
+  const h = 64;
+  const rgba = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    const ny = y / (h - 1);
+    for (let x = 0; x < w; x++) {
+      const nx = x / (w - 1);
+      const i = (y * w + x) * 4;
+      if (ny >= 0.45 && ny <= 0.85 && nx >= 0.12 && nx <= 0.88) {
+        // Interior cream pillow inside sofa silhouette
+        if (ny >= 0.5 && ny <= 0.6 && nx >= 0.42 && nx <= 0.54) {
+          rgba[i] = 232;
+          rgba[i + 1] = 224;
+          rgba[i + 2] = 210;
+        } else {
+          // Muted sage-green corner sofa (like Oslo!)
+          rgba[i] = 114;
+          rgba[i + 1] = 136;
+          rgba[i + 2] = 118;
+        }
+      } else {
+        // Bright warm cream studio wall
+        rgba[i] = 236;
+        rgba[i + 1] = 229;
+        rgba[i + 2] = 218;
+      }
+      rgba[i + 3] = 255;
+    }
+  }
+
+  const seg = segmentFurnitureForeground(rgba, w, h);
+  // Top wall pixel should be transparent background
+  assert.ok(seg.mask[4 * w + 32] < 0.2, `Wall mask should be near 0, got ${seg.mask[4 * w + 32]}`);
+  // Interior cream pillow inside sofa should stay solid opaque (scanline interior fill!)
+  const pillowMask = seg.mask[Math.floor(h * 0.55) * w + Math.floor(w * 0.48)];
+  assert.ok(pillowMask > 0.75, `Interior cream pillow must remain solid, got ${pillowMask}`);
+
+  const profile = extractPhotoMaterialProfile(rgba, w, h);
+  const r = Number.parseInt(profile.primaryHex.slice(1, 3), 16);
+  const g = Number.parseInt(profile.primaryHex.slice(3, 5), 16);
+  assert.ok(g > r + 10, `Expected muted sage green (${profile.primaryHex}), got r=${r}, g=${g}`);
+});
+
+test("computeFittedProjectionMatrix aligns 3D rest-pose bounds into photo fgBox with flipY V coordinates", () => {
+  const pts = [
+    new THREE.Vector3(-1.2, 0.1, -0.6),
+    new THREE.Vector3(1.2, 0.1, 0.6),
+    new THREE.Vector3(-1.2, 1.0, -0.6),
+    new THREE.Vector3(1.2, 1.0, 0.6),
+  ];
+  const fgBox = { minX: 0.1, minY: 0.35, maxX: 0.9, maxY: 0.85 };
+  const fitted = computeFittedProjectionMatrix(pts, [0, 1.0, 3.6], [0, 0.5, 0], fgBox);
+
+  let minU = Infinity;
+  let maxU = -Infinity;
+  let minV = Infinity;
+  let maxV = -Infinity;
+  for (const pt of pts) {
+    const clip = pt.clone().applyMatrix4(fitted.viewProjMatrix);
+    const u = clip.x * fitted.uvScale.x + fitted.uvOffset.x;
+    const v = clip.y * fitted.uvScale.y + fitted.uvOffset.y;
+    minU = Math.min(minU, u);
+    maxU = Math.max(maxU, u);
+    minV = Math.min(minV, v);
+    maxV = Math.max(maxV, v);
+  }
+  assert.ok(minU >= fgBox.minX && maxU <= fgBox.maxX, `U bounds [${minU}, ${maxU}] must fit fgBox`);
+  assert.ok(minV >= 1 - fgBox.maxY && maxV <= 1 - fgBox.minY, `V bounds [${minV}, ${maxV}] must fit flipY fgBox`);
+});
+
+test("resolveModelArchetype detects corner-sofa for Canapé d'angle Oslo", () => {
+  assert.equal(
+    resolveModelArchetype({ model3d: "sofa", slug: "canape-d-angle-oslo", name: "Canapé d'angle Oslo" }),
+    "corner-sofa",
+  );
+  assert.equal(
+    resolveModelArchetype({ model3d: "sofa", slug: "canape-3-places-atlas", name: "Canapé 3 places Atlas" }),
+    "sofa",
+  );
 });
