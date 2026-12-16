@@ -1,11 +1,11 @@
 # Project: azizi_home
-_llm_extractor v3.0 · 2026-12-16 13:17 · 38 files · ~12,157 tokens_
+_llm_extractor v3.0 · 2026-12-16 14:54 · 36 files · ~12,207 tokens_
 
 > **How to read:** comments and import/using/package lines are stripped; files marked `[sig]` show signatures only: `{ … }` / `...` = body omitted; `[omitted]` = exists in the project but left out (token budget); `***` = redacted secret.
 
 ## Overview
 **Stack:** Next.js 16, React 19, Three.js, Tailwind, Drizzle, TypeScript, Zod
-**Files:** tsx 67, ts 39, json 4, md 3, sql 2, bash 1, js 1, yaml 1, css 1
+**Files:** tsx 68, ts 41, json 4, md 3, sql 2, bash 1, js 1, yaml 1, css 1
 **Manifests:**
 - `package.json` — scripts: dev=`next dev` | build=`next build` | start=`next start` | lint=`eslint` | setup=`tsx scripts/setup.ts` | db:generate=`drizzle-kit generate` | typecheck=`tsc --noEmit` · deps: @libsql/client@0.18.0, @types/three@0.187.0, @vercel/blob@2.9.0, bcryptjs@3.0.3, drizzle-orm@0.45.4, jose@6.3.1, lucide-react@1.92.0, next@16.5.1, react@19.3.1, react-dom@19.3.1, three@0.187.0, zod@4.6.7 · devDeps: @tailwindcss/turbopack, @types/bcryptjs, @types/node, @types/react, @types/react-dom, drizzle-kit, eslint, eslint-config-next, tailwindcss, tsx, typescript
 
@@ -26,10 +26,8 @@ azizi_home/
         boutique/ (1 files omitted)
         commande/ (2 files omitted)
         contact/ (1 files omitted)
-        favoris/
-          page.tsx [sig]
-        produit/[slug]/
-          page.tsx [sig]
+        favoris/ (1 files omitted)
+        produit/[slug]/ (1 files omitted)
         suivi/
           page.tsx [sig]
         … +5 files omitted
@@ -52,7 +50,7 @@ azizi_home/
       robots.ts [omitted]
       sitemap.ts [omitted]
     components/
-      admin/ (15 files omitted)
+      admin/ (16 files omitted)
       motion/ (1 files omitted)
       store/
         auto-submit-select.tsx [sig]
@@ -75,6 +73,7 @@ azizi_home/
       three/
         furniture-models.ts [sig]
         procedural-textures.ts [sig]
+        photo-depth-engine.ts [omitted]
       admin-data.ts [sig]
       auth.ts [sig]
       card.ts [sig]
@@ -90,10 +89,7 @@ azizi_home/
       settings-defaults.ts
       settings.ts [sig]
       uploads.ts
-      data.ts [omitted]
-      i18n.ts [omitted]
-      product-preview.test.ts [omitted]
-      runtime-config.test.ts [omitted]
+      … +5 files omitted
     proxy.ts [omitted]
   README.md
   drizzle.config.ts
@@ -276,35 +272,6 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) { … }
 ```
 
-### src/app/(store)/favoris/page.tsx · signatures only
-```tsx
-import { WishlistView } from "@/components/store/wishlist-view";
-import { getDict } from "@/lib/lang";
-
-export const metadata = { title: "Favoris", robots: { index: false } };
-
-export default async function WishlistPage() { … }
-```
-
-### src/app/(store)/produit/[slug]/page.tsx · signatures only
-```tsx
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import type { Metadata } from "next";
-import { getDict } from "@/lib/lang";
-import { getProductBySlug, getRelatedProducts } from "@/lib/data";
-import { ProductExperience } from "@/components/store/product-detail";
-import { ProductCard } from "@/components/store/product-card";
-import { Reveal } from "@/components/motion/reveal";
-import { toCard } from "@/lib/card";
-import { loc } from "@/lib/i18n";
-import { getSettings } from "@/lib/settings";
-
-export async function generateMetadata({ params }: PageProps<"/produit/[slug]">): Promise<Metadata> { … }
-
-export default async function ProductPage({ params }: PageProps<"/produit/[slug]">) { … }
-```
-
 ### src/app/(store)/suivi/page.tsx · signatures only
 ```tsx
 import { and, eq } from "drizzle-orm";
@@ -359,15 +326,44 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { getAdmin } from "@/lib/auth";
 import { UPLOAD_DIR } from "@/lib/uploads";
+import { validateGlbHeader } from "@/lib/three/photo-depth-engine";
 
-const ALLOWED: Record<string, string> = {
+const IMAGE_TYPES: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
   "image/avif": "avif",
   "image/gif": "gif",
 };
-const MAX = 8 * 1024 * 1024;
+
+const VIDEO_TYPES: Record<string, string> = {
+  "video/mp4": "mp4",
+  "video/webm": "webm",
+  "video/quicktime": "mp4",
+};
+
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const MAX_RICH_MEDIA_BYTES = 25 * 1024 * 1024;
+
+function resolveUploadSpec(file: File): { ext: string; mime: string; maxBytes: number; isGlb?: boolean } | null {
+  if (IMAGE_TYPES[file.type]) {
+    return { ext: IMAGE_TYPES[file.type], mime: file.type, maxBytes: MAX_IMAGE_BYTES };
+  }
+  if (VIDEO_TYPES[file.type]) {
+    return { ext: VIDEO_TYPES[file.type], mime: file.type, maxBytes: MAX_RICH_MEDIA_BYTES };
+  }
+  const lower = file.name.toLowerCase();
+  if (lower.endsWith(".glb") || file.type === "model/gltf-binary") {
+    return { ext: "glb", mime: "model/gltf-binary", maxBytes: MAX_RICH_MEDIA_BYTES, isGlb: true };
+  }
+  if (lower.endsWith(".mp4")) {
+    return { ext: "mp4", mime: "video/mp4", maxBytes: MAX_RICH_MEDIA_BYTES };
+  }
+  if (lower.endsWith(".webm")) {
+    return { ext: "webm", mime: "video/webm", maxBytes: MAX_RICH_MEDIA_BYTES };
+  }
+  return null;
+}
 
 export async function POST(req: Request) { … }
 ```
@@ -583,6 +579,8 @@ const SCHEMA_STATEMENTS = [
     images text DEFAULT '[]' NOT NULL,
     video_url text,
     model_3d text,
+    model_3d_url text,
+    spin_frames text DEFAULT '[]' NOT NULL,
     colors text DEFAULT '[]' NOT NULL,
     dimensions text,
     material text,
@@ -709,6 +707,8 @@ export const products = sqliteTable(
     images: text("images", { mode: "json" }).$type<string[]>().notNull().default([]),
     videoUrl: text("video_url"),
     model3d: text("model_3d"),
+    model3dUrl: text("model_3d_url"),
+    spinFrames: text("spin_frames", { mode: "json" }).$type<string[]>().notNull().default([]),
     colors: text("colors", { mode: "json" }).$type<string[]>().notNull().default([]),
     dimensions: text("dimensions"),
     material: text("material"),
@@ -869,6 +869,8 @@ export type CardProduct = {
   images: string[];
   videoUrl?: string | null;
   model3d?: string | null;
+  model3dUrl?: string | null;
+  spinFrames?: string[];
   colors: string[];
   dimensions?: string | null;
   material?: string | null;
@@ -1255,4 +1257,4 @@ function makeCanvas(w: number, h: number) { … }
 export function createProceduralTextures(maxAnisotropy: number): ProceduralTextureSet { … }
 ```
 ## Not included
-- omitted (budget): 81 files — see `[omitted]` in Structure
+- omitted (budget): 86 files — see `[omitted]` in Structure
