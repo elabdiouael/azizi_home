@@ -1,11 +1,11 @@
 # Project: azizi_home
-_llm_extractor v3.0 · 2026-12-17 11:00 · 40 files · ~13,357 tokens_
+_llm_extractor v3.0 · 2026-12-17 13:33 · 44 files · ~13,908 tokens_
 
 > **How to read:** comments and import/using/package lines are stripped; files marked `[sig]` show signatures only: `{ … }` / `...` = body omitted; `[omitted]` = exists in the project but left out (token budget); `***` = redacted secret.
 
 ## Overview
 **Stack:** Next.js 16, React 19, Three.js, Tailwind, Drizzle, TypeScript, Framer Motion, GSAP, Zod
-**Files:** tsx 99, ts 55, css 6, json 4, md 3, sql 2, bash 1, js 1, yaml 1
+**Files:** tsx 101, ts 55, css 6, json 4, md 3, sql 2, bash 1, js 1, yaml 1
 **Manifests:**
 - `package.json` — scripts: dev=`next dev` | build=`next build` | start=`next start` | lint=`eslint` | setup=`tsx scripts/setup.ts` | db:generate=`drizzle-kit generate` | typecheck=`tsc --noEmit` · deps: @libsql/client@0.18.0, @types/three@0.187.0, @vercel/blob@2.9.0, bcryptjs@3.0.3, drizzle-orm@0.45.4, framer-motion@15.0.3, gsap@3.15.1, jose@6.3.1, lucide-react@1.92.0, next@16.5.1, react@19.3.1, react-dom@19.3.1, three@0.187.0, zod@4.6.7 · devDeps: @tailwindcss/turbopack, @types/bcryptjs, @types/node, @types/react, @types/react-dom, drizzle-kit, eslint, eslint-config-next, tailwindcss, tsx, typescript
 
@@ -21,7 +21,18 @@ azizi_home/
   scripts/ (1 files omitted)
   src/
     app/
-      (store)/ (13 files omitted)
+      (store)/
+        a-propos/ (1 files omitted)
+        boutique/ (1 files omitted)
+        commande/ (2 files omitted)
+        contact/ (1 files omitted)
+        favoris/
+          page.tsx [sig]
+        produit/[slug]/
+          page.tsx [sig]
+        suivi/
+          page.tsx [sig]
+        … +5 files omitted
       actions/
         auth.ts [sig]
         admin.ts [omitted]
@@ -42,22 +53,24 @@ azizi_home/
       sitemap.ts [omitted]
     components/
       admin/ (16 files omitted)
-      animations/ (9 files omitted)
+      animations/
+        AtelierMotionProvider.tsx [sig]
+        … +9 files omitted
       backgrounds/RiadArchitectureCanvas/ (6 files omitted)
       cards/ (8 files omitted)
       landing/ (2 files omitted)
       motion/ (1 files omitted)
       navbar/ (7 files omitted)
       store/
+        auto-submit-select.tsx [sig]
+        back-to-top-button.tsx [sig]
         contact-form.tsx [sig]
-        footer.tsx [sig]
         header.tsx
-        mobile-bottom-nav.tsx [sig]
         order-view.tsx [sig]
         product-card.tsx
         showroom-reels.tsx [sig]
         wishlist-view.tsx [sig]
-        … +8 files omitted
+        … +9 files omitted
       three/ (2 files omitted)
       ui/ (6 files omitted)
       icons.tsx [omitted]
@@ -276,6 +289,49 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) { … }
 ```
 
+### src/app/(store)/favoris/page.tsx · signatures only
+```tsx
+import { WishlistView } from "@/components/store/wishlist-view";
+import { getDict } from "@/lib/lang";
+
+export const metadata = { title: "Favoris", robots: { index: false } };
+
+export default async function WishlistPage() { … }
+```
+
+### src/app/(store)/produit/[slug]/page.tsx · signatures only
+```tsx
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { getDict } from "@/lib/lang";
+import { getProductBySlug, getRelatedProducts } from "@/lib/data";
+import { ProductExperience } from "@/components/store/product-detail";
+import { ProductCard } from "@/components/store/product-card";
+import { Reveal } from "@/components/motion/reveal";
+import { toCard } from "@/lib/card";
+import { loc } from "@/lib/i18n";
+import { getSettings } from "@/lib/settings";
+
+export async function generateMetadata({ params }: PageProps<"/produit/[slug]">): Promise<Metadata> { … }
+
+export default async function ProductPage({ params }: PageProps<"/produit/[slug]">) { … }
+```
+
+### src/app/(store)/suivi/page.tsx · signatures only
+```tsx
+import { and, eq } from "drizzle-orm";
+import { PackageSearch } from "lucide-react";
+import { db, schema } from "@/db";
+import { getDict } from "@/lib/lang";
+import { normalizePhone } from "@/lib/format";
+import { OrderSummaryCard, StatusTimeline } from "@/components/store/order-view";
+
+export const metadata = { title: "Suivi de commande" };
+
+export default async function TrackPage({ searchParams }: PageProps<"/suivi">) { … }
+```
+
 ### src/app/actions/auth.ts · signatures only
 ```ts
 "use server";
@@ -358,6 +414,43 @@ function resolveUploadSpec(file: File): { ext: string; mime: string; maxBytes: n
 export async function POST(req: Request) { … }
 ```
 
+### src/components/animations/AtelierMotionProvider.tsx · signatures only
+```tsx
+"use client";
+
+import type { ReactNode } from "react";
+import { domAnimation, LazyMotion, MotionConfig } from "framer-motion";
+import { TouchHoverBridge } from "./TouchHoverBridge";
+
+export function AtelierMotionProvider({ children }: { children: ReactNode }) { … }
+```
+
+### src/components/store/auto-submit-select.tsx · signatures only
+```tsx
+"use client";
+
+export function AutoSubmitSelect({
+  id,
+  name,
+  defaultValue,
+  options,
+}: {
+  id?: string;
+  name: string;
+  defaultValue: string;
+  options: { value: string; label: string }[];
+}) { … }
+```
+
+### src/components/store/back-to-top-button.tsx · signatures only
+```tsx
+"use client";
+
+import { ArrowUp } from "lucide-react";
+
+export function BackToTopButton({ label }: { label: string }) { … }
+```
+
 ### src/components/store/contact-form.tsx · signatures only
 ```tsx
 "use client";
@@ -370,44 +463,9 @@ import { useStore } from "./store-provider";
 export function ContactForm() { … }
 ```
 
-### src/components/store/footer.tsx · signatures only
-```tsx
-import Link from "next/link";
-import { Mail, MapPin, Phone, Clock, ArrowUpRight } from "lucide-react";
-import { FacebookIcon as Facebook, InstagramIcon as Instagram, TikTokIcon as TikTok } from "@/components/icons";
-import { AtelierIconButton } from "@/components/ui/icon-button";
-import type { Dict, Lang } from "@/lib/i18n";
-import type { StoreSettings } from "@/lib/settings";
-
-export function Footer({
-  settings: s,
-  dict,
-  lang,
-  categories,
-}: {
-  settings: StoreSettings;
-  dict: Dict;
-  lang: Lang;
-  categories: { slug: string; name: string; nameAr: string | null }[];
-}) { … }
-```
-
 ### src/components/store/header.tsx
 ```tsx
 export { Navbar as Header } from "@/components/navbar/navbar";
-```
-
-### src/components/store/mobile-bottom-nav.tsx · signatures only
-```tsx
-"use client";
-
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Box, Heart, Home, ShoppingBag, Store } from "lucide-react";
-import { useStore } from "./store-provider";
-import type { CardProduct } from "@/lib/card";
-
-export function MobileBottomNav({ spotlight }: { spotlight: CardProduct | null }) { … }
 ```
 
 ### src/components/store/order-view.tsx · signatures only
@@ -1381,9 +1439,19 @@ export type RiadCameraTrajectory = {
   sunShift: number;
 };
 
+export type RiadViewportFraming = {
+  fov: number;
+  flankOffsetX: number;
+  lanternOffsetX: number;
+  sunbeamOffsetX: number;
+  basinWidth: number;
+};
+
 export function clampValue(value: number, min: number, max: number): number { … }
 
 export function expDamp(current: number, target: number, lambda: number, dt: number): number { … }
+
+export function resolveRiadViewportFraming(aspect: number): RiadViewportFraming { … }
 
 export function resolveRiadQuality(input: {
   viewportWidth: number;
@@ -1401,4 +1469,4 @@ export function computeRiadCameraTrajectory(input: {
 }): RiadCameraTrajectory { … }
 ```
 ## Not included
-- omitted (budget): 132 files — see `[omitted]` in Structure
+- omitted (budget): 130 files — see `[omitted]` in Structure
