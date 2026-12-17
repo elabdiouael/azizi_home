@@ -1,13 +1,14 @@
 # Project: azizi_home
-_llm_extractor v3.0 · 2026-12-17 13:33 · 44 files · ~13,908 tokens_
+_llm_extractor v3.0 · 2026-12-17 22:34 · 37 files · ~13,900 tokens_
 
 > **How to read:** comments and import/using/package lines are stripped; files marked `[sig]` show signatures only: `{ … }` / `...` = body omitted; `[omitted]` = exists in the project but left out (token budget); `***` = redacted secret.
 
 ## Overview
 **Stack:** Next.js 16, React 19, Three.js, Tailwind, Drizzle, TypeScript, Framer Motion, GSAP, Zod
-**Files:** tsx 101, ts 55, css 6, json 4, md 3, sql 2, bash 1, js 1, yaml 1
+**Files:** tsx 115, ts 63, json 22, js 8, css 6, md 4, py 4, sql 2, bash 1, yaml 1
 **Manifests:**
 - `package.json` — scripts: dev=`next dev` | build=`next build` | start=`next start` | lint=`eslint` | setup=`tsx scripts/setup.ts` | db:generate=`drizzle-kit generate` | typecheck=`tsc --noEmit` · deps: @libsql/client@0.18.0, @types/three@0.187.0, @vercel/blob@2.9.0, bcryptjs@3.0.3, drizzle-orm@0.45.4, framer-motion@15.0.3, gsap@3.15.1, jose@6.3.1, lucide-react@1.92.0, next@16.5.1, react@19.3.1, react-dom@19.3.1, three@0.187.0, zod@4.6.7 · devDeps: @tailwindcss/turbopack, @types/bcryptjs, @types/node, @types/react, @types/react-dom, drizzle-kit, eslint, eslint-config-next, tailwindcss, tsx, typescript
+- `video/package.json` — scripts: capture=`node capture/run.mjs` | beats=`python3 scripts/beats.py public/music.mp3 src/data/beats.json` | sfx=`python3 scripts/make_sfx.py public/sfx` | studio=`remotion studio src/index.ts` | render=`node scripts/render.mjs` | render:16x9=`node scripts/render.mjs 16x9` | render:9x16=`node scripts/render.mjs 9x16` | stills=`node scripts/stills.mjs` | typecheck=`tsc --noEmit` · deps: @remotion/cli@4.0.550, @remotion/google-fonts@4.0.550, @remotion/media-utils@4.0.550, @remotion/motion-blur@4.0.550, @remotion/paths@4.0.550, @remotion/renderer@4.0.550, lucide-react@1.94.0, react@19.3.1, react-dom@19.3.1, remotion@4.0.550 · devDeps: @types/react, playwright, typescript
 
 ### Front routes
 - pages: `/` · `/a-propos` · `/admin` · `/admin/categories` · `/admin/clients` · `/admin/commandes` · `/admin/commandes/[id]` · `/admin/contenu` · `/admin/coupons` · `/admin/facture/[id]` · `/admin/login` · `/admin/messages` · `/admin/parametres` · `/admin/produits` · `/admin/produits/[id]` · `/admin/produits/nouveau` · `/boutique` · `/commande` · `/commande/merci/[number]` · `/contact` · `/favoris` · `/produit/[slug]` · `/suivi`
@@ -21,18 +22,7 @@ azizi_home/
   scripts/ (1 files omitted)
   src/
     app/
-      (store)/
-        a-propos/ (1 files omitted)
-        boutique/ (1 files omitted)
-        commande/ (2 files omitted)
-        contact/ (1 files omitted)
-        favoris/
-          page.tsx [sig]
-        produit/[slug]/
-          page.tsx [sig]
-        suivi/
-          page.tsx [sig]
-        … +5 files omitted
+      (store)/ (13 files omitted)
       actions/
         auth.ts [sig]
         admin.ts [omitted]
@@ -51,34 +41,11 @@ azizi_home/
       not-found.tsx [omitted]
       robots.ts [omitted]
       sitemap.ts [omitted]
-    components/
-      admin/ (16 files omitted)
-      animations/
-        AtelierMotionProvider.tsx [sig]
-        … +9 files omitted
-      backgrounds/RiadArchitectureCanvas/ (6 files omitted)
-      cards/ (8 files omitted)
-      landing/ (2 files omitted)
-      motion/ (1 files omitted)
-      navbar/ (7 files omitted)
-      store/
-        auto-submit-select.tsx [sig]
-        back-to-top-button.tsx [sig]
-        contact-form.tsx [sig]
-        header.tsx
-        order-view.tsx [sig]
-        product-card.tsx
-        showroom-reels.tsx [sig]
-        wishlist-view.tsx [sig]
-        … +9 files omitted
-      three/ (2 files omitted)
-      ui/ (6 files omitted)
-      icons.tsx [omitted]
-      smart-image.tsx [omitted]
+    components/ (77 files omitted)
     db/
-      bootstrap.ts [sig]
       index.ts [sig]
       schema.ts
+      bootstrap.ts [omitted]
       seed-data.ts [omitted]
     lib/
       motion/
@@ -108,6 +75,27 @@ azizi_home/
       uploads.ts
       … +7 files omitted
     proxy.ts [omitted]
+  video/
+    capture/ (4 files omitted)
+    public/clips/ (13 files omitted)
+    scripts/ (7 files omitted)
+    src/
+      components/ (8 files omitted)
+      compositions/ (5 files omitted)
+      data/ (3 files omitted)
+      lib/
+        clips.ts [sig]
+        edl.ts [sig]
+        timing.ts
+      index.ts
+      Root.tsx [omitted]
+      edl16.ts [omitted]
+      edl9.ts [omitted]
+      theme.ts [omitted]
+    README.md
+    remotion.config.ts
+    package.json [omitted]
+    tsconfig.json [omitted]
   README.md
   drizzle.config.ts
   eslint.config.mjs
@@ -289,49 +277,6 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) { … }
 ```
 
-### src/app/(store)/favoris/page.tsx · signatures only
-```tsx
-import { WishlistView } from "@/components/store/wishlist-view";
-import { getDict } from "@/lib/lang";
-
-export const metadata = { title: "Favoris", robots: { index: false } };
-
-export default async function WishlistPage() { … }
-```
-
-### src/app/(store)/produit/[slug]/page.tsx · signatures only
-```tsx
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import type { Metadata } from "next";
-import { getDict } from "@/lib/lang";
-import { getProductBySlug, getRelatedProducts } from "@/lib/data";
-import { ProductExperience } from "@/components/store/product-detail";
-import { ProductCard } from "@/components/store/product-card";
-import { Reveal } from "@/components/motion/reveal";
-import { toCard } from "@/lib/card";
-import { loc } from "@/lib/i18n";
-import { getSettings } from "@/lib/settings";
-
-export async function generateMetadata({ params }: PageProps<"/produit/[slug]">): Promise<Metadata> { … }
-
-export default async function ProductPage({ params }: PageProps<"/produit/[slug]">) { … }
-```
-
-### src/app/(store)/suivi/page.tsx · signatures only
-```tsx
-import { and, eq } from "drizzle-orm";
-import { PackageSearch } from "lucide-react";
-import { db, schema } from "@/db";
-import { getDict } from "@/lib/lang";
-import { normalizePhone } from "@/lib/format";
-import { OrderSummaryCard, StatusTimeline } from "@/components/store/order-view";
-
-export const metadata = { title: "Suivi de commande" };
-
-export default async function TrackPage({ searchParams }: PageProps<"/suivi">) { … }
-```
-
 ### src/app/actions/auth.ts · signatures only
 ```ts
 "use server";
@@ -412,262 +357,6 @@ function resolveUploadSpec(file: File): { ext: string; mime: string; maxBytes: n
 }
 
 export async function POST(req: Request) { … }
-```
-
-### src/components/animations/AtelierMotionProvider.tsx · signatures only
-```tsx
-"use client";
-
-import type { ReactNode } from "react";
-import { domAnimation, LazyMotion, MotionConfig } from "framer-motion";
-import { TouchHoverBridge } from "./TouchHoverBridge";
-
-export function AtelierMotionProvider({ children }: { children: ReactNode }) { … }
-```
-
-### src/components/store/auto-submit-select.tsx · signatures only
-```tsx
-"use client";
-
-export function AutoSubmitSelect({
-  id,
-  name,
-  defaultValue,
-  options,
-}: {
-  id?: string;
-  name: string;
-  defaultValue: string;
-  options: { value: string; label: string }[];
-}) { … }
-```
-
-### src/components/store/back-to-top-button.tsx · signatures only
-```tsx
-"use client";
-
-import { ArrowUp } from "lucide-react";
-
-export function BackToTopButton({ label }: { label: string }) { … }
-```
-
-### src/components/store/contact-form.tsx · signatures only
-```tsx
-"use client";
-
-import { useActionState } from "react";
-import { CheckCircle2, Loader2 } from "lucide-react";
-import { sendContactMessage } from "@/app/actions/order";
-import { useStore } from "./store-provider";
-
-export function ContactForm() { … }
-```
-
-### src/components/store/header.tsx
-```tsx
-export { Navbar as Header } from "@/components/navbar/navbar";
-```
-
-### src/components/store/order-view.tsx · signatures only
-```tsx
-import { Check, X } from "lucide-react";
-import type { Order, OrderItem, OrderStatus } from "@/db/schema";
-import type { Dict, Lang } from "@/lib/i18n";
-import { TRACK_STEPS } from "@/lib/order-status";
-import { formatDate, formatPrice } from "@/lib/format";
-import { SmartImage } from "@/components/smart-image";
-
-export function StatusTimeline({ status, dict }: { status: OrderStatus; dict: Dict }) { … }
-
-export function OrderSummaryCard({
-  order,
-  items,
-  dict,
-  lang,
-}: {
-  order: Order;
-  items: OrderItem[];
-  dict: Dict;
-  lang: Lang;
-}) { … }
-```
-
-### src/components/store/product-card.tsx
-```tsx
-export { ProductCard, type CardProduct } from "@/components/cards/product-card";
-```
-
-### src/components/store/showroom-reels.tsx · signatures only
-```tsx
-"use client";
-
-import { useState } from "react";
-import { useStore } from "./store-provider";
-import type { CardProduct } from "@/lib/card";
-import { ReelCard } from "@/components/cards/reel-card";
-
-export function ShowroomReels({ products }: { products: CardProduct[] }) { … }
-```
-
-### src/components/store/wishlist-view.tsx · signatures only
-```tsx
-"use client";
-
-import Link from "next/link";
-import { useEffect, useState } from "react";
-import { Heart } from "lucide-react";
-import { useStore } from "./store-provider";
-import { ProductCard, type CardProduct } from "./product-card";
-import { fetchCards } from "@/app/actions/catalog";
-
-export function WishlistView() { … }
-```
-
-### src/db/bootstrap.ts · signatures only
-```ts
-import type { Client } from "@libsql/client";
-import type { LibSQLDatabase } from "drizzle-orm/libsql";
-import { eq, sql } from "drizzle-orm";
-import bcrypt from "bcryptjs";
-import { client as defaultClient, db as defaultDb, schema } from "./index";
-import {
-  SEED_CATEGORIES,
-  SEED_COUPONS,
-  SEED_MESSAGES,
-  SEED_PRODUCTS,
-  slugify,
-} from "./seed-data";
-import { DEFAULT_SETTINGS } from "../lib/settings-defaults";
-
-const SCHEMA_STATEMENTS = [
-  `CREATE TABLE IF NOT EXISTS admins (
-    id integer PRIMARY KEY AUTOINCREMENT NOT NULL,
-    name text NOT NULL,
-    email text NOT NULL,
-    password_hash text NOT NULL,
-    created_at integer DEFAULT (unixepoch()) NOT NULL
-  )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS admins_email_unique ON admins (email)`,
-  `CREATE TABLE IF NOT EXISTS categories (
-    id integer PRIMARY KEY AUTOINCREMENT NOT NULL,
-    name text NOT NULL,
-    name_ar text,
-    slug text NOT NULL,
-    description text,
-    description_ar text,
-    image text,
-    sort_order integer DEFAULT 0 NOT NULL,
-    created_at integer DEFAULT (unixepoch()) NOT NULL
-  )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS categories_slug_unique ON categories (slug)`,
-  `CREATE TABLE IF NOT EXISTS coupons (
-    id integer PRIMARY KEY AUTOINCREMENT NOT NULL,
-    code text NOT NULL,
-    type text DEFAULT 'percent' NOT NULL,
-    value integer NOT NULL,
-    min_order integer DEFAULT 0 NOT NULL,
-    max_uses integer,
-    used_count integer DEFAULT 0 NOT NULL,
-    active integer DEFAULT 1 NOT NULL,
-    expires_at integer,
-    created_at integer DEFAULT (unixepoch()) NOT NULL
-  )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS coupons_code_unique ON coupons (code)`,
-  `CREATE TABLE IF NOT EXISTS messages (
-    id integer PRIMARY KEY AUTOINCREMENT NOT NULL,
-    name text NOT NULL,
-    phone text,
-    email text,
-    message text NOT NULL,
-    read integer DEFAULT 0 NOT NULL,
-    created_at integer DEFAULT (unixepoch()) NOT NULL
-  )`,
-  `CREATE TABLE IF NOT EXISTS orders (
-    id integer PRIMARY KEY AUTOINCREMENT NOT NULL,
-    number text NOT NULL,
-    customer_name text NOT NULL,
-    phone text NOT NULL,
-    email text,
-    city text NOT NULL,
-    address text NOT NULL,
-    note text,
-    subtotal integer NOT NULL,
-    discount integer DEFAULT 0 NOT NULL,
-    shipping_fee integer DEFAULT 0 NOT NULL,
-    total integer NOT NULL,
-    coupon_code text,
-    payment_method text DEFAULT 'cod' NOT NULL,
-    status text DEFAULT 'new' NOT NULL,
-    admin_note text,
-    created_at integer DEFAULT (unixepoch()) NOT NULL,
-    updated_at integer DEFAULT (unixepoch()) NOT NULL
-  )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS orders_number_unique ON orders (number)`,
-  `CREATE INDEX IF NOT EXISTS orders_status_idx ON orders (status)`,
-  `CREATE INDEX IF NOT EXISTS orders_phone_idx ON orders (phone)`,
-  `CREATE TABLE IF NOT EXISTS products (
-    id integer PRIMARY KEY AUTOINCREMENT NOT NULL,
-    name text NOT NULL,
-    name_ar text,
-    slug text NOT NULL,
-    description text,
-    description_ar text,
-    price integer NOT NULL,
-    compare_at_price integer,
-    stock integer DEFAULT 0 NOT NULL,
-    sku text,
-    category_id integer,
-    images text DEFAULT '[]' NOT NULL,
-    video_url text,
-    model_3d text,
-    model_3d_url text,
-    spin_frames text DEFAULT '[]' NOT NULL,
-    colors text DEFAULT '[]' NOT NULL,
-    dimensions text,
-    material text,
-    featured integer DEFAULT 0 NOT NULL,
-    active integer DEFAULT 1 NOT NULL,
-    created_at integer DEFAULT (unixepoch()) NOT NULL,
-    updated_at integer DEFAULT (unixepoch()) NOT NULL,
-    FOREIGN KEY (category_id) REFERENCES categories(id) ON UPDATE no action ON DELETE set null
-  )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS products_slug_unique ON products (slug)`,
-  `CREATE INDEX IF NOT EXISTS products_category_idx ON products (category_id)`,
-  `CREATE TABLE IF NOT EXISTS order_items (
-    id integer PRIMARY KEY AUTOINCREMENT NOT NULL,
-    order_id integer NOT NULL,
-    product_id integer,
-    name text NOT NULL,
-    image text,
-    price integer NOT NULL,
-    quantity integer NOT NULL,
-    color text,
-    FOREIGN KEY (order_id) REFERENCES orders(id) ON UPDATE no action ON DELETE cascade,
-    FOREIGN KEY (product_id) REFERENCES products(id) ON UPDATE no action ON DELETE set null
-  )`,
-  `CREATE TABLE IF NOT EXISTS order_events (
-    id integer PRIMARY KEY AUTOINCREMENT NOT NULL,
-    order_id integer NOT NULL,
-    status text NOT NULL,
-    note text,
-    created_at integer DEFAULT (unixepoch()) NOT NULL,
-    FOREIGN KEY (order_id) REFERENCES orders(id) ON UPDATE no action ON DELETE cascade
-  )`,
-  `CREATE TABLE IF NOT EXISTS settings (
-    key text PRIMARY KEY NOT NULL,
-    value text NOT NULL
-  )`,
-];
-
-export async function bootstrapDatabase(
-  targetClient: Client,
-  targetDb: LibSQLDatabase<typeof schema>,
-  opts: { seedDemo?: boolean } = {},
-) { … }
-
-const globalForBootstrap = globalThis as unknown as { __aziziDbReady?: Promise<void> };
-
-export function ensureDbReady(): Promise<void> { … }
 ```
 
 ### src/db/index.ts · signatures only
@@ -1468,5 +1157,248 @@ export function computeRiadCameraTrajectory(input: {
   isMobile: boolean;
 }): RiadCameraTrajectory { … }
 ```
+
+### video/README.md
+````md
+# Azizi Home — promo / demo video
+
+A Remotion project that turns **real footage of the running app** into a
+launch-style film. Nothing in the edit is a static screenshot: every clip is
+the actual Next.js store, rendered by Chrome, driven with real mouse, wheel,
+keyboard and touch input.
+
+| Output | Format |
+| --- | --- |
+| `out/azizi-demo-16x9.mp4` | 1920×1080, 60 fps, ~72 s, H.264 CRF 16, AAC 320 k, −14 LUFS |
+| `out/azizi-demo-9x16.mp4` | 1080×1920, 30 fps, 30 s (Reels / TikTok / Stories), same mastering |
+| `out/poster.png` | 1920×1080 thumbnail |
+
+## Pipeline
+
+```bash
+# 0. the app, production build, on port 3100 (from the repo root)
+npm run setup && npm run build && npm start -- -p 3100
+
+# 1. record the footage (Chrome + Playwright, deterministic, ~1 h on 4 CPU cores)
+cd video && npm install
+npm run capture                 # all clips
+npm run capture -- studio cart  # or only some
+
+# 2. audio
+cp /path/to/your-track.mp3 public/music.mp3   # replaces the placeholder
+npm run beats                                  # → src/data/beats.json (cuts re-snap automatically)
+
+# 3. edit / preview / render
+npm run studio      # Remotion Studio
+npm run stills      # storyboard stills + contact sheet in out/stills/
+COMP=Demo9x16 STILLS=4,11,18,23 npm run stills   # same for the vertical cut
+npm run render      # both films + poster, loudness-mastered
+npm run render -- sample   # 10 s of the Studio 3D section only
+```
+
+Fill the outro contact line: search for `{{CONTACT}}` in `src/compositions/parts.tsx`
+(prop `contact` of `<Outro/>`).
+
+## How the footage is captured
+
+`capture/lib/virtual-time.js` is injected into every page before the app's
+own scripts. It virtualises time the way timesnap/timecut do:
+
+* `performance.now`, `Date`, `requestAnimationFrame`, `setTimeout` and
+  `setInterval` run on a virtual clock that only advances when the recorder
+  steps it, exactly 1/60 s per frame;
+* CSS animations, CSS transitions and Web Animations (framer-motion uses
+  WAAPI) are paused and seeked to the virtual time every frame, and finished
+  ones are `finish()`ed so `transitionend` / `onfinish` still fire;
+* `<video>` playback is virtualised (each frame the element is seeked by one
+  frame), so the showroom reels and the product video play at true speed;
+* `Math.random` is seeded, so particles and layouts are identical between takes.
+
+Chrome is launched with `--disable-smooth-scrolling`, so each wheel event is
+applied on the frame it is sent; scrolling is real wheel input with an eased
+velocity profile. Mouse paths are minimum-jerk Bézier curves with a slight bow
+and overshoot. Every frame is screenshotted through CDP at native device pixels
+(desktop 1600×900 @2x → 3200×1800, mobile 390×844 @3x → 1170×2532; the clip
+rectangle follows the visual viewport, otherwise Chrome hands back downscaled
+CSS-pixel frames) and piped into ffmpeg. A take is written to a temp file and
+only renamed over `public/clips/<clip>.mp4` when it finishes, so a failed or
+interrupted take never damages a good clip.
+The cursor is **not** drawn by the browser: its path, clicks, key presses and
+named marks are saved in `public/clips/<clip>.json` and Remotion draws a
+macOS-style cursor (squash + terracotta ripple + camera punch on clicks).
+
+**GPU note.** The capture machine had no GPU, so WebGL ran on SwiftShader
+(software). The app detects software renderers and downgrades its 3D scenes
+(static riad backdrop, no damping, no shadows). The shim reports a desktop
+GPU renderer string instead, so the app runs its full-quality path — exactly
+what a visitor with a real GPU sees. Because time is virtual, it does not
+matter that a frame takes ~1.5 s to render in software. On a machine with a
+GPU you can remove that override (`SPOOF_RENDERER` in `virtual-time.js`).
+
+## Edit structure
+
+* `src/edl16.ts` / `src/edl9.ts` — the storyboards (scenes, shots, camera
+  keyframes, captions). Scene boundaries are snapped to the music beats
+  (`src/lib/timing.ts`) and each shot's main click is slid onto a beat.
+* `src/components/` — browser & iPhone frames, footage camera (Ken Burns,
+  click punch), cursor, kinetic type, arch emblem & arch wipe, callouts,
+  stage (warm glow, blurred arch colonnade, film grain, light leaks).
+* `src/compositions/Soundtrack.tsx` — music + sound design (clicks from the
+  real click log, key ticks from the real key log, whooshes on transitions,
+  pop on toast/drawer, riser into Studio 3D, shine on the CTA), with the music
+  ducked −6 dB under dense SFX. `scripts/render.mjs` masters to −14 LUFS
+  integrated, true peak ≤ −1 dBTP (two-pass loudnorm + limiter).
+
+## Audio assets
+
+* `public/music.mp3` — **placeholder** generated by `scripts/make_music.py`
+  (100 BPM, original). Replace it with the licensed track, then `npm run beats`.
+* `public/sfx/*.wav` — original synthesised sound design (`npm run sfx`).
+
+## Licence note
+
+Remotion is free for individuals and companies of up to 3 people; larger
+companies need a Remotion company licence (remotion.dev/license).
+````
+
+### video/remotion.config.ts
+```ts
+import { Config } from "@remotion/cli/config";
+
+Config.setVideoImageFormat("jpeg");
+Config.setJpegQuality(96);
+Config.setOverwriteOutput(true);
+Config.setEntryPoint("src/index.ts");
+Config.setOffthreadVideoCacheSizeInBytes(2 * 1024 * 1024 * 1024);
+
+import fs from "node:fs";
+const localShell = [
+  process.env.REMOTION_BROWSER,
+  "/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell",
+  "/opt/pw-browsers/chromium_headless_shell-1243/chrome-linux/headless_shell",
+].find((p) => p && fs.existsSync(p));
+if (localShell) Config.setBrowserExecutable(localShell);
+Config.setChromiumOpenGlRenderer("swangle");
+```
+
+### video/src/index.ts
+```ts
+import { registerRoot } from "remotion";
+import { Root } from "./Root";
+
+registerRoot(Root);
+```
+
+### video/src/lib/clips.ts · signatures only
+```ts
+import manifest from "../data/clips.json";
+
+export type Click = { f: number; x: number; y: number; label?: string };
+export type ClipMeta = {
+  name: string;
+  fps: number;
+  frames: number;
+  seconds: number;
+  viewport: { width: number; height: number };
+  dpr: number;
+  mobile: boolean;
+  capture: string;
+  cursor: [number, number, number][];
+  clicks: Click[];
+  keys: { f: number; ch: string }[];
+  scrolls: { f: number; frames: number; dy: number }[];
+  marks: Record<string, number>;
+};
+
+export const CLIPS = manifest as unknown as Record<string, ClipMeta>;
+export const CLIP_FPS = 60;
+
+function stub(name: string): ClipMeta { … }
+
+export const hasClip = (name: string) => Boolean(CLIPS[name]);
+
+export function clip(name: string): ClipMeta { … }
+
+export const mark = (name: string, label: string, fallback = 0) => clip(name).marks[label] ?? fallback;
+
+export const clickAfter = (name: string, label: string, n = 0, fallback = 0) => { … };
+```
+
+### video/src/lib/edl.ts · signatures only
+```ts
+import type { Cam } from "../components/Footage";
+import type { Rect } from "../components/Callout";
+import { CLIP_FPS, clip } from "./clips";
+import { BEATS } from "./timing";
+
+export type Hi = { rect: Rect; from: number; to: number; spotlight?: boolean; radius?: number; dim?: number };
+
+export type Shot = {
+  clip: string;
+  from: number;
+  start: number;
+  dur: number;
+  cams?: Cam[];
+  hi?: Hi[];
+  hold?: number;
+  enter?: { type: "arch"; frames: number };
+};
+
+export type Cap = { eyebrow?: string; title: string; start: number; end: number; pos?: "bl" | "br" | "tl" | "tr" | "bc" };
+
+export type SceneEdl = {
+  id: string;
+  start: number;
+  end: number;
+  shots: Shot[];
+  caps: Cap[];
+};
+
+export type Sfx = { frame: number; src: string; volume: number };
+
+export function shot(
+  fps: number,
+  o: {
+    clip: string;
+    from: number;
+    start: number;
+    dur: number;
+    anchor?: number;
+    cams?: [number, number, number, number, Cam["ease"]?][];
+    hi?: Hi[];
+    hold?: number;
+    enter?: Shot["enter"];
+  },
+): Shot { … }
+
+export function shotSfx(s: Shot, fps: number, opts: { clicks?: boolean; keys?: boolean } = {}): Sfx[] { … }
+
+export const compFrameOf = (s: Shot, cf: number, fps: number) => Math.round(s.start + (cf - s.from) / (CLIP_FPS / fps));
+```
+
+### video/src/lib/timing.ts
+```ts
+import beats from "../data/beats.json";
+
+export type Beats = { bpm: number; beats: number[]; downbeats: number[]; duration: number };
+export const BEATS = beats as Beats;
+const B = BEATS.beats.filter((b) => b >= -0.05).map((b) => Math.max(0, b));
+const D = BEATS.downbeats.filter((b) => b >= -0.05).map((b) => Math.max(0, b));
+export const BEAT_SEC = 60 / BEATS.bpm;
+
+const nearest = (arr: number[], t: number) => arr.reduce((a, b) => (Math.abs(b - t) < Math.abs(a - t) ? b : a), arr[0]);
+
+export function snap(t: number, preferBar = true): number {
+  if (t <= 0) return 0;
+  const d = nearest(D, t);
+  if (preferBar && Math.abs(d - t) <= BEAT_SEC * 1.2) return d;
+  return nearest(B, t);
+}
+
+export const beatAtOrAfter = (t: number) => B.find((b) => b >= t - 1e-3) ?? t;
+export const nearestBeat = (t: number) => nearest(B, t);
+
+export const sec = (s: number, fps: number) => Math.round(s * fps);
+```
 ## Not included
-- omitted (budget): 130 files — see `[omitted]` in Structure
+- omitted (budget): 189 files — see `[omitted]` in Structure
