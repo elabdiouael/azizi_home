@@ -1,13 +1,13 @@
 # Project: azizi_home
-_llm_extractor v3.0 · 2026-12-16 17:39 · 40 files · ~13,093 tokens_
+_llm_extractor v3.0 · 2026-12-17 11:00 · 40 files · ~13,357 tokens_
 
 > **How to read:** comments and import/using/package lines are stripped; files marked `[sig]` show signatures only: `{ … }` / `...` = body omitted; `[omitted]` = exists in the project but left out (token budget); `***` = redacted secret.
 
 ## Overview
-**Stack:** Next.js 16, React 19, Three.js, Tailwind, Drizzle, TypeScript, Zod
-**Files:** tsx 92, ts 48, json 4, md 3, sql 2, bash 1, js 1, yaml 1, css 1
+**Stack:** Next.js 16, React 19, Three.js, Tailwind, Drizzle, TypeScript, Framer Motion, GSAP, Zod
+**Files:** tsx 99, ts 55, css 6, json 4, md 3, sql 2, bash 1, js 1, yaml 1
 **Manifests:**
-- `package.json` — scripts: dev=`next dev` | build=`next build` | start=`next start` | lint=`eslint` | setup=`tsx scripts/setup.ts` | db:generate=`drizzle-kit generate` | typecheck=`tsc --noEmit` · deps: @libsql/client@0.18.0, @types/three@0.187.0, @vercel/blob@2.9.0, bcryptjs@3.0.3, drizzle-orm@0.45.4, jose@6.3.1, lucide-react@1.92.0, next@16.5.1, react@19.3.1, react-dom@19.3.1, three@0.187.0, zod@4.6.7 · devDeps: @tailwindcss/turbopack, @types/bcryptjs, @types/node, @types/react, @types/react-dom, drizzle-kit, eslint, eslint-config-next, tailwindcss, tsx, typescript
+- `package.json` — scripts: dev=`next dev` | build=`next build` | start=`next start` | lint=`eslint` | setup=`tsx scripts/setup.ts` | db:generate=`drizzle-kit generate` | typecheck=`tsc --noEmit` · deps: @libsql/client@0.18.0, @types/three@0.187.0, @vercel/blob@2.9.0, bcryptjs@3.0.3, drizzle-orm@0.45.4, framer-motion@15.0.3, gsap@3.15.1, jose@6.3.1, lucide-react@1.92.0, next@16.5.1, react@19.3.1, react-dom@19.3.1, three@0.187.0, zod@4.6.7 · devDeps: @tailwindcss/turbopack, @types/bcryptjs, @types/node, @types/react, @types/react-dom, drizzle-kit, eslint, eslint-config-next, tailwindcss, tsx, typescript
 
 ### Front routes
 - pages: `/` · `/a-propos` · `/admin` · `/admin/categories` · `/admin/clients` · `/admin/commandes` · `/admin/commandes/[id]` · `/admin/contenu` · `/admin/coupons` · `/admin/facture/[id]` · `/admin/login` · `/admin/messages` · `/admin/parametres` · `/admin/produits` · `/admin/produits/[id]` · `/admin/produits/nouveau` · `/boutique` · `/commande` · `/commande/merci/[number]` · `/contact` · `/favoris` · `/produit/[slug]` · `/suivi`
@@ -21,16 +21,7 @@ azizi_home/
   scripts/ (1 files omitted)
   src/
     app/
-      (store)/
-        a-propos/ (1 files omitted)
-        boutique/ (1 files omitted)
-        commande/ (2 files omitted)
-        contact/ (1 files omitted)
-        favoris/ (1 files omitted)
-        produit/[slug]/ (1 files omitted)
-        suivi/
-          page.tsx [sig]
-        … +5 files omitted
+      (store)/ (13 files omitted)
       actions/
         auth.ts [sig]
         admin.ts [omitted]
@@ -51,12 +42,13 @@ azizi_home/
       sitemap.ts [omitted]
     components/
       admin/ (16 files omitted)
+      animations/ (9 files omitted)
+      backgrounds/RiadArchitectureCanvas/ (6 files omitted)
       cards/ (8 files omitted)
       landing/ (2 files omitted)
       motion/ (1 files omitted)
       navbar/ (7 files omitted)
       store/
-        auto-submit-select.tsx [sig]
         contact-form.tsx [sig]
         footer.tsx [sig]
         header.tsx
@@ -65,7 +57,7 @@ azizi_home/
         product-card.tsx
         showroom-reels.tsx [sig]
         wishlist-view.tsx [sig]
-        … +7 files omitted
+        … +8 files omitted
       three/ (2 files omitted)
       ui/ (6 files omitted)
       icons.tsx [omitted]
@@ -76,15 +68,16 @@ azizi_home/
       schema.ts
       seed-data.ts [omitted]
     lib/
+      motion/
+        micro-interaction-math.ts [sig]
+        micro-interaction-math.test.ts [omitted]
       three/
         ambient-bg-math.ts [sig]
         furniture-models.ts [sig]
         photo-projection-shader.ts [sig]
         procedural-textures.ts [sig]
-        ambient-bg-math.test.ts [omitted]
-        photo-depth-engine.ts [omitted]
-        photo-material-extractor.ts [omitted]
-        photoreal-furniture.ts [omitted]
+        riad-architecture-math.ts [sig]
+        … +5 files omitted
       admin-data.ts [sig]
       auth.ts [sig]
       card.ts [sig]
@@ -283,20 +276,6 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) { … }
 ```
 
-### src/app/(store)/suivi/page.tsx · signatures only
-```tsx
-import { and, eq } from "drizzle-orm";
-import { PackageSearch } from "lucide-react";
-import { db, schema } from "@/db";
-import { getDict } from "@/lib/lang";
-import { normalizePhone } from "@/lib/format";
-import { OrderSummaryCard, StatusTimeline } from "@/components/store/order-view";
-
-export const metadata = { title: "Suivi de commande" };
-
-export default async function TrackPage({ searchParams }: PageProps<"/suivi">) { … }
-```
-
 ### src/app/actions/auth.ts · signatures only
 ```ts
 "use server";
@@ -377,23 +356,6 @@ function resolveUploadSpec(file: File): { ext: string; mime: string; maxBytes: n
 }
 
 export async function POST(req: Request) { … }
-```
-
-### src/components/store/auto-submit-select.tsx · signatures only
-```tsx
-"use client";
-
-export function AutoSubmitSelect({
-  id,
-  name,
-  defaultValue,
-  options,
-}: {
-  id?: string;
-  name: string;
-  defaultValue: string;
-  options: { value: string; label: string }[];
-}) { … }
 ```
 
 ### src/components/store/contact-form.tsx · signatures only
@@ -1228,6 +1190,47 @@ import { resolveUploadDir } from "./runtime-config";
 export const UPLOAD_DIR = resolveUploadDir(process.env, process.cwd());
 ```
 
+### src/lib/motion/micro-interaction-math.ts · signatures only
+```ts
+export type MagneticOffset = {
+  x: number;
+  y: number;
+  glareX: number;
+  glareY: number;
+};
+
+export type Tilt3DPose = {
+  rotateX: number;
+  rotateY: number;
+  glareX: number;
+  glareY: number;
+  glareOpacity: number;
+};
+
+function clamp(v: number, min: number, max: number): number { … }
+
+export function computeMagneticOffset(input: {
+  clientX: number;
+  clientY: number;
+  rectLeft: number;
+  rectTop: number;
+  rectWidth: number;
+  rectHeight: number;
+  strength?: number;
+  maxShiftPx?: number;
+}): MagneticOffset { … }
+
+export function computeTilt3DPose(input: {
+  clientX: number;
+  clientY: number;
+  rectLeft: number;
+  rectTop: number;
+  rectWidth: number;
+  rectHeight: number;
+  maxTiltDeg?: number;
+}): Tilt3DPose { … }
+```
+
 ### src/lib/three/ambient-bg-math.ts · signatures only
 ```ts
 export type AmbientQualityProfile = {
@@ -1353,5 +1356,49 @@ function makeCanvas(w: number, h: number) { … }
 
 export function createProceduralTextures(maxAnisotropy: number): ProceduralTextureSet { … }
 ```
+
+### src/lib/three/riad-architecture-math.ts · signatures only
+```ts
+export type RiadQualityProfile = {
+  pixelRatio: number;
+  antialias: boolean;
+  continuousLoop: boolean;
+  enableShadows: boolean;
+  archCurveSegments: number;
+  moteCount: number;
+  bayPairs: number;
+  sunbeamCount: number;
+};
+
+export type RiadCameraTrajectory = {
+  camX: number;
+  camY: number;
+  camZ: number;
+  lookX: number;
+  lookY: number;
+  lookZ: number;
+  lanternSway: number;
+  sunShift: number;
+};
+
+export function clampValue(value: number, min: number, max: number): number { … }
+
+export function expDamp(current: number, target: number, lambda: number, dt: number): number { … }
+
+export function resolveRiadQuality(input: {
+  viewportWidth: number;
+  devicePixelRatio: number;
+  isSoftwareGl: boolean;
+  prefersReducedMotion: boolean;
+}): RiadQualityProfile { … }
+
+export function computeRiadCameraTrajectory(input: {
+  pointerX: number;
+  pointerY: number;
+  scrollProgress: number;
+  elapsed: number;
+  isMobile: boolean;
+}): RiadCameraTrajectory { … }
+```
 ## Not included
-- omitted (budget): 113 files — see `[omitted]` in Structure
+- omitted (budget): 132 files — see `[omitted]` in Structure
