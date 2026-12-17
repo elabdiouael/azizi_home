@@ -1,4 +1,5 @@
 import { CategoryCard } from "@/components/cards/category-card";
+import { Tilt3DSurface } from "@/components/animations/Tilt3DSurface";
 
 export type BentoCategoryItem = {
   id: number;
@@ -48,20 +49,26 @@ export function CategoriesBento({
   return (
     <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3.5 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:auto-rows-[225px] md:scroll-px-0 md:grid-cols-12 md:gap-5 md:overflow-visible md:px-0 lg:auto-rows-[250px] lg:gap-6">
       {list.map((c, i) => (
-        <CategoryCard
+        <Tilt3DSurface
           key={c.id}
-          index={i}
-          slug={c.slug}
-          name={c.name}
-          rawName={c.rawName}
-          image={c.image}
-          count={c.count}
-          productsLabel={productsLabel}
-          ctaLabel={ctaLabel}
-          rtl={rtl}
-          featured={i === 0}
-          bentoClassName={getBentoSpanClass(i)}
-        />
+          intensity={5.2}
+          radiusClassName="rounded-[24px]"
+          className={`bento-stagger-item w-[74vw] shrink-0 snap-start sm:w-[46vw] md:h-full md:w-auto ${getBentoSpanClass(i)}`}
+        >
+          <CategoryCard
+            index={i}
+            slug={c.slug}
+            name={c.name}
+            rawName={c.rawName}
+            image={c.image}
+            count={c.count}
+            productsLabel={productsLabel}
+            ctaLabel={ctaLabel}
+            rtl={rtl}
+            featured={i === 0}
+            bentoClassName="h-full w-full"
+          />
+        </Tilt3DSurface>
       ))}
     </div>
   );

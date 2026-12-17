@@ -1,0 +1,8 @@
+.choreographyRoot {
+  position: relative;
+}
+
+.belowFoldOptimize {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 620px;
+}

@@ -11,7 +11,7 @@ import { SocialGalleryBanner } from "@/components/ui/social-gallery-banner";
 import { EditorialHero } from "@/components/landing/editorial-hero";
 import { CategoriesBento } from "@/components/landing/categories-bento";
 import { ShowroomReels } from "@/components/store/showroom-reels";
-import { Reveal } from "@/components/motion/reveal";
+import { ScrollChoreography } from "@/components/animations/ScrollChoreography";
 import { toCard } from "@/lib/card";
 import { loc } from "@/lib/i18n";
 
@@ -53,7 +53,7 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* 1. ASYMMETRIC EDITORIAL HERO OVER LIVE 3D BACKDROP */}
+      {/* 1. ASYMMETRIC EDITORIAL HERO OVER LIVE 3D MOROCCAN RIAD ARCHITECTURE */}
       <EditorialHero
         eyebrow={loc(s, "heroEyebrow", lang)}
         title={loc(s, "heroTitle", lang)}
@@ -73,19 +73,21 @@ export default async function HomePage() {
       />
 
       {/* 2. FLOATING SCULPTED SERVICE PILLARS */}
-      <Reveal>
+      <ScrollChoreography staggerSelector=".benefit-stagger-item">
         <section className="container-x pt-2 md:pt-4">
           <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
             {benefits.map((b, i) => (
-              <BenefitCard key={b.title} index={i} icon={b.icon} title={b.title} sub={b.sub} />
+              <div key={b.title} className="benefit-stagger-item">
+                <BenefitCard index={i} icon={b.icon} title={b.title} sub={b.sub} />
+              </div>
             ))}
           </div>
         </section>
-      </Reveal>
+      </ScrollChoreography>
 
       {/* 3. ASYMMETRIC EDITORIAL BENTO LOOKBOOK — CATEGORIES */}
       {bentoCategories.length > 0 && (
-        <Reveal>
+        <ScrollChoreography staggerSelector=".bento-stagger-item" optimizeBelowFold>
           <section className="container-x pt-16 md:pt-24">
             <SectionHeader
               index="01"
@@ -103,12 +105,12 @@ export default async function HomePage() {
               rtl={rtl}
             />
           </section>
-        </Reveal>
+        </ScrollChoreography>
       )}
 
       {/* 4. CURATED FEATURED COLLECTION */}
       {featuredCards.length > 0 && (
-        <Reveal>
+        <ScrollChoreography staggerSelector=".product-stagger-item" optimizeBelowFold>
           <section className="container-x pt-16 md:pt-28">
             <SectionHeader
               index="02"
@@ -125,12 +127,12 @@ export default async function HomePage() {
               ))}
             </div>
           </section>
-        </Reveal>
+        </ScrollChoreography>
       )}
 
       {/* 5. EDITORIAL CAMPAIGN PROMO */}
       {loc(s, "promoTitle", lang) && (
-        <Reveal>
+        <ScrollChoreography optimizeBelowFold>
           <EditorialPromoBanner
             eyebrow={dict.promoBadge}
             title={loc(s, "promoTitle", lang)}
@@ -141,12 +143,12 @@ export default async function HomePage() {
             storeName={s.storeName}
             rtl={rtl}
           />
-        </Reveal>
+        </ScrollChoreography>
       )}
 
       {/* 6. LIVE SHOWROOM VIDEO REELS */}
       {reelCards.length > 0 && (
-        <Reveal>
+        <ScrollChoreography optimizeBelowFold>
           <section className="container-x pt-16 md:pt-28">
             <SectionHeader
               index="03"
@@ -159,12 +161,12 @@ export default async function HomePage() {
             />
             <ShowroomReels products={reelCards} />
           </section>
-        </Reveal>
+        </ScrollChoreography>
       )}
 
       {/* 7. NEW ARRIVALS */}
       {freshCards.length > 0 && (
-        <Reveal>
+        <ScrollChoreography staggerSelector=".product-stagger-item" optimizeBelowFold>
           <section className="container-x pt-16 md:pt-28">
             <SectionHeader
               index="04"
@@ -181,11 +183,11 @@ export default async function HomePage() {
               ))}
             </div>
           </section>
-        </Reveal>
+        </ScrollChoreography>
       )}
 
       {/* 8. ATELIER STORY */}
-      <Reveal>
+      <ScrollChoreography optimizeBelowFold>
         <AtelierStorySection
           eyebrow={dict.about}
           title={loc(s, "aboutTitle", lang)}
@@ -197,18 +199,18 @@ export default async function HomePage() {
           pillars={benefits}
           rtl={rtl}
         />
-      </Reveal>
+      </ScrollChoreography>
 
       {/* 9. INSTAGRAM COMMUNITY */}
       {s.instagram && (
-        <Reveal>
+        <ScrollChoreography optimizeBelowFold>
           <SocialGalleryBanner
             instagramUrl={s.instagram}
             title={dict.followUs}
             subtitle={dict.followUsSub}
             rtl={rtl}
           />
-        </Reveal>
+        </ScrollChoreography>
       )}
     </>
   );

@@ -33,7 +33,7 @@ export function CategoryCard({
   return (
     <Link
       href={`/boutique?cat=${slug}`}
-      className={`group/cat relative block w-[74vw] shrink-0 snap-start sm:w-[46vw] md:h-full md:w-auto ${bentoClassName}`}
+      className={`group/cat relative block h-full w-full ${bentoClassName}`}
     >
       <div className="relative aspect-[4/5] overflow-hidden rounded-[24px] border border-ink/12 bg-ink shadow-[0_22px_50px_-30px_rgba(20,18,16,0.42)] transition-all duration-500 ease-[var(--ease-soft)] group-hover/cat:-translate-y-1.5 group-hover/cat:border-brass/65 group-hover/cat:shadow-[0_30px_60px_-24px_rgba(20,18,16,0.52)] md:aspect-auto md:h-full">
         <SmartImage

@@ -1,0 +1,23 @@
+.threadTrack {
+  pointer-events: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 60;
+  overflow: hidden;
+  background: transparent;
+}
+
+.threadFill {
+  height: 100%;
+  width: 100%;
+  transform-origin: 0% 50%;
+  background: linear-gradient(90deg, #9e532e 0%, #c9a368 55%, #161412 100%);
+  will-change: transform;
+}
+
+:global([dir="rtl"]) .threadFill {
+  transform-origin: 100% 50%;
+}

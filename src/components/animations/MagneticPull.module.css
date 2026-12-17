@@ -1,0 +1,5 @@
+.magneticWrap {
+  display: inline-flex;
+  position: relative;
+  will-change: transform;
+}

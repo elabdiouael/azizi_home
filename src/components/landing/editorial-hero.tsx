@@ -1,5 +1,7 @@
 import { AtelierButton } from "@/components/ui/button";
 import { HeroStage } from "@/components/store/hero-stage";
+import { MagneticPull } from "@/components/animations/MagneticPull";
+import { Tilt3DSurface } from "@/components/animations/Tilt3DSurface";
 import type { CardProduct } from "@/lib/card";
 
 export function EditorialHero({
@@ -54,15 +56,19 @@ export function EditorialHero({
               {subtitle}
             </p>
 
-            {/* Sculpted Luxury Capsule CTA Pair */}
+            {/* Sculpted Luxury Capsule CTA Pair with Spring Magnetic Pull */}
             <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-9">
-              <AtelierButton href="/boutique" variant="primary" size="lg" arrow rtl={rtl}>
-                {shopNowLabel}
-              </AtelierButton>
-              {secondaryHref && secondaryLabel && (
-                <AtelierButton href={secondaryHref} variant="outline" size="lg">
-                  {secondaryLabel}
+              <MagneticPull strength={0.26} maxShiftPx={10}>
+                <AtelierButton href="/boutique" variant="primary" size="lg" arrow rtl={rtl}>
+                  {shopNowLabel}
                 </AtelierButton>
+              </MagneticPull>
+              {secondaryHref && secondaryLabel && (
+                <MagneticPull strength={0.22} maxShiftPx={8}>
+                  <AtelierButton href={secondaryHref} variant="outline" size="lg">
+                    {secondaryLabel}
+                  </AtelierButton>
+                </MagneticPull>
               )}
             </div>
 
@@ -95,14 +101,16 @@ export function EditorialHero({
             </dl>
           </div>
 
-          {/* Interactive Architectural Stage — Elevated 6-col Showcase */}
+          {/* Interactive Architectural Stage — Elevated 6-col Showcase with 3D Tilt & Specular Sheen */}
           <div className="lg:col-span-6">
-            <HeroStage
-              heroImage={heroImage}
-              heroAlt={title}
-              storeName={storeName}
-              spotlight={spotlight}
-            />
+            <Tilt3DSurface intensity={4.2} radiusClassName="rounded-[28px]">
+              <HeroStage
+                heroImage={heroImage}
+                heroAlt={title}
+                storeName={storeName}
+                spotlight={spotlight}
+              />
+            </Tilt3DSurface>
           </div>
         </div>
       </div>
