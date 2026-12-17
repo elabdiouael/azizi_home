@@ -7,3 +7,4 @@ public/clips/_*
 
 # rendered films: >100 MB, need Git LFS (lfs.github.com is not reachable from this environment yet)
 out/*.mp4
+public/clips/*.mp4
