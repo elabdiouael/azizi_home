@@ -113,7 +113,10 @@ export function HeroStage({
       </div>
 
       {/* Main Sculpted Viewport Frame */}
-      <div className="group/stage relative aspect-[4/3] overflow-hidden rounded-[28px] border border-ink/12 bg-linen shadow-[0_32px_68px_-32px_rgba(20,18,16,0.4)] sm:aspect-[4/3.85] lg:aspect-[1/1.02]">
+      <div
+        data-interactive="true"
+        className="group/stage relative aspect-[4/3.15] overflow-hidden rounded-[28px] border border-ink/12 bg-linen shadow-[0_32px_68px_-32px_rgba(20,18,16,0.4)] sm:aspect-[4/3.85] lg:aspect-[1/1.02]"
+      >
         {stageMode === "photo" && (
           <div className="relative size-full animate-fade-in">
             <SmartImage
@@ -126,7 +129,7 @@ export function HeroStage({
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/42 via-transparent to-transparent" />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-3.5 rounded-[20px] border border-cream/22 transition-all duration-500 group-hover/stage:inset-5 group-hover/stage:border-cream/48"
+              className="pointer-events-none absolute inset-3.5 rounded-[20px] border border-cream/22 transition-all duration-500 group-hover/stage:inset-5 group-hover/stage:border-brass/65"
             />
           </div>
         )}
@@ -165,7 +168,10 @@ export function HeroStage({
 
       {/* Floating Sculpted Spotlight Piece Card */}
       {spotlight && stageMode !== "3d" && (
-        <div className="group/spot mt-3.5 flex items-center justify-between gap-3 rounded-full border border-ink/12 bg-paper/95 p-2 pe-2.5 shadow-[0_24px_48px_-22px_rgba(20,18,16,0.34)] transition-all duration-350 ease-[var(--ease-soft)] hover:-translate-y-0.5 hover:border-clay/50 sm:absolute sm:-bottom-5 sm:start-4 sm:end-4 sm:mt-0 md:end-auto md:-start-6 md:min-w-[330px]">
+        <div
+          data-interactive="true"
+          className="group/spot mt-3.5 flex items-center justify-between gap-3 rounded-full border border-ink/14 bg-paper/95 p-2 pe-2.5 shadow-[0_24px_48px_-22px_rgba(20,18,16,0.34)] backdrop-blur-xl transition-all duration-350 ease-[var(--ease-soft)] hover:-translate-y-0.5 hover:border-brass/65 sm:absolute sm:-bottom-5 sm:start-4 sm:end-4 sm:mt-0 md:end-auto md:-start-6 md:min-w-[330px]"
+        >
           <Link href={`/produit/${spotlight.slug}`} className="flex min-w-0 items-center gap-3">
             <SmartImage
               src={spotlight.images[0]}

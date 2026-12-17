@@ -219,22 +219,35 @@ export function RiadArchitectureCanvas() {
       if (!quality.continuousLoop) requestSingleRender();
     };
 
+    const onTouchMove = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (!t) return;
+      targetPointer.x = clampValue((t.clientX / Math.max(width, 1)) * 2 - 1, -1, 1);
+      targetPointer.y = clampValue((t.clientY / Math.max(height, 1)) * 2 - 1, -1, 1);
+      if (!quality.continuousLoop) requestSingleRender();
+    };
+
     const onScroll = () => {
       targetScroll = readScrollProgress();
       if (!quality.continuousLoop) requestSingleRender();
     };
 
     const onResize = () => {
-      width = Math.max(window.innerWidth, 320);
-      height = Math.max(window.innerHeight, 320);
+      const nextWidth = Math.max(window.innerWidth, 320);
+      const nextHeight = Math.max(container.clientHeight || window.innerHeight, 320);
+      // Ignore minor mobile URL-bar height-only shifts so vertical scroll stays rock-steady
+      if (Math.abs(nextWidth - width) < 2 && Math.abs(nextHeight - height) < 120) {
+        return;
+      }
+      width = nextWidth;
+      height = nextHeight;
       const nextQuality = resolveRiadQuality({
         viewportWidth: width,
         devicePixelRatio: window.devicePixelRatio || 1,
         isSoftwareGl,
         prefersReducedMotion,
       });
-      rig.camera.aspect = width / height;
-      rig.camera.updateProjectionMatrix();
+      rig.setViewport(width, height);
       renderer.setPixelRatio(nextQuality.pixelRatio);
       renderer.setSize(width, height, false);
       if (!quality.continuousLoop) requestSingleRender();
@@ -245,6 +258,7 @@ export function RiadArchitectureCanvas() {
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
     document.addEventListener("visibilitychange", onVisibilityChange);
@@ -262,6 +276,7 @@ export function RiadArchitectureCanvas() {
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibilityChange);

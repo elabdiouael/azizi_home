@@ -18,13 +18,16 @@ export function FreeShippingBar({ subtotal }: { subtotal: number }) {
   const left = threshold - subtotal;
   const pct = Math.min(100, (subtotal / threshold) * 100);
   return (
-    <div className="border border-ink/10 bg-paper p-3.5">
+    <div className="rounded-2xl border border-ink/10 bg-paper/92 p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
       <p className="flex items-center gap-2 text-[13px] font-medium">
         <Truck className="size-4 shrink-0 text-clay" />
         {left > 0 ? t(dict, "freeShippingLeft", { n: formatPrice(left, lang) }) : dict.freeShippingReached}
       </p>
-      <div className="mt-2.5 h-1 overflow-hidden bg-sand">
-        <div className="h-full bg-clay transition-all duration-500 ease-[var(--ease-soft)]" style={{ width: `${pct}%` }} />
+      <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-sand/80">
+        <div
+          className="h-full rounded-full bg-gradient-to-r from-clay via-brass to-clay transition-all duration-500 ease-[var(--ease-soft)]"
+          style={{ width: `${pct}%` }}
+        />
       </div>
     </div>
   );
@@ -105,11 +108,11 @@ export function CartDrawer() {
       aria-label={dict.yourCart}
     >
       <div
-        className={`absolute inset-0 bg-ink/45 backdrop-blur-[2px] ${exiting ? "animate-fade-out" : "animate-fade-in"}`}
+        className={`absolute inset-0 bg-ink/50 backdrop-blur-xs ${exiting ? "animate-fade-out" : "animate-fade-in"}`}
         onClick={() => setCartOpen(false)}
       />
       <aside
-        className={`relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-[2rem] bg-cream shadow-2xl md:absolute md:inset-y-0 md:end-0 md:max-h-none md:max-w-md md:rounded-none ${
+        className={`relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-[2rem] border-t border-brass/25 bg-cream/98 shadow-2xl backdrop-blur-xl md:absolute md:inset-y-0 md:end-0 md:max-h-none md:max-w-md md:rounded-s-[2rem] md:rounded-e-none md:border-s md:border-t-0 ${
           exiting ? "animate-sheet-down" : "animate-sheet-up"
         } ${sideAnim}`}
       >
@@ -127,8 +130,8 @@ export function CartDrawer() {
 
         {items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-5 p-8 text-center">
-            <div className="grid size-20 place-items-center border border-ink/12 bg-paper">
-              <ShoppingBag className="size-8 text-stone" />
+            <div className="grid size-20 place-items-center rounded-full border border-ink/12 bg-paper shadow-sm">
+              <ShoppingBag className="size-8 text-clay" />
             </div>
             <p className="text-ink-soft">{dict.emptyCart}</p>
             <AtelierButton href="/boutique" onClick={() => setCartOpen(false)} variant="primary" size="md" arrow rtl={lang === "ar"}>

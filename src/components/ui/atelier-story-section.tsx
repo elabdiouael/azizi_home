@@ -33,7 +33,7 @@ export function AtelierStorySection({
     <section className="container-x pt-20 md:pt-28">
       <div className="grid items-stretch gap-10 lg:grid-cols-[1.02fr_1fr] lg:gap-16">
         {/* Left Framed Editorial Photography */}
-        <div className="group/story relative order-2 lg:order-1">
+        <div data-interactive="true" className="group/story relative order-2 lg:order-1">
           <div className="relative aspect-[4/5] h-full overflow-hidden rounded-[28px] border border-ink/12 bg-linen shadow-[0_28px_60px_-32px_rgba(20,18,16,0.34)] sm:aspect-square lg:min-h-[540px]">
             <SmartImage
               src={image}
@@ -43,29 +43,29 @@ export function AtelierStorySection({
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-4 rounded-[20px] border border-cream/25 transition-all duration-500 group-hover/story:inset-6 group-hover/story:border-cream/55"
+              className="pointer-events-none absolute inset-4 rounded-[20px] border border-cream/25 transition-all duration-500 group-hover/story:inset-6 group-hover/story:border-brass/65"
             />
           </div>
 
-          {/* Sculpted Signature Stamp that inverts on hover */}
-          <div className="absolute -bottom-5 end-4 hidden rounded-3xl border border-ink/14 bg-paper/96 px-6 py-5 text-ink shadow-[0_22px_44px_-20px_rgba(20,18,16,0.32)] transition-all duration-400 ease-[var(--ease-soft)] group-hover/story:-translate-y-1 group-hover/story:border-clay group-hover/story:bg-ink group-hover/story:text-cream sm:block md:-end-6">
-            <p className="font-display text-4xl font-medium leading-none tabular-nums text-clay transition-colors duration-300 group-hover/story:text-brass">
+          {/* Sculpted Signature Stamp that inverts on hover & touch (now visible on mobile too) */}
+          <div className="absolute end-3 bottom-3 rounded-2xl border border-ink/14 bg-paper/96 px-4 py-3 text-ink shadow-[0_22px_44px_-20px_rgba(20,18,16,0.32)] backdrop-blur-md transition-all duration-400 ease-[var(--ease-soft)] group-hover/story:-translate-y-1 group-hover/story:border-clay group-hover/story:bg-ink group-hover/story:text-cream sm:end-4 sm:-bottom-5 sm:rounded-3xl sm:px-6 sm:py-5 md:-end-6">
+            <p className="font-display text-3xl font-medium leading-none tabular-nums text-clay transition-colors duration-300 group-hover/story:text-brass sm:text-4xl">
               100%
             </p>
-            <p className="mt-1.5 text-xs font-semibold tracking-[0.12em]">
+            <p className="mt-1 text-[11px] font-semibold tracking-[0.12em] sm:mt-1.5 sm:text-xs">
               {qualityLabel}
             </p>
           </div>
         </div>
 
-        {/* Right Editorial Narrative + Hover-Inverting Pillars */}
+        {/* Right Editorial Narrative + Hover/Touch-Inverting Pillars */}
         <div className="order-1 flex flex-col justify-center lg:order-2">
           <div className="mb-4 flex items-center gap-3 text-xs font-semibold tracking-[0.15em] text-clay">
             <span aria-hidden="true" className="h-px w-8 bg-clay/60" />
             <span>{eyebrow}</span>
           </div>
 
-          <h2 className="text-balance font-display text-[2.45rem] font-medium leading-[1.02] tracking-[-0.015em] text-ink md:text-6xl">
+          <h2 className="text-balance font-display text-[2.35rem] font-medium leading-[1.02] tracking-[-0.015em] text-ink md:text-6xl">
             {title}
           </h2>
 
@@ -79,7 +79,8 @@ export function AtelierStorySection({
               return (
                 <li
                   key={pillar.title}
-                  className="group/pillar flex items-center gap-3.5 rounded-2xl border border-ink/10 bg-paper/84 px-4 py-3.5 transition-all duration-300 ease-[var(--ease-soft)] hover:-translate-y-0.5 hover:border-ink hover:bg-ink hover:text-cream"
+                  data-interactive="true"
+                  className="group/pillar flex items-center gap-3.5 rounded-2xl border border-ink/10 bg-paper/86 px-4 py-3.5 backdrop-blur-sm transition-all duration-300 ease-[var(--ease-soft)] hover:-translate-y-0.5 hover:border-brass/50 hover:bg-ink hover:text-cream"
                 >
                   <span className="grid size-9 shrink-0 place-items-center rounded-full border border-ink/12 bg-cream text-clay transition-all duration-300 group-hover/pillar:border-clay group-hover/pillar:bg-clay group-hover/pillar:text-white">
                     <Icon className="size-4" strokeWidth={1.75} />

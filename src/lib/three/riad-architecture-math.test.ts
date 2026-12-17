@@ -5,6 +5,7 @@ import {
   computeRiadCameraTrajectory,
   expDamp,
   resolveRiadQuality,
+  resolveRiadViewportFraming,
 } from "./riad-architecture-math";
 
 test("resolveRiadQuality keeps scene counts identical between GPU and software WebGL while capping cost", () => {
@@ -40,6 +41,17 @@ test("resolveRiadQuality keeps scene counts identical between GPU and software W
   assert.equal(sw.enableShadows, false);
   assert.equal(reduced.pixelRatio, 1.5);
   assert.equal(reduced.continuousLoop, false);
+});
+
+test("resolveRiadViewportFraming keeps desktop colonnade wide and pulls portrait arches into mobile frustum", () => {
+  const desktop = resolveRiadViewportFraming(1440 / 900);
+  const mobile = resolveRiadViewportFraming(390 / 844);
+
+  assert.equal(desktop.fov, 42);
+  assert.equal(desktop.flankOffsetX, 6.05);
+  assert.ok(mobile.fov > 55, "portrait mobile should widen vertical FOV so flanking arches stay visible");
+  assert.ok(mobile.flankOffsetX < 4.3, "portrait mobile should pull colonnade flanks inward into frame");
+  assert.ok(mobile.lanternOffsetX < desktop.lanternOffsetX);
 });
 
 test("computeRiadCameraTrajectory dollies forward through the colonnade on scroll and clamps extreme input", () => {

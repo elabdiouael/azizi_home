@@ -39,7 +39,7 @@ export function EditorialHero({
 }) {
   return (
     <section className="relative isolate overflow-x-clip">
-      <div className="container-x pb-10 pt-4 md:pb-16 md:pt-8 lg:pb-20 lg:pt-8">
+      <div className="container-x pb-10 pt-5 md:pb-16 md:pt-8 lg:pb-20 lg:pt-8">
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Editorial Copy & Sculpted Actions — Asymmetric 6-col Anchor */}
           <div className="min-w-0 animate-fade-up lg:col-span-6 lg:pe-4">
@@ -48,7 +48,7 @@ export function EditorialHero({
               <span>{eyebrow}</span>
             </div>
 
-            <h1 className="text-balance font-display text-[2.65rem] font-medium leading-[0.95] tracking-[-0.025em] text-ink sm:text-[3.75rem] xl:text-[5.1rem]">
+            <h1 className="text-balance font-display text-[2.55rem] font-medium leading-[0.95] tracking-[-0.025em] text-ink sm:text-[3.75rem] xl:text-[5.1rem]">
               {title}
             </h1>
 
@@ -74,27 +74,27 @@ export function EditorialHero({
 
             {/* Clean Unboxed Architectural Metric Ribbon (Lets 3D background breathe) */}
             <dl className="mt-8 grid max-w-md grid-cols-3 divide-x divide-ink/12 border-t border-ink/12 pt-5 sm:mt-11 sm:pt-6 rtl:divide-x-reverse">
-              <div className="pe-4">
-                <dt className="truncate text-[11px] font-semibold tracking-[0.1em] text-stone">
+              <div className="pe-3 sm:pe-4">
+                <dt className="truncate text-[10.5px] font-semibold tracking-[0.1em] text-stone sm:text-[11px]">
                   {shopLabel}
                 </dt>
-                <dd className="mt-1 font-display text-3xl font-medium leading-none tabular-nums text-ink md:text-4xl">
+                <dd className="mt-1 font-display text-[1.65rem] font-medium leading-none tabular-nums text-ink sm:text-3xl md:text-4xl">
                   {totalProductsCount}+
                 </dd>
               </div>
-              <div className="px-4">
-                <dt className="truncate text-[11px] font-semibold tracking-[0.1em] text-stone">
+              <div className="px-3 sm:px-4">
+                <dt className="truncate text-[10.5px] font-semibold tracking-[0.1em] text-stone sm:text-[11px]">
                   {categoriesLabel}
                 </dt>
-                <dd className="mt-1 font-display text-3xl font-medium leading-none tabular-nums text-ink md:text-4xl">
+                <dd className="mt-1 font-display text-[1.65rem] font-medium leading-none tabular-nums text-ink sm:text-3xl md:text-4xl">
                   {categoriesCount}+
                 </dd>
               </div>
-              <div className="ps-4">
-                <dt className="truncate text-[11px] font-semibold tracking-[0.1em] text-stone">
+              <div className="ps-3 sm:ps-4">
+                <dt className="truncate text-[10.5px] font-semibold tracking-[0.1em] text-stone sm:text-[11px]">
                   {studio3dLabel}
                 </dt>
-                <dd className="mt-1 font-display text-3xl font-medium leading-none tabular-nums text-clay md:text-4xl">
+                <dd className="mt-1 font-display text-[1.65rem] font-medium leading-none tabular-nums text-clay sm:text-3xl md:text-4xl">
                   360°
                 </dd>
               </div>

@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { Menu } from "lucide-react";
+import { Menu, Phone, Truck } from "lucide-react";
 import { useStore } from "@/components/store/store-provider";
 import { useAnimatedPresence } from "@/components/motion/reveal";
 import { setLang } from "@/app/actions/lang";
@@ -37,11 +38,11 @@ export function Navbar({
   const router = useRouter();
   const pathname = usePathname();
 
-  const menuPresence = useAnimatedPresence(menuOpen, 250);
+  const menuPresence = useAnimatedPresence(menuOpen, 260);
   const searchPresence = useAnimatedPresence(searchOpen, 220);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 14);
+    const onScroll = () => setScrolled(window.scrollY > 18);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -61,16 +62,18 @@ export function Navbar({
   }, [menuOpen]);
 
   useEffect(() => {
-    if (!menuOpen && !searchOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setMenuOpen(false);
         setSearchOpen(false);
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((v) => !v);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [menuOpen, searchOpen]);
+  }, []);
 
   const toggleLang = () =>
     startTransition(async () => {
@@ -87,42 +90,74 @@ export function Navbar({
 
   return (
     <>
+      {/* 2080 Obsidian & Brushed-Brass Architectural Micro-Ribbon */}
       {announcement && (
-        <div className="relative z-30 border-b border-cream/10 bg-ink text-cream">
-          <div className="container-x flex min-h-8 items-center justify-center py-1.5 text-center text-[11.5px] font-medium tracking-[0.06em] text-cream/90">
-            {announcement}
+        <div className="relative z-30 border-b border-brass/25 bg-ink text-cream">
+          <div className="container-x flex min-h-8.5 items-center justify-between gap-4 py-1.5 text-[11px] font-medium tracking-[0.06em] text-cream/88">
+            <Link
+              href="/suivi"
+              className="hidden items-center gap-1.5 text-cream/72 transition-colors hover:text-brass lg:inline-flex"
+            >
+              <Truck className="size-3.5 text-brass" />
+              <span className="link-underline">{dict.track}</span>
+            </Link>
+
+            <div className="mx-auto flex items-center justify-center gap-2 text-center">
+              <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-brass" />
+              <span className="truncate">{announcement}</span>
+              <span aria-hidden="true" className="hidden size-1.5 shrink-0 rounded-full bg-brass sm:inline-block" />
+            </div>
+
+            {phone ? (
+              <a
+                href={`tel:${phone.replace(/\s/g, "")}`}
+                dir="ltr"
+                className="hidden items-center gap-1.5 font-mono text-[11px] text-cream/72 transition-colors hover:text-brass lg:inline-flex"
+              >
+                <Phone className="size-3 text-brass" />
+                <span className="link-underline">{phone}</span>
+              </a>
+            ) : (
+              <span className="hidden lg:inline-block" />
+            )}
           </div>
         </div>
       )}
 
-      <header
-        className={`sticky top-0 z-40 border-b transition-all duration-400 ease-[var(--ease-soft)] ${
-          scrolled
-            ? "border-ink/12 bg-paper/95 shadow-[0_14px_38px_-24px_rgb(20_18_16/0.22)]"
-            : "border-ink/8 bg-cream/88"
-        }`}
-      >
+      {/* Morphing 2080 Floating Spatial Capsule Navbar */}
+      <header className="sticky top-0 z-40 px-2.5 pt-2 transition-all duration-500 ease-[var(--ease-soft)] sm:px-4 md:pt-3">
         <div
-          className={`container-x flex items-center justify-between gap-4 transition-[height] duration-300 lg:gap-8 ${
-            scrolled ? "h-[50px] md:h-[68px]" : "h-[50px] md:h-[80px]"
+          className={`relative mx-auto flex items-center justify-between gap-2.5 border transition-all duration-500 ease-[var(--ease-soft)] lg:gap-6 ${
+            scrolled
+              ? "h-[54px] max-w-[1180px] rounded-full border-ink/16 bg-paper/90 px-3 shadow-[0_24px_56px_-18px_rgba(20,18,16,0.3),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl sm:px-4 md:h-[64px] md:px-5"
+              : "h-[56px] max-w-[1340px] rounded-full border-ink/11 bg-paper/78 px-3 shadow-[0_14px_36px_-22px_rgba(20,18,16,0.2),inset_0_1px_0_rgba(255,255,255,0.88)] backdrop-blur-xl sm:px-4 md:h-[74px] md:rounded-[28px] md:px-6"
           }`}
         >
-          {/* Zone 1: Brand Wordmark (+ Mobile Menu Trigger) */}
-          <div className="flex shrink-0 items-center gap-2.5">
+          {/* Subtle top champagne-brass specular filament */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-brass/45 to-transparent"
+          />
+
+          {/* Zone 1: Mobile Menu Orb + Brand Wordmark Seal */}
+          <div className="flex min-w-0 shrink-0 items-center gap-2">
             <AtelierIconButton
               ariaLabel={dict.menu}
               onClick={() => setMenuOpen(true)}
               tone="light"
-              className="lg:hidden"
+              className="size-9 md:size-10 lg:hidden"
             >
-              <Menu className="size-[18px]" />
+              <Menu className="size-[17px]" />
             </AtelierIconButton>
 
-            <BrandMark storeName={storeName} logoUrl={logoUrl} />
+            <BrandMark storeName={storeName} logoUrl={logoUrl} compact={scrolled} />
           </div>
 
-          {/* Zone 2: Centered 5 single-line navigation controls */}
-          <nav aria-label={dict.menu} className="hidden items-center gap-1 lg:flex">
+          {/* Zone 2: Centered Spatial Navigation Track */}
+          <nav
+            aria-label={dict.menu}
+            className="hidden items-center gap-0.5 rounded-full border border-ink/10 bg-cream/65 p-1 shadow-[inset_0_1px_2px_rgba(20,18,16,0.05)] lg:flex"
+          >
             {links.map((l) => {
               const active = l.href === "/" ? pathname === "/" : pathname.startsWith(l.href);
               return <NavLink key={l.href} href={l.href} label={l.label} active={active} />;
@@ -130,12 +165,13 @@ export function Navbar({
             <CategoriesMenu
               label={dict.categories}
               viewAllLabel={dict.viewAll}
+              studioLabel={dict.interactiveStudio}
               categories={categories}
               lang={lang}
             />
           </nav>
 
-          {/* Zone 3: Utilities + Primary Sculpted Bag Trigger */}
+          {/* Zone 3: Language Switch + Search + Wishlist + Sculpted Bag */}
           <NavbarActions
             dict={dict}
             pendingLang={pending}

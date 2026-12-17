@@ -7,7 +7,11 @@ import {
   type CourtyardWaterUniforms,
   type SunbeamShaderMaterial,
 } from "./RiadArchitectureShaders";
-import type { RiadCameraTrajectory, RiadQualityProfile } from "@/lib/three/riad-architecture-math";
+import {
+  resolveRiadViewportFraming,
+  type RiadCameraTrajectory,
+  type RiadQualityProfile,
+} from "@/lib/three/riad-architecture-math";
 
 const _dummy = new THREE.Object3D();
 const _moteColor = new THREE.Color();
@@ -20,6 +24,7 @@ function hash2D(x: number, y: number): number {
 export type RiadSceneRig = {
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
+  setViewport: (width: number, height: number) => void;
   update: (pose: RiadCameraTrajectory, elapsed: number, pointerX: number, pointerY: number, animateMotes: boolean) => void;
   dispose: () => void;
 };
@@ -201,8 +206,10 @@ export function createRiadArchitectureScene(
   scene.environmentIntensity = 0.68;
   pmrem.dispose();
 
-  const camera = new THREE.PerspectiveCamera(42, width / Math.max(height, 1), 0.4, 52);
-  camera.position.set(0, 1.68, width < 768 ? 9.8 : 8.4);
+  const initialAspect = width / Math.max(height, 1);
+  const initialFraming = resolveRiadViewportFraming(initialAspect);
+  const camera = new THREE.PerspectiveCamera(initialFraming.fov, initialAspect, 0.4, 52);
+  camera.position.set(0, width < 768 ? 1.76 : 1.68, width < 768 ? 10.6 : 8.4);
 
   // Deliberate Marrakech warm-sun / cool-sky architectural lighting rig
   const hemi = new THREE.HemisphereLight(0xf6f8fc, 0xcbb394, 0.92);
@@ -314,33 +321,34 @@ export function createRiadArchitectureScene(
   world.add(floorMesh);
 
   // 2. Central Recessed Reflecting Water Channel with Soft Champagne-Travertine Curb (offset Y = 0.025)
-  const basinWidth = 4.4;
+  const baseBasinWidth = 4.4;
   const basinLength = 26;
-  const waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(basinWidth, basinLength), waterBasinMat);
+  const waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(baseBasinWidth, basinLength), waterBasinMat);
   waterMesh.rotation.x = -Math.PI / 2;
   waterMesh.position.set(0, 0.025, -7.5);
   world.add(waterMesh);
 
   const curbGeo = new THREE.BoxGeometry(0.16, 0.075, basinLength + 0.28);
   const leftCurb = new THREE.Mesh(curbGeo, travertineMat);
-  leftCurb.position.set(-basinWidth / 2 - 0.08, 0.038, -7.5);
+  leftCurb.position.set(-baseBasinWidth / 2 - 0.08, 0.038, -7.5);
   world.add(leftCurb);
 
   const rightCurb = new THREE.Mesh(curbGeo, travertineMat);
-  rightCurb.position.set(basinWidth / 2 + 0.08, 0.038, -7.5);
+  rightCurb.position.set(baseBasinWidth / 2 + 0.08, 0.038, -7.5);
   world.add(rightCurb);
 
   const trimCurbGeo = new THREE.BoxGeometry(0.036, 0.084, basinLength + 0.2);
   const leftTrimCurb = new THREE.Mesh(trimCurbGeo, champagneCurbMat);
-  leftTrimCurb.position.set(-basinWidth / 2 + 0.012, 0.042, -7.5);
+  leftTrimCurb.position.set(-baseBasinWidth / 2 + 0.012, 0.042, -7.5);
   world.add(leftTrimCurb);
 
   const rightTrimCurb = new THREE.Mesh(trimCurbGeo, champagneCurbMat);
-  rightTrimCurb.position.set(basinWidth / 2 - 0.012, 0.042, -7.5);
+  rightTrimCurb.position.set(baseBasinWidth / 2 - 0.012, 0.042, -7.5);
   world.add(rightTrimCurb);
 
   // 3. Flanking Left & Right Moroccan Horseshoe Colonnade Bays + Suspended Brass Lanterns
-  const lanterns: { pivot: THREE.Group; phase: number; side: -1 | 1 }[] = [];
+  const flankBays: { group: THREE.Group; side: -1 | 1; z: number }[] = [];
+  const lanterns: { pivot: THREE.Group; phase: number; side: -1 | 1; z: number }[] = [];
   const baySpacing = 4.6;
   const startZ = 3.2;
 
@@ -356,15 +364,21 @@ export function createRiadArchitectureScene(
         curveSegments: quality.archCurveSegments,
         side,
       });
-      bay.position.set(side * 6.05, 0, z);
+      bay.position.set(side * initialFraming.flankOffsetX, 0, z);
       world.add(bay);
+      flankBays.push({ group: bay, side, z });
 
       // Hang brass pendant lantern cleanly high on the architectural flanks above headline sightlines
       if (i < 3) {
         const lantern = buildMoroccanBrassLantern(brassMat, lanternGlowMat);
-        lantern.position.set(side * 5.05, 5.05, z + 0.1);
+        lantern.position.set(side * initialFraming.lanternOffsetX, 5.05, z + 0.1);
         world.add(lantern);
-        lanterns.push({ pivot: lantern, phase: i * 1.35 + (side === 1 ? 0.8 : 0), side });
+        lanterns.push({
+          pivot: lantern,
+          phase: i * 1.35 + (side === 1 ? 0.8 : 0),
+          side,
+          z: z + 0.1,
+        });
       }
     }
   }
@@ -385,17 +399,44 @@ export function createRiadArchitectureScene(
   world.add(portalArch);
 
   // 5. Volumetric Marrakech Clerestory Sunbeams (Custom GLSL ShaderMaterial)
+  const sunbeams: { mesh: THREE.Mesh; side: -1 | 1; z: number }[] = [];
   const beamGeo = new THREE.PlaneGeometry(2.65, 7.2);
   for (let i = 0; i < quality.sunbeamCount; i++) {
     const beam = new THREE.Mesh(beamGeo, sunbeamMat);
     const zPos = 2.6 - i * 3.1;
-    const xPos = i % 2 === 0 ? -2.25 : 2.35;
-    beam.position.set(xPos, 3.05, zPos);
+    const side = i % 2 === 0 ? -1 : 1;
+    beam.position.set(side * initialFraming.sunbeamOffsetX, 3.05, zPos);
     beam.rotation.z = -0.44;
-    beam.rotation.y = i % 2 === 0 ? 0.28 : -0.22;
+    beam.rotation.y = side === -1 ? 0.28 : -0.22;
     beam.renderOrder = 2;
     world.add(beam);
+    sunbeams.push({ mesh: beam, side, z: zPos });
   }
+
+  const setViewport = (nextWidth: number, nextHeight: number) => {
+    const aspect = nextWidth / Math.max(nextHeight, 1);
+    const framing = resolveRiadViewportFraming(aspect);
+    camera.aspect = aspect;
+    camera.fov = framing.fov;
+    camera.updateProjectionMatrix();
+
+    waterMesh.scale.x = framing.basinWidth / baseBasinWidth;
+    leftCurb.position.x = -framing.basinWidth / 2 - 0.08;
+    rightCurb.position.x = framing.basinWidth / 2 + 0.08;
+    leftTrimCurb.position.x = -framing.basinWidth / 2 + 0.012;
+    rightTrimCurb.position.x = framing.basinWidth / 2 - 0.012;
+
+    for (const b of flankBays) {
+      b.group.position.x = b.side * framing.flankOffsetX;
+    }
+    for (const l of lanterns) {
+      l.pivot.position.x = l.side * framing.lanternOffsetX;
+    }
+    for (const sb of sunbeams) {
+      sb.mesh.position.x = sb.side * framing.sunbeamOffsetX;
+    }
+  };
+  setViewport(width, height);
 
   // 6. Sunlit Champagne-Gold Atmospheric Dust Motes (Single InstancedMesh draw call)
   const moteGeo = new THREE.OctahedronGeometry(0.026, 0);
@@ -501,5 +542,5 @@ export function createRiadArchitectureScene(
     envRT.dispose();
   };
 
-  return { scene, camera, update, dispose };
+  return { scene, camera, setViewport, update, dispose };
 }
