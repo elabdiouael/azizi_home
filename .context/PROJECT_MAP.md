@@ -1,11 +1,11 @@
 # Project: azizi_home
-_llm_extractor v3.0 · 2026-12-18 16:58 · 37 files · ~13,906 tokens_
+_llm_extractor v3.0 · 2026-12-18 17:19 · 37 files · ~13,906 tokens_
 
 > **How to read:** comments and import/using/package lines are stripped; files marked `[sig]` show signatures only: `{ … }` / `...` = body omitted; `[omitted]` = exists in the project but left out (token budget); `***` = redacted secret.
 
 ## Overview
 **Stack:** Next.js 16, React 19, Three.js, Tailwind, Drizzle, TypeScript, Framer Motion, GSAP, Zod
-**Files:** tsx 122, ts 64, json 22, js 8, css 6, md 4, py 4, sql 2, bash 1, yaml 1
+**Files:** tsx 131, ts 64, json 22, js 8, css 6, md 4, py 4, sql 2, bash 1, yaml 1
 **Manifests:**
 - `package.json` — scripts: dev=`next dev` | build=`next build` | start=`next start` | lint=`eslint` | setup=`tsx scripts/setup.ts` | db:generate=`drizzle-kit generate` | typecheck=`tsc --noEmit` · deps: @libsql/client@0.18.0, @types/three@0.187.0, @vercel/blob@2.9.0, bcryptjs@3.0.3, drizzle-orm@0.45.4, framer-motion@15.0.3, gsap@3.15.1, jose@6.3.1, lucide-react@1.92.0, next@16.5.1, react@19.3.1, react-dom@19.3.1, three@0.187.0, zod@4.6.7 · devDeps: @tailwindcss/turbopack, @types/bcryptjs, @types/node, @types/react, @types/react-dom, drizzle-kit, eslint, eslint-config-next, tailwindcss, tsx, typescript
 - `video/package.json` — scripts: capture=`node capture/run.mjs` | beats=`python3 scripts/beats.py public/music.mp3 src/data/beats.json` | sfx=`python3 scripts/make_sfx.py public/sfx` | studio=`remotion studio src/index.ts` | render=`node scripts/render.mjs` | render:16x9=`node scripts/render.mjs 16x9` | render:9x16=`node scripts/render.mjs 9x16` | stills=`node scripts/stills.mjs` | typecheck=`tsc --noEmit` · deps: @remotion/cli@4.0.550, @remotion/google-fonts@4.0.550, @remotion/media-utils@4.0.550, @remotion/motion-blur@4.0.550, @remotion/paths@4.0.550, @remotion/renderer@4.0.550, lucide-react@1.94.0, react@19.3.1, react-dom@19.3.1, remotion@4.0.550 · devDeps: @types/react, playwright, typescript
@@ -41,7 +41,7 @@ azizi_home/
       not-found.tsx [omitted]
       robots.ts [omitted]
       sitemap.ts [omitted]
-    components/ (85 files omitted)
+    components/ (94 files omitted)
     db/
       index.ts [sig]
       schema.ts
@@ -1402,4 +1402,4 @@ export const nearestBeat = (t: number) => nearest(B, t);
 export const sec = (s: number, fps: number) => Math.round(s * fps);
 ```
 ## Not included
-- omitted (budget): 197 files — see `[omitted]` in Structure
+- omitted (budget): 206 files — see `[omitted]` in Structure
