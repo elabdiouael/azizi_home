@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Remotion promo project has its own package.json and deps
+    "video/**",
   ]),
 ]);
 
