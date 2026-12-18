@@ -2,18 +2,17 @@ import { Truck, HandCoins, ShieldCheck, Headset } from "lucide-react";
 import { getDict } from "@/lib/lang";
 import { getSettings } from "@/lib/settings";
 import { getCategoriesWithCounts, getFeaturedProducts, getNewProducts } from "@/lib/data";
-import { ProductCard } from "@/components/cards/product-card";
-import { SectionHeader } from "@/components/ui/section-header";
-import { PromiseCard } from "@/components/cards/promise-card";
-import { SpotlightCard } from "@/components/cards/spotlight-card";
-import { NightCarousel } from "@/components/cards/night-carousel";
-import { EditorialPromoBanner } from "@/components/ui/editorial-promo-banner";
-import { AtelierStorySection } from "@/components/ui/atelier-story-section";
-import { SocialGalleryBanner } from "@/components/ui/social-gallery-banner";
 import { EditorialHero } from "@/components/landing/editorial-hero";
-import { CategoriesBento } from "@/components/landing/categories-bento";
-import { ShowroomReels } from "@/components/store/showroom-reels";
 import { ScrollChoreography } from "@/components/animations/ScrollChoreography";
+import { NightHeading } from "@/components/home/night-heading";
+import { PromiseSeal } from "@/components/home/promise-seal";
+import { DoorGallery } from "@/components/home/door-gallery";
+import { Vitrine } from "@/components/home/vitrine";
+import { PromoAffiche } from "@/components/home/promo-affiche";
+import { ReelsCinema } from "@/components/home/reels-cinema";
+import { TagRail } from "@/components/home/tag-rail";
+import { AtelierCarnet } from "@/components/home/atelier-carnet";
+import { ZelligeWall } from "@/components/home/zellige-wall";
 import { toCard } from "@/lib/card";
 import { loc } from "@/lib/i18n";
 
@@ -42,20 +41,17 @@ export default async function HomePage() {
     seenIds.add(p.id);
     return true;
   });
+  const wallImages = Array.from(new Set([...featuredCards, ...freshCards].flatMap((p) => p.images.slice(0, 2)))).slice(0, 10);
 
   const totalProductsCount = categories.reduce((n, c) => n + c.count, 0);
-  const bentoCategories = categories.map((c) => ({
-    id: c.id,
-    slug: c.slug,
-    name: loc(c, "name", lang),
-    rawName: c.name,
-    image: c.image,
-    count: c.count,
-  }));
+  const doors = categories.map((c) => ({ id: c.id, slug: c.slug, name: loc(c, "name", lang), image: c.image, count: c.count }));
+  const promoTitle = loc(s, "promoTitle", lang);
 
   return (
-    <>
-      {/* 1. ASYMMETRIC EDITORIAL HERO OVER LIVE 3D MOROCCAN RIAD ARCHITECTURE */}
+    <div className="home-night text-cream">
+      <div aria-hidden="true" className="home-night-bg" />
+
+      {/* 1. live 3D hero (unchanged) */}
       <EditorialHero
         eyebrow={loc(s, "heroEyebrow", lang)}
         title={loc(s, "heroTitle", lang)}
@@ -85,138 +81,73 @@ export default async function HomePage() {
         rtl={rtl}
       />
 
-      {/* 2. CARTE PROMESSE — services as ivory glass cards */}
-      <section className="container-x pt-14 md:pt-20">
-        <ul className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-          {benefits.map((b) => (
-            <PromiseCard key={b.title} icon={b.icon} title={b.title} sub={b.sub} />
-          ))}
-        </ul>
-      </section>
+      {/* 2. Le Sceau: the four promises around a turning gold seal */}
+      <PromiseSeal items={benefits} storeName={s.storeName} rtl={rtl} />
 
-      {/* 3. ASYMMETRIC EDITORIAL BENTO LOOKBOOK — CATEGORIES */}
-      {bentoCategories.length > 0 && (
-        <ScrollChoreography staggerSelector=".bento-stagger-item" optimizeBelowFold>
-          <section className="container-x pt-16 md:pt-24">
-            <SectionHeader
-              eyebrow={dict.categories}
-              title={dict.shopByCategory}
-              sub={dict.shopByCategorySub}
-              href="/boutique"
-              cta={dict.viewAll}
-              rtl={rtl}
-            />
-            <CategoriesBento
-              categories={bentoCategories}
-              productsLabel={dict.products}
-              ctaLabel={dict.discoverMore}
-              rtl={rtl}
-            />
+      {/* 3. Les Portes: categories as riad doors that open */}
+      {doors.length > 0 && (
+        <ScrollChoreography optimizeBelowFold>
+          <section className="container-x pt-24 md:pt-36">
+            <NightHeading title={dict.shopByCategory} sub={dict.shopByCategorySub} href="/boutique" cta={dict.viewAll} rtl={rtl} />
+            <DoorGallery categories={doors} productsLabel={dict.products} />
           </section>
         </ScrollChoreography>
       )}
 
-      {/* 4. CURATED FEATURED COLLECTION */}
+      {/* 4. La Vitrine: a lit stage with a column of tickets */}
       {featuredCards.length > 0 && (
-        <ScrollChoreography staggerSelector=".product-stagger-item" optimizeBelowFold>
-          <section className="container-x pt-16 md:pt-28">
-            <SectionHeader
-              eyebrow={s.storeName}
-              title={dict.featured}
-              sub={dict.featuredSub}
-              href="/boutique"
-              cta={dict.viewAll}
-              rtl={rtl}
-            />
-            <div className="grid grid-cols-2 gap-3.5 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
-              {/* CARTE VEDETTE anchors the bento, CARTE ÉCRIN around it */}
-              <SpotlightCard product={featuredCards[0]} label={dict.featured} className="col-span-2 md:col-span-3 lg:row-span-2 lg:col-span-2" />
-              {/* 4 around the Vedette on desktop (2×2 each side), 6 on tablet/phone: no empty slot */}
-              {featuredCards.slice(1, 7).map((p, i) => (
-                <ProductCard key={p.id} product={p} priority={i < 4} className={i >= 4 ? "lg:hidden" : ""} />
-              ))}
-            </div>
-          </section>
-        </ScrollChoreography>
-      )}
-
-      {/* 5. EDITORIAL CAMPAIGN PROMO */}
-      {loc(s, "promoTitle", lang) && (
         <ScrollChoreography optimizeBelowFold>
-          <EditorialPromoBanner
-            eyebrow={dict.promoBadge}
-            title={loc(s, "promoTitle", lang)}
-            text={loc(s, "promoText", lang)}
-            cta={dict.promoCta}
-            href={s.promoLink || "/boutique"}
-            image={s.promoImage}
-            storeName={s.storeName}
-            rtl={rtl}
-          />
-        </ScrollChoreography>
-      )}
-
-      {/* 6. LIVE SHOWROOM VIDEO REELS */}
-      {reelCards.length > 0 && (
-        <ScrollChoreography optimizeBelowFold>
-          <section className="container-x pt-16 md:pt-28">
-            <SectionHeader
-              eyebrow={dict.livePreview}
-              title={dict.showroomReels}
-              sub={dict.showroomReelsSub}
-              href="/boutique"
-              cta={dict.viewAll}
-              rtl={rtl}
-            />
-            <ShowroomReels products={reelCards} />
+          <section className="container-x pt-24 md:pt-36">
+            <NightHeading title={dict.featured} sub={dict.featuredSub} href="/boutique" cta={dict.viewAll} rtl={rtl} />
+            <Vitrine products={featuredCards} label={dict.featured} />
           </section>
         </ScrollChoreography>
       )}
 
-      {/* 7. NEW ARRIVALS */}
-      {freshCards.length > 0 && (
-        <ScrollChoreography staggerSelector=".product-stagger-item" optimizeBelowFold>
-          <section className="container-x pt-16 md:pt-28">
-            <SectionHeader
-              eyebrow={dict.new}
-              title={dict.newArrivals}
-              sub={dict.newArrivalsSub}
-              href="/boutique?sort=newest"
-              cta={dict.viewAll}
-              rtl={rtl}
-            />
-            {/* CARTE NUIT */}
-            <NightCarousel products={freshCards} rtl={rtl} prevLabel={dict.previous} nextLabel={dict.next} />
-          </section>
-        </ScrollChoreography>
-      )}
-
-      {/* 8. ATELIER STORY */}
-      <ScrollChoreography optimizeBelowFold>
-        <AtelierStorySection
-          eyebrow={dict.about}
-          title={loc(s, "aboutTitle", lang)}
-          text={loc(s, "aboutText", lang)}
-          image={s.aboutImage}
-          storeName={s.storeName}
-          qualityLabel={dict.benefitQuality}
-          ctaLabel={dict.discoverMore}
-          pillars={benefits}
+      {/* 5. L'Affiche: the one ivory room, the arch opens as you scroll */}
+      {promoTitle && (
+        <PromoAffiche
+          badge={dict.promoBadge}
+          title={promoTitle}
+          text={loc(s, "promoText", lang)}
+          cta={dict.promoCta}
+          href={s.promoLink || "/boutique"}
+          image={s.promoImage || featuredCards[1]?.images[0] || null}
           rtl={rtl}
         />
-      </ScrollChoreography>
+      )}
 
-      {/* 9. INSTAGRAM COMMUNITY */}
-      {s.instagram && (
+      {/* 6. Le Cinéma: showroom videos on a film strip */}
+      {reelCards.length > 0 && (
         <ScrollChoreography optimizeBelowFold>
-          <SocialGalleryBanner
-            instagramUrl={s.instagram}
-            title={dict.followUs}
-            subtitle={dict.followUsSub}
-            rtl={rtl}
-          />
+          <section className="container-x pt-24 md:pt-36">
+            <NightHeading title={dict.showroomReels} sub={dict.showroomReelsSub} href="/boutique" cta={dict.viewAll} rtl={rtl} />
+            <ReelsCinema products={reelCards} />
+          </section>
         </ScrollChoreography>
       )}
-    </>
+
+      {/* 7. Les Étiquettes: new pieces hanging from a brass rail */}
+      {freshCards.length > 0 && (
+        <section className="container-x pt-24 md:pt-36">
+          <NightHeading title={dict.newArrivals} sub={dict.newArrivalsSub} href="/boutique?sort=newest" cta={dict.viewAll} rtl={rtl} />
+          <TagRail products={freshCards} prevLabel={dict.previous} nextLabel={dict.next} />
+        </section>
+      )}
+
+      {/* 8. Le Carnet de l'atelier */}
+      <AtelierCarnet
+        title={loc(s, "aboutTitle", lang)}
+        text={loc(s, "aboutText", lang)}
+        image={s.aboutImage || null}
+        storeName={s.storeName}
+        ctaLabel={dict.discoverMore}
+        pillars={benefits}
+        rtl={rtl}
+      />
+
+      {/* 9. Le Mur: Instagram set into a zellige wall */}
+      {s.instagram && <ZelligeWall instagramUrl={s.instagram} title={dict.followUs} subtitle={dict.followUsSub} images={wallImages} />}
+    </div>
   );
 }

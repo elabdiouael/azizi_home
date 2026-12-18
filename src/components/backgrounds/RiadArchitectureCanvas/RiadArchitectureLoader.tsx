@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 import styles from "./RiadArchitectureCanvas.module.css";
 
 function RiadBackdropFallback() {
@@ -21,5 +22,8 @@ const LazyRiadArchitectureCanvas = dynamic(
 );
 
 export function RiadArchitectureLoader() {
+  // the home page has its own night backdrop and live 3D hero: skip the daylight riad there
+  const pathname = usePathname();
+  if (pathname === "/") return null;
   return <LazyRiadArchitectureCanvas />;
 }

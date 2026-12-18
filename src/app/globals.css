@@ -568,3 +568,329 @@ html[dir="rtl"] .menu-portal-out { animation-name: menu-portal-in-rtl; }
 }
 .arch-card:hover { box-shadow: 0 34px 56px -26px rgb(6 14 30 / 0.95), inset 0 0 0 1px rgb(236 211 150 / 0.8); }
 .spot-rosette { width: 46rem; inset-inline-end: -20rem; opacity: 0.8; }
+
+/* ───────────── Night home page ("Nuit au Riad") ───────────── */
+body:has(.home-night) {
+  background: #0b1a33;
+  color-scheme: dark;
+}
+.home-night-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 45% at 88% 8%, rgb(212 175 90 / 0.11), transparent 70%),
+    radial-gradient(55% 45% at 6% 92%, rgb(47 107 79 / 0.14), transparent 70%),
+    linear-gradient(180deg, #102445 0%, #0b1a33 55%, #081428 100%);
+}
+/* faint zellige lattice, fading toward the centre where the content reads */
+.home-night-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23d4af5a' stroke-width='1'%3E%3Cpath d='M48 14 58 38 82 48 58 58 48 82 38 58 14 48 38 38Z'/%3E%3Cpath d='M24 24H72V72H24Z' transform='rotate(45 48 48)' opacity='.55'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 96px 96px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, transparent 30%, #000 100%);
+}
+/* a lantern glow that travels down the page as you scroll */
+.home-night-bg::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 120vmax;
+  height: 70vmax;
+  translate: -50% -30%;
+  background: radial-gradient(closest-side, rgb(212 175 90 / 0.09), transparent);
+}
+@supports (animation-timeline: scroll()) {
+  .home-night-bg::after {
+    animation: night-lantern linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes night-lantern {
+  from { translate: -70% -40%; }
+  50% { translate: -30% 30vh; }
+  to { translate: -60% 70vh; }
+}
+
+/* Le Sceau */
+.seal-spin, .seal-spin-rev {
+  transform-box: view-box;
+  transform-origin: 150px 150px;
+  animation: seal-turn 60s linear infinite;
+}
+.seal-spin-rev { animation-duration: 90s; animation-direction: reverse; }
+@keyframes seal-turn { to { transform: rotate(360deg); } }
+
+/* Les Portes */
+.door-frame {
+  position: relative;
+  padding: 6px;
+  border-radius: 999px 999px 16px 16px;
+  background: linear-gradient(180deg, #ecd396 0%, #a67c2e 55%, #d4af5a 100%);
+  box-shadow: 0 34px 60px -34px rgb(0 0 0 / 0.95), 0 0 0 1px rgb(236 211 150 / 0.25);
+}
+.door-frame::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -22px;
+  height: 22px;
+  background: radial-gradient(50% 100% at 50% 0%, rgb(236 211 150 / 0.55), transparent 75%);
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-soft);
+}
+.door-opening {
+  position: relative;
+  aspect-ratio: 3 / 5;
+  overflow: hidden;
+  border-radius: 999px 999px 11px 11px;
+  background: #06101f;
+  perspective: 900px;
+  isolation: isolate;
+}
+.door-opening::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  z-index: 3;
+  border-radius: 999px 999px 5px 5px;
+  border: 1px solid rgb(212 175 90 / 0.45);
+  pointer-events: none;
+}
+.door-room {
+  transform: scale(1.16);
+  filter: brightness(0.5) saturate(0.7);
+  transition: transform 1.5s var(--ease-soft), filter 1.2s var(--ease-soft);
+}
+.door-light {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(70% 55% at 50% 100%, rgb(236 211 150 / 0.4), transparent 70%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 1s var(--ease-soft);
+}
+.door-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 50%;
+  background-color: #10264a;
+  background-image:
+    radial-gradient(circle, #e2c27a 0 1.5px, rgb(0 0 0 / 0.35) 2.1px, transparent 2.6px),
+    linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 35%, rgb(0 0 0 / 0.3));
+  background-size: 20px 20px, 100% 100%;
+  background-position: 10px 10px, 0 0;
+  transition: transform 1.3s var(--ease-soft);
+  backface-visibility: hidden;
+}
+.door-leaf-l { left: 0; transform-origin: left center; box-shadow: inset -1px 0 0 rgb(212 175 90 / 0.7); }
+.door-leaf-r { right: 0; transform-origin: right center; box-shadow: inset 1px 0 0 rgb(0 0 0 / 0.5); }
+.door-knocker {
+  position: absolute;
+  top: 54%;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 2px solid #d4af5a;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+.door-leaf-l .door-knocker { right: 9px; }
+.door-leaf-r .door-knocker { left: 9px; }
+@media (hover: hover) {
+  .door-ajar .door-leaf-l { transform: rotateY(16deg); }
+  .door-ajar .door-leaf-r { transform: rotateY(-16deg); }
+  .door:hover .door-leaf-l, .door:focus-visible .door-leaf-l { transform: rotateY(84deg); }
+  .door:hover .door-leaf-r, .door:focus-visible .door-leaf-r { transform: rotateY(-84deg); }
+  .door:hover .door-room, .door:focus-visible .door-room { transform: scale(1); filter: none; }
+  .door:hover .door-light, .door:focus-visible .door-light,
+  .door:hover .door-frame::after, .door:focus-visible .door-frame::after { opacity: 1; }
+}
+@media (hover: none) {
+  .door[data-open] .door-leaf-l { transform: rotateY(84deg); }
+  .door[data-open] .door-leaf-r { transform: rotateY(-84deg); }
+  .door[data-open] .door-room { transform: scale(1); filter: none; }
+  .door[data-open] .door-light, .door[data-open] .door-frame::after { opacity: 1; }
+}
+.door:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 6px; }
+
+/* La Vitrine */
+.vitrine-beam {
+  background: conic-gradient(from 180deg at 50% -10%, transparent 160deg, rgb(236 211 150 / 0.2) 175deg, rgb(236 211 150 / 0.28) 180deg, rgb(236 211 150 / 0.2) 185deg, transparent 200deg);
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(180deg, #000 20%, transparent);
+}
+.vitrine-copy { animation: vitrine-copy 0.9s var(--ease-soft) both; }
+@keyframes vitrine-copy {
+  from { opacity: 0; transform: translateY(18px); }
+}
+.vitrine-progress { width: 0; animation: vitrine-fill linear forwards; }
+@keyframes vitrine-fill { to { width: 100%; } }
+
+/* L'Affiche */
+@supports (animation-timeline: view()) {
+  .affiche-arch {
+    animation: affiche-open linear both;
+    animation-timeline: view();
+    animation-range: entry 5% cover 42%;
+  }
+  .affiche-photo {
+    animation: affiche-zoom linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 60%;
+  }
+  .affiche-seal {
+    animation: affiche-stamp linear both;
+    animation-timeline: view();
+    animation-range: entry 30% cover 45%;
+  }
+}
+@keyframes affiche-open {
+  from { clip-path: inset(18% 30% 0 30% round 999px 999px 0 0); }
+  to { clip-path: inset(0 0 0 0 round 999px 999px 28px 28px); }
+}
+@keyframes affiche-zoom { from { scale: 1.25; } to { scale: 1; } }
+@keyframes affiche-stamp {
+  from { opacity: 0; transform: scale(1.6) rotate(-40deg); }
+  to { opacity: 1; transform: scale(1) rotate(-12deg); }
+}
+.affiche-seal { transform: rotate(-12deg); }
+
+/* Le Cinéma */
+.film {
+  border-radius: 22px;
+  background: #050d1b;
+  box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.95), inset 0 0 0 1px rgb(212 175 90 / 0.18);
+}
+.film::before, .film::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  height: 10px;
+  z-index: 1;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='10'%3E%3Crect x='6' y='1' width='14' height='8' rx='2.5' fill='%23f7f1e5' fill-opacity='.16'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+}
+.film::before { top: 12px; }
+.film::after { bottom: 12px; }
+@media (min-width: 1024px) {
+  .film { transform: rotate(-1.2deg); }
+}
+
+/* Les Étiquettes */
+.tag-rail {
+  background:
+    linear-gradient(180deg, #f3e2b0, #a67c2e 60%, #6e5220) 0 8px / 100% 5px no-repeat local;
+}
+.hang-tag {
+  position: relative;
+  padding-top: 46px;
+  transform-origin: 50% 10px;
+  filter: drop-shadow(0 22px 26px rgb(0 0 0 / 0.5));
+}
+.hang-hook {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  width: 15px;
+  height: 15px;
+  translate: -50% 0;
+  border-radius: 999px;
+  border: 2px solid #ecd396;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+}
+.hang-string {
+  position: absolute;
+  top: 17px;
+  left: 50%;
+  width: 1.5px;
+  height: 48px;
+  translate: -50% 0;
+  background: linear-gradient(180deg, #ecd396, #a67c2e);
+  z-index: 1;
+}
+.hang-card {
+  clip-path: polygon(16% 0, 84% 0, 100% 7%, 100% 100%, 0 100%, 0 7%);
+  border-radius: 0 0 16px 16px;
+}
+.hang-grommet {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 15px;
+  height: 15px;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: #0b1a33;
+  box-shadow: 0 0 0 3px #d4af5a, inset 0 2px 3px rgb(0 0 0 / 0.6);
+}
+[data-swing] .hang-tag { animation: tag-swing 2.2s var(--ease-soft) both; animation-delay: calc(var(--i, 0) * 110ms); }
+@media (hover: hover) {
+  [data-swing] li:hover .hang-tag { animation: tag-swing-again 1.6s var(--ease-soft) both; }
+}
+@keyframes tag-swing {
+  0% { transform: rotate(0); }
+  15% { transform: rotate(6deg); }
+  38% { transform: rotate(-4deg); }
+  60% { transform: rotate(2.2deg); }
+  80% { transform: rotate(-1deg); }
+  100% { transform: rotate(0); }
+}
+@keyframes tag-swing-again {
+  0% { transform: rotate(0); }
+  20% { transform: rotate(-4deg); }
+  45% { transform: rotate(3deg); }
+  70% { transform: rotate(-1.4deg); }
+  100% { transform: rotate(0); }
+}
+
+/* Le Carnet */
+.carnet-rosette {
+  inset: -16%;
+  border-radius: 999px;
+  background:
+    repeating-conic-gradient(from 0deg, rgb(212 175 90 / 0.12) 0deg 0.6deg, transparent 0.6deg 3deg),
+    repeating-radial-gradient(circle, rgb(212 175 90 / 0.12) 0 1px, transparent 1px 16px);
+  mask: radial-gradient(circle, transparent 30%, #000 42%, #000 56%, transparent 71%);
+  animation: seal-turn 120s linear infinite;
+}
+.carnet-sign path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+@supports (animation-timeline: view()) {
+  .carnet-sign path {
+    animation: sign-write linear both;
+    animation-timeline: view();
+    animation-range: entry 20% cover 50%;
+  }
+}
+@keyframes sign-write { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* Le Mur */
+.wall-tile { perspective: 700px; }
+.wall-tile-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.9s var(--ease-soft);
+}
+.wall-face { position: absolute; inset: 0; backface-visibility: hidden; }
+.wall-back { transform: rotateY(180deg); }
+@media (hover: hover) {
+  .wall-tile:hover .wall-tile-inner { transform: rotateY(180deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seal-spin, .seal-spin-rev, .carnet-rosette, .vitrine-copy, [data-swing] .hang-tag { animation: none !important; }
+  .affiche-arch, .affiche-photo, .affiche-seal, .carnet-sign path, .home-night-bg::after { animation: none !important; }
+}
