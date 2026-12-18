@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { SmartImage } from "@/components/smart-image";
 import { AtelierButton } from "./button";
+import { KhatamGlyph } from "@/components/landing/zellige";
 
 type Pillar = {
   icon: ComponentType<{ className?: string; strokeWidth?: number }>;
@@ -49,7 +50,7 @@ export function AtelierStorySection({
 
           {/* Sculpted Signature Stamp that inverts on hover & touch (now visible on mobile too) */}
           <div className="absolute end-3 bottom-3 rounded-2xl border border-ink/14 bg-paper/96 px-4 py-3 text-ink shadow-[0_22px_44px_-20px_rgba(15,33,64,0.32)] backdrop-blur-md transition-all duration-400 ease-[var(--ease-soft)] group-hover/story:-translate-y-1 group-hover/story:border-clay group-hover/story:bg-ink group-hover/story:text-cream sm:end-4 sm:-bottom-5 sm:rounded-3xl sm:px-6 sm:py-5 md:-end-6">
-            <p className="font-display text-3xl font-medium leading-none tabular-nums text-clay transition-colors duration-300 group-hover/story:text-brass sm:text-4xl">
+            <p className="hero-gold-text font-display text-3xl font-bold leading-none tabular-nums transition-colors duration-300 group-hover/story:text-brass sm:text-4xl">
               100%
             </p>
             <p className="mt-1 text-[11px] font-semibold tracking-[0.12em] sm:mt-1.5 sm:text-xs">
@@ -60,12 +61,12 @@ export function AtelierStorySection({
 
         {/* Right Editorial Narrative + Hover/Touch-Inverting Pillars */}
         <div className="order-1 flex flex-col justify-center lg:order-2">
-          <div className="mb-4 flex items-center gap-3 text-xs font-semibold tracking-[0.15em] text-clay">
-            <span aria-hidden="true" className="h-px w-8 bg-clay/60" />
-            <span>{eyebrow}</span>
-          </div>
+          <p className="mb-4 flex items-center gap-2.5 text-[12px] font-bold uppercase tracking-[0.28em] text-gold-deep rtl:text-[14px] rtl:tracking-normal">
+            <KhatamGlyph className="size-3 text-gold" />
+            {eyebrow}
+          </p>
 
-          <h2 className="text-balance font-display text-[2.35rem] font-medium leading-[1.02] tracking-[-0.015em] text-ink md:text-6xl">
+          <h2 className="text-balance font-display text-[2.35rem] font-bold leading-[1.02] tracking-[-0.015em] text-ink md:text-6xl">
             {title}
           </h2>
 

@@ -4,6 +4,9 @@ import { getSettings } from "@/lib/settings";
 import { getCategoriesWithCounts, getFeaturedProducts, getNewProducts } from "@/lib/data";
 import { ProductCard } from "@/components/cards/product-card";
 import { SectionHeader } from "@/components/ui/section-header";
+import { PromiseCard } from "@/components/cards/promise-card";
+import { SpotlightCard } from "@/components/cards/spotlight-card";
+import { NightCarousel } from "@/components/cards/night-carousel";
 import { EditorialPromoBanner } from "@/components/ui/editorial-promo-banner";
 import { AtelierStorySection } from "@/components/ui/atelier-story-section";
 import { SocialGalleryBanner } from "@/components/ui/social-gallery-banner";
@@ -82,21 +85,12 @@ export default async function HomePage() {
         rtl={rtl}
       />
 
-      {/* 2. SERVICE PROMISES — one quiet row, no cards */}
-      <section className="container-x pt-16 md:pt-20">
-        <ul className="grid grid-cols-1 gap-y-6 border-y border-ink/10 py-7 sm:grid-cols-2 lg:grid-cols-4 lg:py-8">
-          {benefits.map((b) => {
-            const Icon = b.icon;
-            return (
-              <li key={b.title} className="flex items-start gap-4 lg:px-6 lg:[&:not(:first-child)]:border-s lg:[&:not(:first-child)]:border-ink/10">
-                <Icon aria-hidden="true" className="mt-0.5 h-6 w-6 shrink-0 text-majorelle" strokeWidth={1.6} />
-                <div>
-                  <p className="font-display text-lg font-semibold leading-tight text-ink">{b.title}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-ink-soft">{b.sub}</p>
-                </div>
-              </li>
-            );
-          })}
+      {/* 2. CARTE PROMESSE — services as ivory glass cards */}
+      <section className="container-x pt-14 md:pt-20">
+        <ul className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+          {benefits.map((b) => (
+            <PromiseCard key={b.title} icon={b.icon} title={b.title} sub={b.sub} />
+          ))}
         </ul>
       </section>
 
@@ -135,8 +129,11 @@ export default async function HomePage() {
               rtl={rtl}
             />
             <div className="grid grid-cols-2 gap-3.5 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
-              {featuredCards.map((p, i) => (
-                <ProductCard key={p.id} product={p} priority={i < 4} />
+              {/* CARTE VEDETTE anchors the bento, CARTE ÉCRIN around it */}
+              <SpotlightCard product={featuredCards[0]} label={dict.featured} className="col-span-2 md:col-span-3 lg:row-span-2 lg:col-span-2" />
+              {/* 4 around the Vedette on desktop (2×2 each side), 6 on tablet/phone: no empty slot */}
+              {featuredCards.slice(1, 7).map((p, i) => (
+                <ProductCard key={p.id} product={p} priority={i < 4} className={i >= 4 ? "lg:hidden" : ""} />
               ))}
             </div>
           </section>
@@ -188,11 +185,8 @@ export default async function HomePage() {
               cta={dict.viewAll}
               rtl={rtl}
             />
-            <div className="grid grid-cols-2 gap-3.5 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
-              {freshCards.map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
-            </div>
+            {/* CARTE NUIT */}
+            <NightCarousel products={freshCards} rtl={rtl} prevLabel={dict.previous} nextLabel={dict.next} />
           </section>
         </ScrollChoreography>
       )}

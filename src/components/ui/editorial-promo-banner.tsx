@@ -1,5 +1,6 @@
 import { SmartImage } from "@/components/smart-image";
 import { AtelierButton } from "./button";
+import { KhatamGlyph } from "@/components/landing/zellige";
 
 export function EditorialPromoBanner({
   eyebrow,
@@ -24,7 +25,7 @@ export function EditorialPromoBanner({
     <section className="container-x pt-20 md:pt-28">
       <div
         data-interactive="true"
-        className="group/promo relative isolate overflow-hidden rounded-[28px] border border-brass/25 bg-ink text-cream shadow-[0_32px_70px_-34px_rgba(15,33,64,0.48)] transition-colors duration-500 hover:border-brass/65"
+        className="navy-hero group/promo relative isolate overflow-hidden rounded-[32px] text-cream shadow-[0_40px_80px_-40px_rgba(6,14,30,0.8)]"
       >
         {/* Inner architectural frame that illuminates cleanly on hover & touch */}
         <div
@@ -32,14 +33,15 @@ export function EditorialPromoBanner({
           className="pointer-events-none absolute inset-3 z-20 rounded-[20px] border border-cream/12 transition-colors duration-500 group-hover/promo:border-brass/55 md:inset-5"
         />
 
+        <div aria-hidden="true" className="hero-rosette pointer-events-none absolute -z-10 opacity-80 transition-transform duration-[1600ms] ease-[var(--ease-soft)] group-hover/promo:rotate-12" />
         <div className="grid items-stretch md:grid-cols-2">
           <div className="relative z-10 flex flex-col justify-center p-7 py-12 sm:p-10 md:p-16 lg:p-20">
-            <div className="mb-4 flex items-center gap-3 text-xs font-semibold tracking-[0.16em] text-brass md:mb-5">
-              <span aria-hidden="true" className="h-px w-8 origin-left bg-brass/70 transition-transform duration-500 group-hover/promo:scale-x-125 rtl:origin-right" />
-              <span>{eyebrow}</span>
-            </div>
+            <span className="mb-5 inline-flex w-fit items-center gap-2 rounded-full bg-gradient-to-b from-gold-light to-gold px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-navy-deep rtl:text-[13px] rtl:tracking-normal">
+              <KhatamGlyph className="size-2.5" />
+              {eyebrow}
+            </span>
 
-            <h2 className="text-balance font-display text-[2.2rem] font-medium leading-[1.03] tracking-[-0.015em] text-cream sm:text-4xl md:text-6xl">
+            <h2 className="text-balance font-display text-[2.2rem] font-bold leading-[1.03] tracking-[-0.015em] text-cream sm:text-4xl md:text-6xl">
               {title}
             </h2>
 
@@ -61,7 +63,7 @@ export function EditorialPromoBanner({
               label={storeName}
               className="absolute inset-0 size-full transition-transform duration-[1100ms] ease-[var(--ease-soft)] group-hover/promo:scale-[1.05]"
             />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-ink/18 to-transparent md:bg-gradient-to-r md:via-ink/10 rtl:md:bg-gradient-to-l" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy-deep via-navy-deep/20 to-transparent md:bg-gradient-to-r md:from-[#12274a] md:via-transparent rtl:md:bg-gradient-to-l" />
           </div>
         </div>
       </div>

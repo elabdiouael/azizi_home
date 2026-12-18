@@ -7,17 +7,23 @@ import type { CardProduct } from "@/lib/card";
 import { ProductCardMedia } from "./product-card-media";
 import { ProductCardActions } from "./product-card-actions";
 import { ProductCardMeta } from "./product-card-meta";
-import { Tilt3DSurface } from "@/components/animations/Tilt3DSurface";
+import { LuxeTilt } from "./luxe-tilt";
 
 export type { CardProduct } from "@/lib/card";
 
 export function ProductCard({
   product,
   priority,
+  variant = "ecrin",
+  className = "",
 }: {
   product: CardProduct;
   priority?: boolean;
+  /** ecrin: ivory card (default, site-wide) · nuit: midnight navy card */
+  variant?: "ecrin" | "nuit";
+  className?: string;
 }) {
+  const night = variant === "nuit";
   const { lang, dict, add, wishlist, toggleWish, openPreview } = useStore();
   const [selectedColor, setSelectedColor] = useState<string | null>(product.colors[0] ?? null);
   const [addedPulse, setAddedPulse] = useState(false);
@@ -44,10 +50,20 @@ export function ProductCard({
   };
 
   return (
-    <Tilt3DSurface intensity={4.2} radiusClassName="rounded-[22px]" className="product-stagger-item h-full">
-      <article className="group/card relative flex h-full flex-col overflow-hidden rounded-[22px] border border-ink/11 bg-paper/92 shadow-[0_16px_36px_-24px_rgba(15,33,64,0.24)] backdrop-blur-sm transition-all duration-400 ease-[var(--ease-soft)] hover:-translate-y-1.5 hover:border-brass/65 hover:shadow-[0_28px_58px_-24px_rgba(15,33,64,0.38)]">
-        {/* Gallery Media Stage */}
-        <div className="relative aspect-[4/5] w-full overflow-hidden bg-linen">
+    <LuxeTilt max={5} className={`product-stagger-item h-full ${className}`}>
+      <article
+        className={`luxe-surface luxe-rim group/card relative flex h-full flex-col overflow-hidden rounded-[24px] ${
+          night
+            ? "night-card p-2 shadow-[0_26px_50px_-28px_rgba(6,14,30,0.9)]"
+            : "bg-paper shadow-[0_20px_40px_-28px_rgba(15,33,64,0.45)] hover:shadow-[0_32px_60px_-28px_rgba(15,33,64,0.55)]"
+        }`}
+      >
+        <span className="luxe-glare" />
+        <div
+          className={`relative w-full overflow-hidden ${
+            night ? "aspect-[4/5] rounded-t-[999px] rounded-b-[18px] bg-navy ring-1 ring-gold/35" : "aspect-[4/5] bg-linen"
+          }`}
+        >
           <ProductCardMedia
             slug={product.slug}
             name={name}
@@ -85,8 +101,9 @@ export function ProductCard({
           onSelectColor={setSelectedColor}
           lang={lang}
           dict={dict}
+          night={night}
         />
       </article>
-    </Tilt3DSurface>
+    </LuxeTilt>
   );
 }

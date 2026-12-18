@@ -37,7 +37,7 @@ export function ReelCard({
       onMouseEnter={onActivate}
       onPointerDown={onActivate}
       onTouchStart={onActivate}
-      className="group/reel relative w-[74vw] max-w-[270px] shrink-0 snap-start overflow-hidden rounded-[24px] border border-ink/15 bg-ink text-cream shadow-[0_20px_44px_-24px_rgba(15,33,64,0.42)] transition-all duration-400 ease-[var(--ease-soft)] hover:-translate-y-1.5 hover:border-brass/70 hover:shadow-[0_28px_56px_-22px_rgba(15,33,64,0.55)] md:w-auto md:max-w-none"
+      className="group/reel relative w-[74vw] max-w-[270px] shrink-0 snap-start overflow-hidden rounded-[24px] border border-gold/35 bg-navy-deep text-cream shadow-[0_20px_44px_-24px_rgba(15,33,64,0.42)] transition-all duration-400 ease-[var(--ease-soft)] hover:-translate-y-1.5 hover:border-gold-light hover:shadow-[0_28px_56px_-22px_rgba(15,33,64,0.55)] md:w-auto md:max-w-none"
     >
       <div className="relative aspect-[9/14] w-full overflow-hidden">
         <video
@@ -95,10 +95,10 @@ export function ReelCard({
             onClick={() => onOpenPreview("3d")}
             className="block w-full cursor-pointer text-start transition-transform duration-300 group-hover/reel:-translate-y-0.5"
           >
-            <p className="line-clamp-2 font-display text-lg font-medium leading-tight text-white">
+            <p className="line-clamp-2 font-display text-lg font-bold leading-tight text-white">
               {name}
             </p>
-            <p className="mt-1 font-mono text-xs font-semibold tabular-nums text-brass">
+            <p className="mt-1 text-[13px] font-bold tabular-nums text-gold-light">
               {formatPrice(product.price, lang)}
             </p>
           </button>

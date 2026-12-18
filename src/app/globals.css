@@ -518,3 +518,53 @@ html[dir="rtl"] .menu-portal-out { animation-name: menu-portal-in-rtl; }
   .hero-fallback-star { width: min(30%, 24rem); left: 72%; top: 50%; }
   html[dir="rtl"] .hero-fallback-star { left: 28%; }
 }
+
+/* ---------- Bleu nuit & or: cards ---------- */
+.luxe-tilt {
+  --rx: 0deg; --ry: 0deg; --gx: 50%; --gy: 0%; --glare: 0;
+  perspective: 900px;
+}
+.luxe-tilt > .luxe-surface {
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s ease, border-color 0.4s ease;
+  will-change: transform;
+}
+.luxe-tilt:hover > .luxe-surface { transition-duration: 0.18s, 0.5s, 0.4s; }
+.luxe-glare {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: var(--glare);
+  transition: opacity 0.5s ease;
+  background: radial-gradient(420px circle at var(--gx) var(--gy), rgb(246 227 173 / 0.28), transparent 45%);
+  mix-blend-mode: soft-light;
+  z-index: 5;
+}
+/* gold border that lights up where the pointer is */
+.luxe-rim::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(260px circle at var(--gx) var(--gy), rgb(236 211 150 / 0.95), rgb(212 175 90 / 0.25) 40%, rgb(212 175 90 / 0.12) 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 6;
+}
+.night-card {
+  background: linear-gradient(160deg, #1b3561 0%, #12274a 55%, #0b1a33 100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .luxe-tilt > .luxe-surface { transform: none; }
+}
+.arch-card {
+  background: linear-gradient(170deg, #1d3a68 0%, #12274a 50%, #0b1a33 100%);
+  box-shadow: 0 26px 44px -26px rgb(6 14 30 / 0.85), inset 0 0 0 1px rgb(212 175 90 / 0.4);
+}
+.arch-card:hover { box-shadow: 0 34px 56px -26px rgb(6 14 30 / 0.95), inset 0 0 0 1px rgb(236 211 150 / 0.8); }
+.spot-rosette { width: 46rem; inset-inline-end: -20rem; opacity: 0.8; }

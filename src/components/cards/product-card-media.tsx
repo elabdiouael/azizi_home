@@ -54,30 +54,30 @@ export function ProductCardMedia({
       {/* Architectural inner brass-cream hairline that frames photography on hover & finger touch */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-2.5 rounded-[14px] border border-cream/0 transition-all duration-500 ease-[var(--ease-soft)] group-hover/card:inset-3 group-hover/card:border-brass/55"
+        className="pointer-events-none absolute inset-2.5 rounded-[16px] border border-gold-light/0 transition-all duration-500 ease-[var(--ease-soft)] group-hover/card:inset-3 group-hover/card:border-gold-light/70"
       />
 
       {/* Measured contrast scrim on hover/touch so bottom action dock stays razor legible */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink/60 via-ink/18 to-transparent opacity-55 transition-opacity duration-400 group-hover/card:opacity-95 md:opacity-15"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-navy-deep/70 via-navy-deep/20 to-transparent opacity-60 transition-opacity duration-400 group-hover/card:opacity-95 md:opacity-20"
       />
 
       {/* Single quiet editorial corner flag */}
       {badge && (
-        <span className="pointer-events-none absolute start-0 top-3 z-10">
+        <span className="pointer-events-none absolute start-3 top-3 z-10">
           {badge.kind === "sold-out" && (
-            <span className="inline-block rounded-e-full bg-ink px-3 py-1 text-[10.5px] font-semibold tracking-[0.1em] text-cream shadow-sm">
+            <span className="inline-block rounded-full bg-navy-deep/90 px-3 py-1 text-[11px] font-bold text-cream shadow-sm">
               {dict.outOfStock}
             </span>
           )}
           {badge.kind === "discount" && (
-            <span className="inline-block rounded-e-full bg-clay px-3 py-1 font-mono text-[11px] font-semibold tabular-nums tracking-[0.06em] text-white shadow-sm transition-colors duration-300 group-hover/card:bg-ink">
+            <span className="inline-block rounded-full bg-gradient-to-b from-gold-light to-gold px-3 py-1 text-[12px] font-bold tabular-nums text-navy-deep shadow-[0_6px_14px_-6px_rgba(166,124,46,0.8)]">
               -{badge.percent}%
             </span>
           )}
           {badge.kind === "new" && (
-            <span className="inline-block rounded-e-full border-e border-y border-ink/14 bg-paper/95 px-3 py-1 text-[10.5px] font-semibold tracking-[0.1em] text-ink shadow-sm transition-colors duration-300 group-hover/card:border-ink group-hover/card:bg-ink group-hover/card:text-cream">
+            <span className="inline-block rounded-full bg-navy-deep/90 px-3 py-1 text-[11px] font-bold text-gold-light shadow-sm ring-1 ring-gold/40">
               {dict.new}
             </span>
           )}

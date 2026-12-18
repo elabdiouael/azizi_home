@@ -7,7 +7,9 @@ export function ProductSwatches({
   selectedColor,
   onSelect,
   ariaLabel,
+  night = false,
 }: {
+  night?: boolean;
   colors: string[];
   selectedColor: string | null;
   onSelect: (color: string) => void;
@@ -28,10 +30,12 @@ export function ProductSwatches({
             title={c}
             aria-label={c}
             aria-pressed={active}
-            className={`relative size-4 cursor-pointer rounded-[1px] ring-1 transition-all duration-250 ease-[var(--ease-soft)] active:scale-90 ${
+            className={`relative size-4 cursor-pointer rounded-full ring-1 transition-all duration-250 ease-[var(--ease-soft)] active:scale-90 ${
+              night ? "ring-offset-navy-deep" : "ring-offset-paper"
+            } ${
               active
-                ? "scale-110 ring-ink ring-offset-2 ring-offset-paper"
-                : "ring-ink/20 hover:scale-115 hover:ring-clay hover:ring-offset-1 hover:ring-offset-paper"
+                ? "scale-110 ring-gold ring-offset-2"
+                : `${night ? "ring-cream/30" : "ring-ink/20"} hover:scale-115 hover:ring-gold hover:ring-offset-1`
             }`}
             style={{ backgroundColor: hex }}
           />
