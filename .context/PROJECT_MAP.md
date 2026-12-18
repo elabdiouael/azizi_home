@@ -1,5 +1,5 @@
 # Project: azizi_home
-_llm_extractor v3.0 · 2026-12-18 16:13 · 37 files · ~13,871 tokens_
+_llm_extractor v3.0 · 2026-12-18 16:15 · 37 files · ~13,875 tokens_
 
 > **How to read:** comments and import/using/package lines are stripped; files marked `[sig]` show signatures only: `{ … }` / `...` = body omitted; `[omitted]` = exists in the project but left out (token budget); `***` = redacted secret.
 
@@ -213,6 +213,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "video/**",
   ]),
 ]);
 
