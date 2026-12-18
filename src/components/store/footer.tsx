@@ -32,7 +32,7 @@ export function Footer({
 
   return (
     <footer className="relative z-10 px-2.5 pb-4 pt-20 sm:px-4 md:pb-6 md:pt-28">
-      <div className="relative mx-auto max-w-[1380px] overflow-hidden rounded-[30px] border border-brass/30 bg-ink text-cream/80 shadow-[0_36px_90px_-28px_rgba(23,27,61,0.68)] md:rounded-[40px]">
+      <div className="relative mx-auto max-w-[1380px] overflow-hidden rounded-[30px] border border-brass/30 bg-ink text-cream/80 shadow-[0_36px_90px_-28px_rgba(15,33,64,0.68)] md:rounded-[40px]">
         {/* Ambient Marrakech brass dome glow + delicate architectural horseshoe-arch linework */}
         <div
           aria-hidden="true"

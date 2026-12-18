@@ -24,7 +24,7 @@ export function EditorialPromoBanner({
     <section className="container-x pt-20 md:pt-28">
       <div
         data-interactive="true"
-        className="group/promo relative isolate overflow-hidden rounded-[28px] border border-brass/25 bg-ink text-cream shadow-[0_32px_70px_-34px_rgba(23,27,61,0.48)] transition-colors duration-500 hover:border-brass/65"
+        className="group/promo relative isolate overflow-hidden rounded-[28px] border border-brass/25 bg-ink text-cream shadow-[0_32px_70px_-34px_rgba(15,33,64,0.48)] transition-colors duration-500 hover:border-brass/65"
       >
         {/* Inner architectural frame that illuminates cleanly on hover & touch */}
         <div

@@ -1,22 +1,28 @@
 import type { Metadata, Viewport } from "next";
-import { Readex_Pro, Reem_Kufi } from "next/font/google";
+import { Manrope, Playfair_Display, Readex_Pro } from "next/font/google";
 import { getLang } from "@/lib/lang";
 import { getSettings } from "@/lib/settings";
 import { resolveMetadataBase } from "@/lib/runtime-config";
 import "./globals.css";
 
-// Display: Reem Kufi — geometric Kufic letterforms (Latin + Arabic), the same
-// grid logic as zellige. Text: Readex Pro, drawn for Arabic and Latin together.
-const display = Reem_Kufi({
+// Display: Playfair Display (high-contrast didone, the "engraved" voice of the
+// navy & gold look). Text: Manrope. Arabic: Readex Pro for both roles.
+const display = Playfair_Display({
   variable: "--font-serif",
-  subsets: ["latin", "arabic"],
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
+
+const body = Manrope({
+  variable: "--font-body",
+  subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
 
-const body = Readex_Pro({
-  variable: "--font-body",
-  subsets: ["latin", "arabic"],
-  weight: ["300", "400", "500", "600", "700"],
+const arabic = Readex_Pro({
+  variable: "--font-ar",
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -38,7 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#2c3fc0",
+  themeColor: "#14294d",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
@@ -47,7 +53,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang={lang}
       dir={lang === "ar" ? "rtl" : "ltr"}
-      className={`${display.variable} ${body.variable} antialiased`}
+      className={`${display.variable} ${body.variable} ${arabic.variable} antialiased`}
     >
       <body className="min-h-dvh">{children}</body>
     </html>

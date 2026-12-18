@@ -63,7 +63,7 @@ export function CategoriesMenu({
             : "invisible translate-y-2.5 opacity-0 group-focus-within/catmenu:visible group-focus-within/catmenu:translate-y-0 group-focus-within/catmenu:opacity-100"
         }`}
       >
-        <div className="overflow-hidden rounded-[28px] border border-ink/14 bg-paper/96 p-2.5 shadow-[0_32px_72px_-20px_rgba(23,27,61,0.32),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl">
+        <div className="overflow-hidden rounded-[28px] border border-ink/14 bg-paper/96 p-2.5 shadow-[0_32px_72px_-20px_rgba(15,33,64,0.32),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl">
           <div className="grid grid-cols-[1.8fr_1fr] gap-2.5">
             {/* Numbered tactile room tiles */}
             <div className="grid grid-cols-2 gap-1.5">
@@ -72,7 +72,7 @@ export function CategoriesMenu({
                   key={c.slug}
                   href={`/boutique?cat=${c.slug}`}
                   onClick={() => setOpen(false)}
-                  className="group/item flex items-center justify-between gap-2 rounded-2xl border border-ink/8 bg-cream/55 px-3.5 py-3 transition-all duration-250 ease-[var(--ease-soft)] hover:-translate-y-0.5 hover:border-ink hover:bg-ink hover:text-cream hover:shadow-[0_12px_24px_-12px_rgba(23,27,61,0.45)]"
+                  className="group/item flex items-center justify-between gap-2 rounded-2xl border border-ink/8 bg-cream/55 px-3.5 py-3 transition-all duration-250 ease-[var(--ease-soft)] hover:-translate-y-0.5 hover:border-ink hover:bg-ink hover:text-cream hover:shadow-[0_12px_24px_-12px_rgba(15,33,64,0.45)]"
                 >
                   <span className="flex min-w-0 items-baseline gap-2">
                     <span className="font-mono text-[10px] font-semibold tabular-nums text-stone transition-colors duration-250 group-hover/item:text-brass">

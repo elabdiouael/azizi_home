@@ -55,7 +55,7 @@ export function HeroStage({
         <div
           role="tablist"
           aria-label={dict.livePreview}
-          className="inline-flex items-center gap-1 rounded-full border border-ink/12 bg-paper/94 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_12px_26px_-16px_rgba(23,27,61,0.22)]"
+          className="inline-flex items-center gap-1 rounded-full border border-ink/12 bg-paper/94 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_12px_26px_-16px_rgba(15,33,64,0.22)]"
         >
           {(
             [
@@ -75,7 +75,7 @@ export function HeroStage({
                 onClick={() => setStageMode(tab.id)}
                 className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold tracking-[0.04em] transition-all duration-300 ease-[var(--ease-soft)] active:scale-95 ${
                   active
-                    ? "bg-ink text-cream shadow-[0_8px_18px_-8px_rgba(23,27,61,0.5)]"
+                    ? "bg-ink text-cream shadow-[0_8px_18px_-8px_rgba(15,33,64,0.5)]"
                     : "text-ink-soft hover:bg-linen/80 hover:text-ink"
                 }`}
               >
@@ -115,7 +115,7 @@ export function HeroStage({
       {/* Main Sculpted Viewport Frame */}
       <div
         data-interactive="true"
-        className="group/stage relative aspect-[4/3.15] overflow-hidden rounded-[28px] border border-ink/12 bg-linen shadow-[0_32px_68px_-32px_rgba(23,27,61,0.4)] sm:aspect-[4/3.85] lg:aspect-[1/1.02]"
+        className="group/stage relative aspect-[4/3.15] overflow-hidden rounded-[28px] border border-ink/12 bg-linen shadow-[0_32px_68px_-32px_rgba(15,33,64,0.4)] sm:aspect-[4/3.85] lg:aspect-[1/1.02]"
       >
         {stageMode === "photo" && (
           <div className="relative size-full animate-fade-in">
@@ -170,7 +170,7 @@ export function HeroStage({
       {spotlight && stageMode !== "3d" && (
         <div
           data-interactive="true"
-          className="group/spot mt-3.5 flex items-center justify-between gap-3 rounded-full border border-ink/14 bg-paper/95 p-2 pe-2.5 shadow-[0_24px_48px_-22px_rgba(23,27,61,0.34)] backdrop-blur-xl transition-all duration-350 ease-[var(--ease-soft)] hover:-translate-y-0.5 hover:border-brass/65 sm:absolute sm:-bottom-5 sm:start-4 sm:end-4 sm:mt-0 md:end-auto md:-start-6 md:min-w-[330px]"
+          className="group/spot mt-3.5 flex items-center justify-between gap-3 rounded-full border border-ink/14 bg-paper/95 p-2 pe-2.5 shadow-[0_24px_48px_-22px_rgba(15,33,64,0.34)] backdrop-blur-xl transition-all duration-350 ease-[var(--ease-soft)] hover:-translate-y-0.5 hover:border-brass/65 sm:absolute sm:-bottom-5 sm:start-4 sm:end-4 sm:mt-0 md:end-auto md:-start-6 md:min-w-[330px]"
         >
           <Link href={`/produit/${spotlight.slug}`} className="flex min-w-0 items-center gap-3">
             <SmartImage

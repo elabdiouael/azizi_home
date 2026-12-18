@@ -37,7 +37,7 @@ export function ReelCard({
       onMouseEnter={onActivate}
       onPointerDown={onActivate}
       onTouchStart={onActivate}
-      className="group/reel relative w-[74vw] max-w-[270px] shrink-0 snap-start overflow-hidden rounded-[24px] border border-ink/15 bg-ink text-cream shadow-[0_20px_44px_-24px_rgba(23,27,61,0.42)] transition-all duration-400 ease-[var(--ease-soft)] hover:-translate-y-1.5 hover:border-brass/70 hover:shadow-[0_28px_56px_-22px_rgba(23,27,61,0.55)] md:w-auto md:max-w-none"
+      className="group/reel relative w-[74vw] max-w-[270px] shrink-0 snap-start overflow-hidden rounded-[24px] border border-ink/15 bg-ink text-cream shadow-[0_20px_44px_-24px_rgba(15,33,64,0.42)] transition-all duration-400 ease-[var(--ease-soft)] hover:-translate-y-1.5 hover:border-brass/70 hover:shadow-[0_28px_56px_-22px_rgba(15,33,64,0.55)] md:w-auto md:max-w-none"
     >
       <div className="relative aspect-[9/14] w-full overflow-hidden">
         <video

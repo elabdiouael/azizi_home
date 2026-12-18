@@ -32,28 +32,28 @@ export function getButtonVariantClasses(variant: ButtonVariant): {
   switch (variant) {
     case "primary":
       return {
-        root: "border border-ink/90 bg-ink bg-gradient-to-b from-[#262C66] to-[#171B3D] text-cream shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_14px_30px_-14px_rgba(23,27,61,0.58)] hover:border-clay hover:text-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_18px_36px_-12px_rgba(44,63,192,0.52)]",
+        root: "border border-ink/90 bg-ink bg-gradient-to-b from-[#1C3766] to-[#0F2140] text-cream shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_14px_30px_-14px_rgba(15,33,64,0.58)] hover:border-clay hover:text-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_18px_36px_-12px_rgba(28,55,102,0.52)]",
         curtain: "bg-clay",
         orb: "bg-cream/14 text-cream ring-1 ring-cream/20 group-hover/btn:bg-white group-hover/btn:text-clay group-hover/btn:ring-white/40",
         sheen: "via-white/22",
       };
     case "clay":
       return {
-        root: "border border-clay/90 bg-clay bg-gradient-to-b from-[#3A4FD6] to-[#1F2E96] text-white shadow-[inset_0_1px_0_rgba(255,244,232,0.28),0_16px_34px_-14px_rgba(44,63,192,0.62)] hover:border-ink hover:text-cream hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_18px_36px_-12px_rgba(23,27,61,0.55)]",
+        root: "border border-clay/90 bg-clay bg-gradient-to-b from-[#24447A] to-[#0F2140] text-white shadow-[inset_0_1px_0_rgba(255,244,232,0.28),0_16px_34px_-14px_rgba(28,55,102,0.62)] hover:border-ink hover:text-cream hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_18px_36px_-12px_rgba(15,33,64,0.55)]",
         curtain: "bg-ink",
         orb: "bg-white/18 text-white ring-1 ring-white/28 group-hover/btn:bg-brass group-hover/btn:text-ink group-hover/btn:ring-brass",
         sheen: "via-amber-100/28",
       };
     case "outline":
       return {
-        root: "border border-ink/18 bg-paper/92 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_10px_24px_-16px_rgba(23,27,61,0.22)] hover:border-ink hover:text-cream hover:shadow-[0_16px_32px_-14px_rgba(23,27,61,0.42)]",
+        root: "border border-ink/18 bg-paper/92 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_10px_24px_-16px_rgba(15,33,64,0.22)] hover:border-ink hover:text-cream hover:shadow-[0_16px_32px_-14px_rgba(15,33,64,0.42)]",
         curtain: "bg-ink",
         orb: "bg-ink/[0.06] text-ink ring-1 ring-ink/12 group-hover/btn:bg-clay group-hover/btn:text-white group-hover/btn:ring-clay",
         sheen: "via-brass/25",
       };
     case "ivory":
       return {
-        root: "border border-cream/80 bg-paper text-ink shadow-[inset_0_1px_0_rgba(255,255,255,1),0_14px_30px_-14px_rgba(0,0,0,0.38)] hover:border-clay hover:text-white hover:shadow-[0_18px_36px_-12px_rgba(44,63,192,0.48)]",
+        root: "border border-cream/80 bg-paper text-ink shadow-[inset_0_1px_0_rgba(255,255,255,1),0_14px_30px_-14px_rgba(0,0,0,0.38)] hover:border-clay hover:text-white hover:shadow-[0_18px_36px_-12px_rgba(28,55,102,0.48)]",
         curtain: "bg-clay",
         orb: "bg-ink/8 text-ink ring-1 ring-ink/12 group-hover/btn:bg-white group-hover/btn:text-clay group-hover/btn:ring-white/40",
         sheen: "via-brass/30",

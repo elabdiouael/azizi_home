@@ -24,7 +24,7 @@ export function BrandMark({
       {/* Sculpted 2080 Moroccan Horseshoe Arch Monogram Bezel */}
       <span
         aria-hidden="true"
-        className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full border border-ink/16 bg-ink text-cream shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_10px_22px_-10px_rgba(23,27,61,0.5)] transition-all duration-400 ease-[var(--ease-soft)] group-hover/brand:border-clay group-hover/brand:bg-clay group-hover/brand:shadow-[0_12px_26px_-8px_rgba(44,63,192,0.58)] ${
+        className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full border border-ink/16 bg-ink text-cream shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_10px_22px_-10px_rgba(15,33,64,0.5)] transition-all duration-400 ease-[var(--ease-soft)] group-hover/brand:border-clay group-hover/brand:bg-clay group-hover/brand:shadow-[0_12px_26px_-8px_rgba(28,55,102,0.58)] ${
           compact ? "size-7.5 sm:size-8 md:size-9" : "size-8 sm:size-8.5 md:size-10"
         }`}
       >

@@ -29,7 +29,7 @@ export function SearchOverlay({
         exiting ? "animate-scale-out" : "animate-scale-in"
       }`}
     >
-      <div className="overflow-hidden rounded-[28px] border border-ink/14 bg-paper/96 p-4 shadow-[0_34px_80px_-20px_rgba(23,27,61,0.34),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl sm:p-6">
+      <div className="overflow-hidden rounded-[28px] border border-ink/14 bg-paper/96 p-4 shadow-[0_34px_80px_-20px_rgba(15,33,64,0.34),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl sm:p-6">
         <form
           action="/boutique"
           className="flex items-center gap-3 rounded-2xl border border-ink/14 bg-cream/65 px-4 py-2.5 transition-colors duration-300 focus-within:border-clay focus-within:bg-white"

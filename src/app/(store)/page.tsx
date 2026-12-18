@@ -65,9 +65,20 @@ export default async function HomePage() {
         spotlight={featuredCards[0] ?? null}
         totalProductsCount={totalProductsCount}
         categoriesCount={categories.length}
-        shopLabel={dict.shop}
+        shopLabel={dict.products}
         categoriesLabel={dict.categories}
         studio3dLabel={dict.studio3d}
+        liveLabel={dict.heroLive}
+        dragHint={dict.heroDragHint}
+        tickerItems={[
+          ...featuredCards.slice(0, 5).map((p) => ({
+            label: rtl && p.nameAr ? p.nameAr : p.name,
+            price: p.price,
+            href: `/produit/${p.slug}`,
+          })),
+          { label: dict.benefitDelivery },
+          { label: dict.benefitCod },
+        ]}
         rtl={rtl}
       />
 

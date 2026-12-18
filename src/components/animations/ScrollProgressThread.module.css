@@ -14,7 +14,7 @@
   height: 100%;
   width: 100%;
   transform-origin: 0% 50%;
-  background: linear-gradient(90deg, #2c3fc0 0%, #e9a126 55%, #171b3d 100%);
+  background: linear-gradient(90deg, #14294d 0%, #d4af5a 55%, #0f2140 100%);
   will-change: transform;
 }
 

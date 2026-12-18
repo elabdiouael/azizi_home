@@ -93,7 +93,7 @@ export function ProductGallery({
         <div
           role="tablist"
           aria-label={dict.livePreview}
-          className="inline-flex items-center gap-1 rounded-full border border-ink/12 bg-paper/94 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_12px_26px_-16px_rgba(23,27,61,0.22)]"
+          className="inline-flex items-center gap-1 rounded-full border border-ink/12 bg-paper/94 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_12px_26px_-16px_rgba(15,33,64,0.22)]"
         >
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -107,7 +107,7 @@ export function ProductGallery({
                 onClick={() => setMode(tab.id)}
                 className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-semibold tracking-[0.04em] transition-all duration-300 ease-[var(--ease-soft)] active:scale-95 ${
                   isActive
-                    ? "bg-ink text-cream shadow-[0_8px_18px_-8px_rgba(23,27,61,0.5)]"
+                    ? "bg-ink text-cream shadow-[0_8px_18px_-8px_rgba(15,33,64,0.5)]"
                     : "text-ink-soft hover:bg-linen/80 hover:text-ink"
                 }`}
               >
@@ -150,7 +150,7 @@ export function ProductGallery({
               ))}
             </div>
           )}
-          <div className="relative aspect-[4/5] flex-1 overflow-hidden rounded-[26px] border border-ink/10 bg-linen shadow-[0_26px_60px_-34px_rgba(23,27,61,0.3)]">
+          <div className="relative aspect-[4/5] flex-1 overflow-hidden rounded-[26px] border border-ink/10 bg-linen shadow-[0_26px_60px_-34px_rgba(15,33,64,0.3)]">
             <SmartImage
               key={active}
               src={list[active]}
@@ -164,7 +164,7 @@ export function ProductGallery({
       )}
 
       {mode === "video" && videoUrl && (
-        <div className="relative aspect-[4/5] overflow-hidden rounded-[26px] border border-ink/12 bg-ink shadow-[0_26px_60px_-34px_rgba(23,27,61,0.35)] animate-fade-in">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-[26px] border border-ink/12 bg-ink shadow-[0_26px_60px_-34px_rgba(15,33,64,0.35)] animate-fade-in">
           <video
             key={videoUrl}
             src={videoUrl}
@@ -180,7 +180,7 @@ export function ProductGallery({
       )}
 
       {mode === "3d" && (
-        <div className="relative aspect-[4/5] overflow-hidden rounded-[26px] border border-ink/12 bg-linen shadow-[0_26px_60px_-34px_rgba(23,27,61,0.3)] animate-fade-in md:aspect-square">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-[26px] border border-ink/12 bg-linen shadow-[0_26px_60px_-34px_rgba(15,33,64,0.3)] animate-fade-in md:aspect-square">
           <div className="absolute inset-0 size-full">
             <Furniture3DViewer
               archetype={archetype}
@@ -273,7 +273,7 @@ export function ProductBuyBox({
   };
 
   return (
-    <div className="min-w-0 rounded-[28px] border border-ink/8 bg-paper/82 p-4 shadow-[0_24px_60px_-38px_rgba(23,27,61,0.2)] sm:p-8 lg:p-9">
+    <div className="min-w-0 rounded-[28px] border border-ink/8 bg-paper/82 p-4 shadow-[0_24px_60px_-38px_rgba(15,33,64,0.2)] sm:p-8 lg:p-9">
       {product.categoryName && <p className="eyebrow mb-3">{product.categoryName}</p>}
       <h1 className="text-balance font-display text-4xl font-medium leading-[1.03] tracking-[-0.015em] md:text-[3.25rem]">
         {name}
@@ -323,8 +323,8 @@ export function ProductBuyBox({
                   onClick={() => setColor(c)}
                   className={`group/sw inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-full border ps-2 pe-4 py-1.5 text-sm font-medium transition-all duration-300 ease-[var(--ease-soft)] hover:-translate-y-0.5 active:scale-95 ${
                     active
-                      ? "border-ink bg-ink text-cream shadow-[0_12px_24px_-12px_rgba(23,27,61,0.52)]"
-                      : "border-ink/14 bg-paper/95 text-ink shadow-[0_6px_16px_-12px_rgba(23,27,61,0.2)] hover:border-clay/60 hover:bg-cream"
+                      ? "border-ink bg-ink text-cream shadow-[0_12px_24px_-12px_rgba(15,33,64,0.52)]"
+                      : "border-ink/14 bg-paper/95 text-ink shadow-[0_6px_16px_-12px_rgba(15,33,64,0.2)] hover:border-clay/60 hover:bg-cream"
                   }`}
                 >
                   <span
@@ -367,8 +367,8 @@ export function ProductBuyBox({
             aria-pressed={wished}
             className={`grid size-12 shrink-0 cursor-pointer place-items-center rounded-full border transition-all duration-300 ease-[var(--ease-soft)] hover:-translate-y-0.5 active:scale-90 ${
               wished
-                ? "border-clay bg-clay text-white shadow-[0_12px_24px_-10px_rgba(44,63,192,0.55)]"
-                : "border-ink/16 bg-paper/95 text-ink shadow-[0_8px_18px_-14px_rgba(23,27,61,0.24)] hover:border-ink hover:bg-ink hover:text-cream"
+                ? "border-clay bg-clay text-white shadow-[0_12px_24px_-10px_rgba(28,55,102,0.55)]"
+                : "border-ink/16 bg-paper/95 text-ink shadow-[0_8px_18px_-14px_rgba(15,33,64,0.24)] hover:border-ink hover:bg-ink hover:text-cream"
             }`}
           >
             <Heart className={`size-5 ${wished ? "animate-heart-pop fill-current" : ""}`} />
@@ -387,7 +387,8 @@ export function ProductBuyBox({
             rtl={lang === "ar"}
             className="text-[13px] sm:text-[15px]"
           >
-            {`${dict.buyNow} — ${formatPrice(product.price * qty, lang)}`}
+            <span className="sm:hidden">{dict.buyNow}</span>
+            <span className="max-sm:hidden">{`${dict.buyNow} — ${formatPrice(product.price * qty, lang)}`}</span>
           </AtelierButton>
         )}
         <AtelierButton
@@ -469,7 +470,7 @@ export function ProductBuyBox({
 
       {/* Mobile sculpted sticky buy bar (replaces mobile-tab-bar via CSS rule, stays <15% viewport height) */}
       {!soldOut && (
-        <div className="buy-bar fixed inset-x-3 bottom-2.5 z-40 flex items-center gap-2 rounded-full border border-ink/14 bg-paper/96 px-3.5 py-2 shadow-[0_18px_40px_-14px_rgba(23,27,61,0.34)] lg:hidden">
+        <div className="buy-bar fixed inset-x-3 bottom-2.5 z-40 flex items-center gap-2 rounded-full border border-ink/14 bg-paper/96 px-3.5 py-2 shadow-[0_18px_40px_-14px_rgba(15,33,64,0.34)] lg:hidden">
           <div className="min-w-0 flex-1 ps-1">
             <p className="truncate text-[11px] font-medium text-stone">{name}</p>
             <p className="whitespace-nowrap font-mono text-sm font-bold tabular-nums text-ink">
