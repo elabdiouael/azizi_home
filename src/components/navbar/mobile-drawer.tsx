@@ -57,7 +57,7 @@ export function MobileDrawer({
         role="dialog"
         aria-modal="true"
         aria-label={dict.menu}
-        className={`absolute inset-y-0 start-0 flex w-[90%] max-w-[380px] flex-col overflow-hidden rounded-e-[30px] border-e border-brass/30 bg-paper/97 shadow-[0_32px_80px_rgba(20,18,16,0.48)] backdrop-blur-2xl ${slideAnim}`}
+        className={`absolute inset-y-0 start-0 flex w-[90%] max-w-[380px] flex-col overflow-hidden rounded-e-[30px] border-e border-brass/30 bg-paper/97 shadow-[0_32px_80px_rgba(23,27,61,0.48)] backdrop-blur-2xl ${slideAnim}`}
       >
         {/* Obsidian & Brass Architectural Drawer Crown */}
         <div className="relative flex items-center justify-between border-b border-brass/25 bg-ink px-5 py-4 text-cream">
@@ -149,7 +149,7 @@ export function MobileDrawer({
                     key={c.slug}
                     href={`/boutique?cat=${c.slug}`}
                     onClick={onClose}
-                    className="group/mcat flex items-center justify-between gap-2 rounded-xl border border-ink/10 bg-paper px-3 py-2.5 text-[13px] font-medium text-ink shadow-[0_6px_16px_-12px_rgba(20,18,16,0.18)] transition-all duration-250 hover:-translate-y-0.5 hover:border-ink hover:bg-ink hover:text-cream"
+                    className="group/mcat flex items-center justify-between gap-2 rounded-xl border border-ink/10 bg-paper px-3 py-2.5 text-[13px] font-medium text-ink shadow-[0_6px_16px_-12px_rgba(23,27,61,0.18)] transition-all duration-250 hover:-translate-y-0.5 hover:border-ink hover:bg-ink hover:text-cream"
                   >
                     <span className="truncate">{catName(c)}</span>
                     <span className="font-mono text-[10px] text-stone transition-colors group-hover/mcat:text-brass">

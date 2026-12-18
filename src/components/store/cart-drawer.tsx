@@ -48,7 +48,7 @@ export function QtyControl({
   const btn = size === "lg" ? "size-9" : "size-7";
   return (
     <div
-      className={`inline-flex ${h} items-center gap-1 rounded-full border border-ink/16 bg-paper/95 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_8px_18px_-14px_rgba(20,18,16,0.22)]`}
+      className={`inline-flex ${h} items-center gap-1 rounded-full border border-ink/16 bg-paper/95 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_8px_18px_-14px_rgba(23,27,61,0.22)]`}
     >
       <button
         type="button"

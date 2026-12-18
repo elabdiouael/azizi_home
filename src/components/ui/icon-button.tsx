@@ -5,15 +5,15 @@ type Tone = "light" | "dark" | "glass" | "outline";
 
 const TONE_CLASSES: Record<Tone, { root: string; fill: string }> = {
   light: {
-    root: "border border-ink/14 bg-paper/92 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_8px_18px_-12px_rgba(20,18,16,0.22)] hover:border-ink hover:text-cream hover:shadow-[0_12px_24px_-12px_rgba(20,18,16,0.42)]",
+    root: "border border-ink/14 bg-paper/92 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_8px_18px_-12px_rgba(23,27,61,0.22)] hover:border-ink hover:text-cream hover:shadow-[0_12px_24px_-12px_rgba(23,27,61,0.42)]",
     fill: "bg-ink",
   },
   dark: {
-    root: "border border-ink bg-ink text-cream shadow-[0_10px_22px_-12px_rgba(20,18,16,0.5)] hover:border-clay hover:text-white",
+    root: "border border-ink bg-ink text-cream shadow-[0_10px_22px_-12px_rgba(23,27,61,0.5)] hover:border-clay hover:text-white",
     fill: "bg-clay",
   },
   glass: {
-    root: "border border-ink/12 bg-paper/94 text-ink shadow-[0_10px_22px_-12px_rgba(20,18,16,0.28)] hover:border-ink hover:text-cream",
+    root: "border border-ink/12 bg-paper/94 text-ink shadow-[0_10px_22px_-12px_rgba(23,27,61,0.28)] hover:border-ink hover:text-cream",
     fill: "bg-ink",
   },
   outline: {
@@ -52,7 +52,7 @@ export function AtelierIconButton(props: IconButtonProps) {
   const sharedClass = [
     "group/ibtn relative grid size-10 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-full",
     "transition-all duration-300 ease-[var(--ease-soft)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95",
-    active ? "border-clay bg-clay text-white shadow-[0_10px_22px_-10px_rgba(158,83,46,0.55)]" : palette.root,
+    active ? "border-clay bg-clay text-white shadow-[0_10px_22px_-10px_rgba(44,63,192,0.55)]" : palette.root,
     className,
   ]
     .filter(Boolean)

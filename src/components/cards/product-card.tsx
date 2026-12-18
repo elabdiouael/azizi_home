@@ -45,7 +45,7 @@ export function ProductCard({
 
   return (
     <Tilt3DSurface intensity={4.2} radiusClassName="rounded-[22px]" className="product-stagger-item h-full">
-      <article className="group/card relative flex h-full flex-col overflow-hidden rounded-[22px] border border-ink/11 bg-paper/92 shadow-[0_16px_36px_-24px_rgba(20,18,16,0.24)] backdrop-blur-sm transition-all duration-400 ease-[var(--ease-soft)] hover:-translate-y-1.5 hover:border-brass/65 hover:shadow-[0_28px_58px_-24px_rgba(20,18,16,0.38)]">
+      <article className="group/card relative flex h-full flex-col overflow-hidden rounded-[22px] border border-ink/11 bg-paper/92 shadow-[0_16px_36px_-24px_rgba(23,27,61,0.24)] backdrop-blur-sm transition-all duration-400 ease-[var(--ease-soft)] hover:-translate-y-1.5 hover:border-brass/65 hover:shadow-[0_28px_58px_-24px_rgba(23,27,61,0.38)]">
         {/* Gallery Media Stage */}
         <div className="relative aspect-[4/5] w-full overflow-hidden bg-linen">
           <ProductCardMedia

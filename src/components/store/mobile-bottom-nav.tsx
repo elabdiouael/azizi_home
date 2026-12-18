@@ -18,7 +18,7 @@ export function MobileBottomNav({ spotlight }: { spotlight: CardProduct | null }
   return (
     <nav
       aria-label={dict.menu}
-      className="mobile-tab-bar fixed inset-x-3 bottom-[max(0.55rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-[430px] rounded-full border border-ink/15 bg-paper/90 shadow-[0_24px_54px_-12px_rgba(20,18,16,0.38),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl lg:hidden"
+      className="mobile-tab-bar fixed inset-x-3 bottom-[max(0.55rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-[430px] rounded-full border border-ink/15 bg-paper/90 shadow-[0_24px_54px_-12px_rgba(23,27,61,0.38),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl lg:hidden"
     >
       {/* Top brushed-brass specular filament */}
       <span
@@ -83,7 +83,7 @@ export function MobileBottomNav({ spotlight }: { spotlight: CardProduct | null }
             aria-label={dict.studio3d}
             className="group/m3d flex min-h-[48px] cursor-pointer flex-col items-center justify-center transition active:scale-90"
           >
-            <span className="relative grid size-12 -translate-y-1 place-items-center rounded-full border border-brass/55 bg-gradient-to-b from-[#2A241E] to-[#141210] text-cream shadow-[0_14px_26px_-8px_rgba(20,18,16,0.62),inset_0_1px_0_rgba(255,255,255,0.2)] ring-2 ring-paper transition-all duration-300 group-hover/m3d:-translate-y-1.5 group-hover/m3d:border-clay group-hover/m3d:from-clay group-hover/m3d:to-clay-dark">
+            <span className="relative grid size-12 -translate-y-1 place-items-center rounded-full border border-brass/55 bg-gradient-to-b from-[#262C66] to-[#171B3D] text-cream shadow-[0_14px_26px_-8px_rgba(23,27,61,0.62),inset_0_1px_0_rgba(255,255,255,0.2)] ring-2 ring-paper transition-all duration-300 group-hover/m3d:-translate-y-1.5 group-hover/m3d:border-clay group-hover/m3d:from-clay group-hover/m3d:to-clay-dark">
               <Box
                 className="size-[18px] text-brass transition-all duration-300 group-hover/m3d:scale-110 group-hover/m3d:text-white"
                 strokeWidth={2}

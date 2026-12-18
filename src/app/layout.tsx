@@ -1,26 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Manrope, Tajawal } from "next/font/google";
+import { Readex_Pro, Reem_Kufi } from "next/font/google";
 import { getLang } from "@/lib/lang";
 import { getSettings } from "@/lib/settings";
 import { resolveMetadataBase } from "@/lib/runtime-config";
 import "./globals.css";
 
-const serif = Cormorant_Garamond({
+// Display: Reem Kufi — geometric Kufic letterforms (Latin + Arabic), the same
+// grid logic as zellige. Text: Readex Pro, drawn for Arabic and Latin together.
+const display = Reem_Kufi({
   variable: "--font-serif",
-  subsets: ["latin"],
+  subsets: ["latin", "arabic"],
   weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
 });
 
-const body = Manrope({
+const body = Readex_Pro({
   variable: "--font-body",
-  subsets: ["latin"],
-});
-
-const arabic = Tajawal({
-  variable: "--font-ar",
-  subsets: ["arabic"],
-  weight: ["400", "500", "700", "800"],
+  subsets: ["latin", "arabic"],
+  weight: ["300", "400", "500", "600", "700"],
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -42,7 +38,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#f7f2ea",
+  themeColor: "#2c3fc0",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
@@ -51,7 +47,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang={lang}
       dir={lang === "ar" ? "rtl" : "ltr"}
-      className={`${serif.variable} ${body.variable} ${arabic.variable} antialiased`}
+      className={`${display.variable} ${body.variable} antialiased`}
     >
       <body className="min-h-dvh">{children}</body>
     </html>

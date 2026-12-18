@@ -26,7 +26,7 @@ export function NavLink({
           layoutId="azizi-nav-active-pill"
           transition={{ type: "spring", stiffness: 380, damping: 32, mass: 0.6 }}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-full border border-ink bg-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_10px_22px_-10px_rgba(20,18,16,0.55)]"
+          className="pointer-events-none absolute inset-0 rounded-full border border-ink bg-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_10px_22px_-10px_rgba(23,27,61,0.55)]"
         />
       ) : (
         <span

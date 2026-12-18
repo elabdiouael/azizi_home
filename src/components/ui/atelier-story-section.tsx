@@ -34,7 +34,7 @@ export function AtelierStorySection({
       <div className="grid items-stretch gap-10 lg:grid-cols-[1.02fr_1fr] lg:gap-16">
         {/* Left Framed Editorial Photography */}
         <div data-interactive="true" className="group/story relative order-2 lg:order-1">
-          <div className="relative aspect-[4/5] h-full overflow-hidden rounded-[28px] border border-ink/12 bg-linen shadow-[0_28px_60px_-32px_rgba(20,18,16,0.34)] sm:aspect-square lg:min-h-[540px]">
+          <div className="relative aspect-[4/5] h-full overflow-hidden rounded-[28px] border border-ink/12 bg-linen shadow-[0_28px_60px_-32px_rgba(23,27,61,0.34)] sm:aspect-square lg:min-h-[540px]">
             <SmartImage
               src={image}
               alt={title}
@@ -48,7 +48,7 @@ export function AtelierStorySection({
           </div>
 
           {/* Sculpted Signature Stamp that inverts on hover & touch (now visible on mobile too) */}
-          <div className="absolute end-3 bottom-3 rounded-2xl border border-ink/14 bg-paper/96 px-4 py-3 text-ink shadow-[0_22px_44px_-20px_rgba(20,18,16,0.32)] backdrop-blur-md transition-all duration-400 ease-[var(--ease-soft)] group-hover/story:-translate-y-1 group-hover/story:border-clay group-hover/story:bg-ink group-hover/story:text-cream sm:end-4 sm:-bottom-5 sm:rounded-3xl sm:px-6 sm:py-5 md:-end-6">
+          <div className="absolute end-3 bottom-3 rounded-2xl border border-ink/14 bg-paper/96 px-4 py-3 text-ink shadow-[0_22px_44px_-20px_rgba(23,27,61,0.32)] backdrop-blur-md transition-all duration-400 ease-[var(--ease-soft)] group-hover/story:-translate-y-1 group-hover/story:border-clay group-hover/story:bg-ink group-hover/story:text-cream sm:end-4 sm:-bottom-5 sm:rounded-3xl sm:px-6 sm:py-5 md:-end-6">
             <p className="font-display text-3xl font-medium leading-none tabular-nums text-clay transition-colors duration-300 group-hover/story:text-brass sm:text-4xl">
               100%
             </p>

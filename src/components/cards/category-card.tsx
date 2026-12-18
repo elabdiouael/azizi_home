@@ -35,7 +35,7 @@ export function CategoryCard({
       href={`/boutique?cat=${slug}`}
       className={`group/cat relative block h-full w-full ${bentoClassName}`}
     >
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[24px] border border-ink/12 bg-ink shadow-[0_22px_50px_-30px_rgba(20,18,16,0.42)] transition-all duration-500 ease-[var(--ease-soft)] group-hover/cat:-translate-y-1.5 group-hover/cat:border-brass/65 group-hover/cat:shadow-[0_30px_60px_-24px_rgba(20,18,16,0.52)] md:aspect-auto md:h-full">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-[24px] border border-ink/12 bg-ink shadow-[0_22px_50px_-30px_rgba(23,27,61,0.42)] transition-all duration-500 ease-[var(--ease-soft)] group-hover/cat:-translate-y-1.5 group-hover/cat:border-brass/65 group-hover/cat:shadow-[0_30px_60px_-24px_rgba(23,27,61,0.52)] md:aspect-auto md:h-full">
         <SmartImage
           src={image}
           alt={name}
@@ -56,7 +56,7 @@ export function CategoryCard({
         />
 
         {/* Top editorial index + item count */}
-        <div className="absolute inset-x-5 top-5 flex items-center justify-between text-[11px] font-semibold tracking-[0.14em] text-cream drop-shadow-[0_1px_2px_rgba(20,18,16,0.55)] transition-all duration-400 group-hover/cat:inset-x-6 group-hover/cat:top-6">
+        <div className="absolute inset-x-5 top-5 flex items-center justify-between text-[11px] font-semibold tracking-[0.14em] text-cream drop-shadow-[0_1px_2px_rgba(23,27,61,0.55)] transition-all duration-400 group-hover/cat:inset-x-6 group-hover/cat:top-6">
           <span className="font-mono tabular-nums text-cream">{formatEditorialIndex(index)}</span>
           <span className="tabular-nums text-cream/95">
             {count} {productsLabel}

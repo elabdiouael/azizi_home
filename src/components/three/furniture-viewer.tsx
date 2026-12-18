@@ -967,8 +967,8 @@ export function Furniture3DViewer({
           <div
             className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-semibold tracking-wide ${
               isDark
-                ? "bg-[#1a1612]/90 text-cream ring-1 ring-cream/15"
-                : "bg-[#f7f2ea]/92 text-ink ring-1 ring-ink/10"
+                ? "bg-[#171b3d]/90 text-cream ring-1 ring-cream/15"
+                : "bg-[#f4f2ec]/92 text-ink ring-1 ring-ink/10"
             }`}
           >
             <Move3d className="size-3.5 text-clay" />
@@ -977,7 +977,7 @@ export function Furniture3DViewer({
           {!compact && (
             <span
               className={`hidden rounded-full px-3 py-1.5 text-[11px] font-medium sm:inline-block ${
-                isDark ? "bg-[#1a1612]/85 text-cream/80" : "bg-[#f7f2ea]/88 text-ink-soft"
+                isDark ? "bg-[#171b3d]/85 text-cream/80" : "bg-[#f4f2ec]/88 text-ink-soft"
               }`}
             >
               {dict.dragToRotate}
@@ -1009,8 +1009,8 @@ export function Furniture3DViewer({
           aria-label={dockOpen ? dict.hideControls : dict.showControls}
           className={`pointer-events-auto mb-1.5 inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold transition active:scale-95 ${
             isDark
-              ? "bg-[#1a1612]/92 text-cream ring-1 ring-cream/15 hover:bg-ink"
-              : "bg-[#f7f2ea]/94 text-ink ring-1 ring-ink/12 hover:bg-white"
+              ? "bg-[#171b3d]/92 text-cream ring-1 ring-cream/15 hover:bg-ink"
+              : "bg-[#f4f2ec]/94 text-ink ring-1 ring-ink/12 hover:bg-white"
           }`}
         >
           {dockOpen ? <ChevronDown className="size-3.5" /> : <ChevronUp className="size-3.5" />}
@@ -1027,8 +1027,8 @@ export function Furniture3DViewer({
           <div
             className={`flex w-max items-center gap-1 rounded-2xl px-2 py-1.5 shadow-lg ${
               isDark
-                ? "bg-[#1a1612]/94 text-cream ring-1 ring-cream/15"
-                : "bg-[#f7f2ea]/95 text-ink ring-1 ring-ink/10"
+                ? "bg-[#171b3d]/94 text-cream ring-1 ring-cream/15"
+                : "bg-[#f4f2ec]/95 text-ink ring-1 ring-ink/10"
             }`}
           >
             {/* Mode Switcher: 3D 360° / 360° Tour / 360° Vidéo */}

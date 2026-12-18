@@ -35,7 +35,7 @@ export function NavbarActions({
         onClick={onToggleLang}
         disabled={pendingLang}
         aria-label="Langue"
-        className="group/lang relative inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-ink/14 bg-paper/92 px-2.5 text-[11px] font-semibold text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_8px_18px_-12px_rgba(20,18,16,0.2)] transition-all duration-300 ease-[var(--ease-soft)] hover:-translate-y-0.5 hover:border-ink hover:text-cream active:translate-y-0 active:scale-95 disabled:opacity-50 sm:px-3.5 sm:text-xs md:h-10"
+        className="group/lang relative inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-ink/14 bg-paper/92 px-2.5 text-[11px] font-semibold text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_8px_18px_-12px_rgba(23,27,61,0.2)] transition-all duration-300 ease-[var(--ease-soft)] hover:-translate-y-0.5 hover:border-ink hover:text-cream active:translate-y-0 active:scale-95 disabled:opacity-50 sm:px-3.5 sm:text-xs md:h-10"
       >
         <span
           aria-hidden="true"
@@ -73,7 +73,7 @@ export function NavbarActions({
         type="button"
         onClick={onOpenCart}
         aria-label={dict.cart}
-        className="group/bag relative hidden h-10 shrink-0 cursor-pointer items-center gap-2.5 overflow-hidden whitespace-nowrap rounded-full border border-ink/90 bg-ink bg-gradient-to-b from-[#26211D] to-[#141210] ps-4 pe-1.5 text-xs font-semibold tracking-[0.06em] text-cream shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_12px_26px_-12px_rgba(20,18,16,0.55)] transition-all duration-300 ease-[var(--ease-soft)] hover:-translate-y-0.5 hover:border-clay hover:text-white hover:shadow-[0_16px_30px_-10px_rgba(158,83,46,0.58)] active:translate-y-0 active:scale-95 lg:inline-flex"
+        className="group/bag relative hidden h-10 shrink-0 cursor-pointer items-center gap-2.5 overflow-hidden whitespace-nowrap rounded-full border border-ink/90 bg-ink bg-gradient-to-b from-[#262C66] to-[#171B3D] ps-4 pe-1.5 text-xs font-semibold tracking-[0.06em] text-cream shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_12px_26px_-12px_rgba(23,27,61,0.55)] transition-all duration-300 ease-[var(--ease-soft)] hover:-translate-y-0.5 hover:border-clay hover:text-white hover:shadow-[0_16px_30px_-10px_rgba(44,63,192,0.58)] active:translate-y-0 active:scale-95 lg:inline-flex"
       >
         <span
           aria-hidden="true"

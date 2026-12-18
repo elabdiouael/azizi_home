@@ -1,5 +1,5 @@
-import { CategoryCard } from "@/components/cards/category-card";
-import { Tilt3DSurface } from "@/components/animations/Tilt3DSurface";
+import Link from "next/link";
+import Image from "next/image";
 
 export type BentoCategoryItem = {
   id: number;
@@ -11,33 +11,13 @@ export type BentoCategoryItem = {
 };
 
 /**
- * Asymmetric Editorial Bento Layout on desktop (hero 2x2 anchor + cinematic landscape & paired cards),
- * paired with a smooth thumb-friendly horizontal lookbook carousel on mobile.
+ * Categories as a row of Moroccan arch windows (bab): the photo sits inside a
+ * round-topped opening, the name is set underneath like a doorway plaque.
+ * Mobile: horizontal snap scroll. Desktop: one even arcade.
  */
-function getBentoSpanClass(index: number): string {
-  switch (index) {
-    case 0:
-      return "md:col-span-6 md:row-span-2";
-    case 1:
-      return "md:col-span-6 md:row-span-1";
-    case 2:
-      return "md:col-span-3 md:row-span-1";
-    case 3:
-      return "md:col-span-3 md:row-span-1";
-    case 4:
-      return "md:col-span-5 md:row-span-1";
-    case 5:
-      return "md:col-span-7 md:row-span-1";
-    default:
-      return "md:col-span-6 md:row-span-1";
-  }
-}
-
 export function CategoriesBento({
   categories,
   productsLabel,
-  ctaLabel,
-  rtl,
 }: {
   categories: BentoCategoryItem[];
   productsLabel: string;
@@ -47,29 +27,30 @@ export function CategoriesBento({
   const list = categories.slice(0, 6);
 
   return (
-    <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3.5 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:auto-rows-[225px] md:scroll-px-0 md:grid-cols-12 md:gap-5 md:overflow-visible md:px-0 lg:auto-rows-[250px] lg:gap-6">
-      {list.map((c, i) => (
-        <Tilt3DSurface
-          key={c.id}
-          intensity={5.2}
-          radiusClassName="rounded-[24px]"
-          className={`bento-stagger-item w-[74vw] shrink-0 snap-start sm:w-[46vw] md:h-full md:w-auto ${getBentoSpanClass(i)}`}
-        >
-          <CategoryCard
-            index={i}
-            slug={c.slug}
-            name={c.name}
-            rawName={c.rawName}
-            image={c.image}
-            count={c.count}
-            productsLabel={productsLabel}
-            ctaLabel={ctaLabel}
-            rtl={rtl}
-            featured={i === 0}
-            bentoClassName="h-full w-full"
-          />
-        </Tilt3DSurface>
+    <ul className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 lg:grid-cols-6">
+      {list.map((c) => (
+        <li key={c.id} className="bento-stagger-item w-[42vw] shrink-0 snap-start sm:w-[30vw] md:w-auto">
+          <Link href={`/boutique?cat=${c.slug}`} className="group block rounded-t-full focus-visible:outline-offset-4">
+            <div className="relative aspect-[3/4] overflow-hidden rounded-t-full bg-linen ring-1 ring-ink/10 transition-[box-shadow] duration-300 group-hover:ring-2 group-hover:ring-majorelle">
+              {c.image && (
+                <Image
+                  src={c.image}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 16vw, (min-width: 768px) 30vw, 42vw"
+                  className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
+                />
+              )}
+            </div>
+            <p className="mt-3 text-center font-display text-lg font-semibold leading-tight text-ink transition-colors group-hover:text-majorelle">
+              {c.name}
+            </p>
+            <p className="mt-0.5 text-center text-xs text-stone">
+              {c.count} {productsLabel}
+            </p>
+          </Link>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }

@@ -3,7 +3,6 @@ import { getDict } from "@/lib/lang";
 import { getSettings } from "@/lib/settings";
 import { getCategoriesWithCounts, getFeaturedProducts, getNewProducts } from "@/lib/data";
 import { ProductCard } from "@/components/cards/product-card";
-import { BenefitCard } from "@/components/cards/benefit-card";
 import { SectionHeader } from "@/components/ui/section-header";
 import { EditorialPromoBanner } from "@/components/ui/editorial-promo-banner";
 import { AtelierStorySection } from "@/components/ui/atelier-story-section";
@@ -72,25 +71,29 @@ export default async function HomePage() {
         rtl={rtl}
       />
 
-      {/* 2. FLOATING SCULPTED SERVICE PILLARS */}
-      <ScrollChoreography staggerSelector=".benefit-stagger-item">
-        <section className="container-x pt-2 md:pt-4">
-          <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-            {benefits.map((b, i) => (
-              <div key={b.title} className="benefit-stagger-item">
-                <BenefitCard index={i} icon={b.icon} title={b.title} sub={b.sub} />
-              </div>
-            ))}
-          </div>
-        </section>
-      </ScrollChoreography>
+      {/* 2. SERVICE PROMISES — one quiet row, no cards */}
+      <section className="container-x pt-16 md:pt-20">
+        <ul className="grid grid-cols-1 gap-y-6 border-y border-ink/10 py-7 sm:grid-cols-2 lg:grid-cols-4 lg:py-8">
+          {benefits.map((b) => {
+            const Icon = b.icon;
+            return (
+              <li key={b.title} className="flex items-start gap-4 lg:px-6 lg:[&:not(:first-child)]:border-s lg:[&:not(:first-child)]:border-ink/10">
+                <Icon aria-hidden="true" className="mt-0.5 h-6 w-6 shrink-0 text-majorelle" strokeWidth={1.6} />
+                <div>
+                  <p className="font-display text-lg font-semibold leading-tight text-ink">{b.title}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-ink-soft">{b.sub}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
       {/* 3. ASYMMETRIC EDITORIAL BENTO LOOKBOOK — CATEGORIES */}
       {bentoCategories.length > 0 && (
         <ScrollChoreography staggerSelector=".bento-stagger-item" optimizeBelowFold>
           <section className="container-x pt-16 md:pt-24">
             <SectionHeader
-              index="01"
               eyebrow={dict.categories}
               title={dict.shopByCategory}
               sub={dict.shopByCategorySub}
@@ -113,7 +116,6 @@ export default async function HomePage() {
         <ScrollChoreography staggerSelector=".product-stagger-item" optimizeBelowFold>
           <section className="container-x pt-16 md:pt-28">
             <SectionHeader
-              index="02"
               eyebrow={s.storeName}
               title={dict.featured}
               sub={dict.featuredSub}
@@ -151,7 +153,6 @@ export default async function HomePage() {
         <ScrollChoreography optimizeBelowFold>
           <section className="container-x pt-16 md:pt-28">
             <SectionHeader
-              index="03"
               eyebrow={dict.livePreview}
               title={dict.showroomReels}
               sub={dict.showroomReelsSub}
@@ -169,7 +170,6 @@ export default async function HomePage() {
         <ScrollChoreography staggerSelector=".product-stagger-item" optimizeBelowFold>
           <section className="container-x pt-16 md:pt-28">
             <SectionHeader
-              index="04"
               eyebrow={dict.new}
               title={dict.newArrivals}
               sub={dict.newArrivalsSub}

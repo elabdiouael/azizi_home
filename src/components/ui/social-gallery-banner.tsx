@@ -18,7 +18,7 @@ export function SocialGalleryBanner({
     <section className="container-x pt-20 md:pt-28">
       <div
         data-interactive="true"
-        className="group/social relative isolate flex flex-col items-center overflow-hidden rounded-[28px] border border-ink/12 bg-paper/86 px-6 py-14 text-center shadow-[0_24px_60px_-34px_rgba(20,18,16,0.22)] backdrop-blur-md transition-colors duration-500 hover:border-brass/55 md:py-22"
+        className="group/social relative isolate flex flex-col items-center overflow-hidden rounded-[28px] border border-ink/12 bg-paper/86 px-6 py-14 text-center shadow-[0_24px_60px_-34px_rgba(23,27,61,0.22)] backdrop-blur-md transition-colors duration-500 hover:border-brass/55 md:py-22"
       >
         {/* Expanding architectural rings on hover */}
         <div

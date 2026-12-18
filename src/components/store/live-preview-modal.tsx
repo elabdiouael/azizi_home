@@ -139,7 +139,7 @@ export function LivePreviewModal() {
         {/* Left / Top Stage: 3D / Video / Photos */}
         <div className="relative flex w-full shrink-0 flex-col bg-linen md:w-[56%]">
           {/* Mode Switcher */}
-          <div className="absolute start-3 top-3 z-20 flex items-center gap-1 rounded-full bg-[#f7f2ea]/95 p-1 shadow-md ring-1 ring-ink/10">
+          <div className="absolute start-3 top-3 z-20 flex items-center gap-1 rounded-full bg-[#f4f2ec]/95 p-1 shadow-md ring-1 ring-ink/10">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               const active = mode === tab.id;

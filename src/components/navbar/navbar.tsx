@@ -129,8 +129,8 @@ export function Navbar({
         <div
           className={`relative mx-auto flex items-center justify-between gap-2.5 border transition-all duration-500 ease-[var(--ease-soft)] lg:gap-6 ${
             scrolled
-              ? "h-[54px] max-w-[1180px] rounded-full border-ink/16 bg-paper/90 px-3 shadow-[0_24px_56px_-18px_rgba(20,18,16,0.3),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl sm:px-4 md:h-[64px] md:px-5"
-              : "h-[56px] max-w-[1340px] rounded-full border-ink/11 bg-paper/78 px-3 shadow-[0_14px_36px_-22px_rgba(20,18,16,0.2),inset_0_1px_0_rgba(255,255,255,0.88)] backdrop-blur-xl sm:px-4 md:h-[74px] md:rounded-[28px] md:px-6"
+              ? "h-[54px] max-w-[1180px] rounded-full border-ink/16 bg-paper/90 px-3 shadow-[0_24px_56px_-18px_rgba(23,27,61,0.3),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl sm:px-4 md:h-[64px] md:px-5"
+              : "h-[56px] max-w-[1340px] rounded-full border-ink/11 bg-paper/78 px-3 shadow-[0_14px_36px_-22px_rgba(23,27,61,0.2),inset_0_1px_0_rgba(255,255,255,0.88)] backdrop-blur-xl sm:px-4 md:h-[74px] md:rounded-[28px] md:px-6"
           }`}
         >
           {/* Subtle top champagne-brass specular filament */}
@@ -156,7 +156,7 @@ export function Navbar({
           {/* Zone 2: Centered Spatial Navigation Track */}
           <nav
             aria-label={dict.menu}
-            className="hidden items-center gap-0.5 rounded-full border border-ink/10 bg-cream/65 p-1 shadow-[inset_0_1px_2px_rgba(20,18,16,0.05)] lg:flex"
+            className="hidden items-center gap-0.5 rounded-full border border-ink/10 bg-cream/65 p-1 shadow-[inset_0_1px_2px_rgba(23,27,61,0.05)] lg:flex"
           >
             {links.map((l) => {
               const active = l.href === "/" ? pathname === "/" : pathname.startsWith(l.href);

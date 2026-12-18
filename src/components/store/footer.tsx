@@ -1,3 +1,4 @@
+import { KhatamGlyph } from "@/components/landing/zellige";
 import Link from "next/link";
 import { ArrowUpRight, Box, Clock, Mail, MapPin, Phone, ShieldCheck, Truck } from "lucide-react";
 import {
@@ -8,7 +9,6 @@ import {
 } from "@/components/icons";
 import { AtelierButton } from "@/components/ui/button";
 import { AtelierIconButton } from "@/components/ui/icon-button";
-import { formatEditorialIndex } from "@/lib/ui-variants";
 import { whatsappLink, type StoreSettings } from "@/lib/settings";
 import type { Dict, Lang } from "@/lib/i18n";
 import { BackToTopButton } from "./back-to-top-button";
@@ -25,7 +25,6 @@ export function Footer({
   categories: { slug: string; name: string; nameAr: string | null }[];
 }) {
   const rtl = lang === "ar";
-  const crownEyebrow = rtl ? "00 / المعرض الخاص · المغرب" : "00 / ATELIER PRIVÉ · MAROC";
   const crownHeadline = rtl
     ? "امنح كل ركن في بيتك روحاً معمارية استثنائية."
     : "Donnez une âme architecturale à chaque pièce.";
@@ -33,7 +32,7 @@ export function Footer({
 
   return (
     <footer className="relative z-10 px-2.5 pb-4 pt-20 sm:px-4 md:pb-6 md:pt-28">
-      <div className="relative mx-auto max-w-[1380px] overflow-hidden rounded-[30px] border border-brass/30 bg-ink text-cream/80 shadow-[0_36px_90px_-28px_rgba(20,18,16,0.68)] md:rounded-[40px]">
+      <div className="relative mx-auto max-w-[1380px] overflow-hidden rounded-[30px] border border-brass/30 bg-ink text-cream/80 shadow-[0_36px_90px_-28px_rgba(23,27,61,0.68)] md:rounded-[40px]">
         {/* Ambient Marrakech brass dome glow + delicate architectural horseshoe-arch linework */}
         <div
           aria-hidden="true"
@@ -72,10 +71,7 @@ export function Footer({
         <div className="relative border-b border-cream/10 px-5 py-10 sm:px-8 md:px-12 md:py-14">
           <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
-              <div className="mb-3.5 flex items-center gap-3 text-[11px] font-semibold tracking-[0.18em] text-brass rtl:tracking-normal">
-                <span aria-hidden="true" className="h-px w-8 bg-brass/70" />
-                <span>{crownEyebrow}</span>
-              </div>
+              <KhatamGlyph className="mb-4 h-5 w-5 text-saffron" />
               <h2 className="text-balance font-display text-[2rem] font-medium leading-[1.04] tracking-[-0.02em] text-cream sm:text-4xl md:text-[3.1rem]">
                 {crownHeadline}
               </h2>
@@ -173,22 +169,17 @@ export function Footer({
 
           {/* Col 1: Numbered Collections */}
           <div>
-            <p className="mb-4 flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] text-brass uppercase rtl:tracking-normal">
-              <span className="font-mono">01</span>
-              <span aria-hidden="true" className="h-px w-4 bg-brass/45" />
+            <p className="mb-4 font-display text-lg font-semibold text-cream">
               <span>{dict.shopLinks}</span>
             </p>
             <ul className="space-y-2 text-sm">
-              {categories.slice(0, 7).map((c, idx) => (
+              {categories.slice(0, 7).map((c) => (
                 <li key={c.slug}>
                   <Link
                     href={`/boutique?cat=${c.slug}`}
                     className="group/flink flex items-center justify-between rounded-xl px-2.5 py-1.5 text-cream/75 transition-all duration-250 hover:bg-cream/[0.06] hover:text-cream"
                   >
                     <span className="flex items-baseline gap-2.5">
-                      <span className="font-mono text-[10px] tabular-nums text-cream/35 transition-colors duration-250 group-hover/flink:text-brass">
-                        {formatEditorialIndex(idx)}
-                      </span>
                       <span>{lang === "ar" && c.nameAr ? c.nameAr : c.name}</span>
                     </span>
                     <ArrowUpRight className="size-3.5 text-brass opacity-0 transition-all duration-250 -translate-x-1 group-hover/flink:translate-x-0 group-hover/flink:opacity-100" />
@@ -200,9 +191,7 @@ export function Footer({
 
           {/* Col 2: Client Navigation & Tracking */}
           <div>
-            <p className="mb-4 flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] text-brass uppercase rtl:tracking-normal">
-              <span className="font-mono">02</span>
-              <span aria-hidden="true" className="h-px w-4 bg-brass/45" />
+            <p className="mb-4 font-display text-lg font-semibold text-cream">
               <span>{dict.help}</span>
             </p>
             <ul className="space-y-2 text-sm">
@@ -212,16 +201,13 @@ export function Footer({
                 { href: "/favoris", label: dict.wishlist },
                 { href: "/a-propos", label: dict.about },
                 { href: "/contact", label: dict.contact },
-              ].map((item, idx) => (
+              ].map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
                     className="group/flink flex items-center justify-between rounded-xl px-2.5 py-1.5 text-cream/75 transition-all duration-250 hover:bg-cream/[0.06] hover:text-cream"
                   >
                     <span className="flex items-baseline gap-2.5">
-                      <span className="font-mono text-[10px] tabular-nums text-cream/35 transition-colors duration-250 group-hover/flink:text-brass">
-                        {formatEditorialIndex(idx)}
-                      </span>
                       <span>{item.label}</span>
                     </span>
                     <ArrowUpRight className="size-3.5 text-brass opacity-0 transition-all duration-250 -translate-x-1 group-hover/flink:translate-x-0 group-hover/flink:opacity-100" />
@@ -233,9 +219,7 @@ export function Footer({
 
           {/* Col 3: Tactile Showroom Coordinates Deck */}
           <div>
-            <p className="mb-4 flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] text-brass uppercase rtl:tracking-normal">
-              <span className="font-mono">03</span>
-              <span aria-hidden="true" className="h-px w-4 bg-brass/45" />
+            <p className="mb-4 font-display text-lg font-semibold text-cream">
               <span>{dict.contact}</span>
             </p>
             <ul className="space-y-2.5 text-sm">

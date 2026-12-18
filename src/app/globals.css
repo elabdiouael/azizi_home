@@ -3,21 +3,27 @@
 @custom-variant hover (&:where(:hover, [data-touch-hover="true"]));
 
 @theme {
-  --color-cream: #f5f1eb;
-  --color-paper: #fdfbf8;
-  --color-linen: #ebe3d6;
-  --color-sand: #ddd0bc;
-  --color-stone: #7c7267;
-  --color-ink: #141210;
-  --color-ink-soft: #433c35;
-  --color-clay: #9e532e;
-  --color-clay-dark: #7d3f20;
-  --color-brass: #b8925a;
-  --color-olive: #4f5940;
+  /* Majorelle & Zellige — lime-washed walls, Majorelle blue, saffron, glazed green */
+  --color-cream: #f1eee7; /* chaux: page ground */
+  --color-paper: #fbfaf6;
+  --color-linen: #e4e0d6;
+  --color-sand: #cfc9bb;
+  --color-stone: #676a82;
+  --color-ink: #171b3d; /* encre indigo: text, dark surfaces */
+  --color-ink-soft: #3d4166;
+  --color-clay: #2c3fc0; /* bleu Majorelle: primary accent */
+  --color-clay-dark: #1f2e96;
+  --color-brass: #e9a126; /* safran */
+  --color-olive: #0f6a58; /* vert zellige */
+
+  --color-majorelle: #2c3fc0;
+  --color-majorelle-deep: #1f2e96;
+  --color-saffron: #e9a126;
+  --color-zellige: #0f6a58;
 
   --font-sans: var(--font-body), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-serif), var(--font-arabic), ui-serif, Georgia, serif;
-  --font-arabic: var(--font-ar);
+  --font-arabic: var(--font-body);
 
   --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
@@ -104,6 +110,8 @@
 }
 
 html {
+  /* neither family has an italic: never fake one */
+  font-synthesis-style: none;
   scroll-behavior: smooth;
   -webkit-tap-highlight-color: transparent;
   overflow-x: clip;
@@ -124,7 +132,7 @@ html[dir="rtl"] body * {
   letter-spacing: 0 !important;
 }
 html[dir="rtl"] .font-display {
-  font-family: var(--font-arabic), serif;
+  font-family: var(--font-serif), var(--font-body), sans-serif;
   letter-spacing: 0;
 }
 
@@ -215,22 +223,22 @@ body::before {
 
 @utility btn-primary {
   border: 1px solid var(--color-ink);
-  background: linear-gradient(180deg, #24201c 0%, #141210 100%);
+  background: linear-gradient(180deg, #24201c 0%, #171B3D 100%);
   color: var(--color-cream);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 12px 26px -14px rgb(20 18 16 / 0.55);
   &:where(:hover, [data-touch-hover="true"]):not(:disabled) {
     border-color: var(--color-clay);
     background: var(--color-clay);
     color: white;
-    box-shadow: 0 16px 32px -12px rgb(158 83 46 / 0.52);
+    box-shadow: 0 16px 32px -12px rgb(44 63 192 / 0.52);
   }
 }
 
 @utility btn-clay {
   border: 1px solid var(--color-clay);
-  background: linear-gradient(180deg, #b5643a 0%, #954b27 100%);
+  background: linear-gradient(180deg, #3a4fd6 0%, #1f2e96 100%);
   color: white;
-  box-shadow: inset 0 1px 0 rgba(255, 244, 232, 0.28), 0 14px 28px -14px rgb(158 83 46 / 0.58);
+  box-shadow: inset 0 1px 0 rgba(255, 244, 232, 0.28), 0 14px 28px -14px rgb(44 63 192 / 0.58);
   &:where(:hover, [data-touch-hover="true"]):not(:disabled) {
     border-color: var(--color-ink);
     background: var(--color-ink);
@@ -331,4 +339,45 @@ body::before {
   body {
     background: white;
   }
+}
+
+/* ---------- Majorelle & Zellige ---------- */
+.khatam-dot {
+  display: inline-block;
+  clip-path: polygon(50% 0%, 64.64% 14.64%, 85.36% 14.64%, 85.36% 35.36%, 100% 50%, 85.36% 64.64%, 85.36% 85.36%, 64.64% 85.36%, 50% 100%, 35.36% 85.36%, 14.64% 85.36%, 14.64% 64.64%, 0% 50%, 14.64% 35.36%, 14.64% 14.64%, 35.36% 14.64%);
+}
+
+/* the scalloped valance under the hero (semicircles of Majorelle hanging into the page) */
+.lambrequin {
+  --scallop: 22px;
+  background: radial-gradient(circle var(--scallop) at 50% 0, var(--color-majorelle) 98%, transparent 100%) repeat-x;
+  background-size: calc(var(--scallop) * 2) calc(var(--scallop) * 2);
+  background-position: center top;
+}
+@media (width >= 48rem) {
+  .lambrequin { --scallop: 30px; }
+}
+
+/* the one orchestrated load moment: the star turns into place, copy rises after it */
+@keyframes khatam-turn {
+  from { opacity: 0; transform: rotate(-45deg) scale(0.82); }
+  to { opacity: 1; transform: rotate(0) scale(1); }
+}
+@keyframes khatam-rim {
+  from { opacity: 0; transform: rotate(0) scale(1); }
+  to { opacity: 1; transform: scale(1.07); }
+}
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+.khatam-window { animation: khatam-turn 1.1s var(--ease-soft) both; }
+.khatam-rim { animation: khatam-rim 1.1s var(--ease-soft) 0.55s both; }
+.hero-rise { animation: hero-rise 0.8s var(--ease-soft) 0.15s both; }
+.hero-rise-2 { animation-delay: 0.25s; }
+.hero-rise-3 { animation-delay: 0.38s; }
+.hero-rise-4 { animation-delay: 0.5s; }
+@media (prefers-reduced-motion: reduce) {
+  .khatam-window, .hero-rise { animation: none; }
+  .khatam-rim { animation: none; transform: scale(1.07); }
 }
