@@ -25,8 +25,8 @@ function textureUrl(src: string | null): string | null {
 }
 
 /**
- * Mounts the WebGL medallion over the static star (which stays as the fallback
- * and fades out only once the 3D version has its photo).
+ * Mounts the full-bleed WebGL hero scene over a static star (the fallback,
+ * which fades out only once the 3D medallion has its photo).
  */
 export function HeroMedallion({ imageUrl, children }: { imageUrl: string | null; children: React.ReactNode }) {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -54,17 +54,18 @@ export function HeroMedallion({ imageUrl, children }: { imageUrl: string | null;
   }, [imageUrl]);
 
   return (
-    <div className="relative aspect-square w-full">
+    <div className="absolute inset-0">
+      {/* static stand-in: the star with the photo, where the 3D medallion will appear */}
       <div
         aria-hidden={ready}
-        className={`absolute inset-[27%] transition-opacity duration-700 ${ready ? "opacity-0" : "opacity-100"}`}
+        className={`hero-fallback-star absolute aspect-square transition-opacity duration-700 ${ready ? "opacity-0" : "opacity-100"}`}
       >
         {children}
       </div>
       <div
         ref={mountRef}
         aria-hidden="true"
-        className={`absolute inset-0 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}
+        className={`absolute inset-0 transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}
       />
     </div>
   );

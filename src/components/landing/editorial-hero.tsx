@@ -66,27 +66,37 @@ export function EditorialHero({
   return (
     <section className="container-x pt-3 md:pt-5">
       <KhatamClipDef />
-      <div className="navy-hero relative isolate overflow-hidden rounded-[28px] text-cream shadow-[0_40px_80px_-40px_rgba(6,14,30,0.75)] md:rounded-[36px]">
-        {/* engraved rosette behind the medallion */}
-        <div aria-hidden="true" className="hero-rosette pointer-events-none absolute -z-10" />
+      <div className="navy-hero relative isolate flex min-h-[calc(100svh-110px)] overflow-hidden rounded-[28px] text-cream shadow-[0_40px_80px_-40px_rgba(6,14,30,0.75)] sm:min-h-[640px] md:rounded-[36px] lg:min-h-[min(720px,calc(100svh-170px))]">
+        {/* the whole card is the 3D scene */}
+        <HeroMedallion imageUrl={heroImage || null}>
+          <div className="relative h-full w-full" style={{ clipPath: `url(#${KHATAM_CLIP_ID})` }}>
+            {heroImage ? (
+              <Image src={heroImage} alt="" fill priority sizes="(min-width: 1024px) 30vw, 60vw" className="object-cover" />
+            ) : (
+              <div className="h-full w-full bg-navy" />
+            )}
+          </div>
+        </HeroMedallion>
+        {/* veil so the copy stays readable over the scene */}
+        <div aria-hidden="true" className="hero-veil pointer-events-none absolute inset-0" />
 
-        <div className="grid grid-cols-1 items-center gap-2 px-6 pb-6 pt-10 sm:px-10 md:pt-14 lg:grid-cols-12 lg:gap-0 lg:px-14 lg:py-10 xl:px-16">
-          <div className="min-w-0 lg:col-span-6 lg:py-6">
+        <div className="pointer-events-none relative flex w-full flex-col justify-end px-6 pb-8 pt-10 sm:px-10 lg:w-[56%] lg:justify-center lg:px-14 lg:py-14 xl:px-16">
+          <div className="pointer-events-auto">
             <div className="hero-rise flex flex-wrap items-center gap-x-4 gap-y-2">
               {eyebrow && (
                 <span className="inline-flex items-center rounded-full bg-gradient-to-b from-gold-light to-gold px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-navy-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] rtl:text-[13px] rtl:tracking-normal">
                   {eyebrow}
                 </span>
               )}
-              <span className="text-[14px] text-cream/70">{studio3dLabel} · 360°</span>
+              <span className="text-[14px] text-cream/70 max-sm:hidden">{studio3dLabel} · 360°</span>
             </div>
 
-            <h1 className="hero-rise hero-rise-2 mt-6 font-display text-[3.2rem] font-bold leading-[0.98] tracking-[-0.015em] sm:text-[4.6rem] xl:text-[5.6rem] rtl:leading-[1.2]">
+            <h1 className="hero-rise hero-rise-2 mt-4 font-display text-[2.6rem] font-bold leading-[0.98] tracking-[-0.015em] sm:text-[4.4rem] xl:text-[5.4rem] rtl:leading-[1.2]">
               <span className="block text-cream">{titleA}</span>
               {titleB && <span className="hero-gold-text block">{titleB}</span>}
             </h1>
 
-            <p className="hero-rise hero-rise-3 mt-6 max-w-[33rem] text-[16px] leading-[1.7] text-cream/75 md:text-[17px]">
+            <p className="hero-rise hero-rise-3 mt-4 max-w-[32rem] text-[15px] leading-[1.6] md:mt-5 text-cream/78 md:text-[17px]">
               {subtitle}
             </p>
 
@@ -105,55 +115,43 @@ export function EditorialHero({
               </li>
             </ul>
 
-            <div className="hero-rise hero-rise-4 mt-8 flex flex-wrap items-center gap-3">
+            <div className="hero-rise hero-rise-4 mt-6 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3">
               <Link
                 href="/boutique"
-                className="inline-flex h-13 items-center rounded-full bg-gradient-to-b from-gold-light to-gold px-7 text-[15px] font-bold text-navy-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_16px_32px_-16px_rgba(212,175,90,0.8)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_20px_40px_-14px_rgba(212,175,90,0.95)] focus-visible:outline-gold-light active:translate-y-0"
+                className="inline-flex h-12 items-center rounded-full bg-gradient-to-b from-gold-light to-gold px-5 sm:h-13 sm:px-7 text-[15px] font-bold text-navy-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_16px_32px_-16px_rgba(212,175,90,0.8)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_20px_40px_-14px_rgba(212,175,90,0.95)] focus-visible:outline-gold-light active:translate-y-0"
               >
                 {shopNowLabel}
               </Link>
               {secondaryHref && secondaryLabel && (
                 <Link
                   href={secondaryHref}
-                  className="inline-flex h-13 items-center rounded-full border border-cream/25 bg-cream/[0.04] px-7 text-[15px] font-semibold text-cream transition-colors duration-200 hover:border-gold hover:text-gold-light focus-visible:outline-gold-light"
+                  className="inline-flex h-12 items-center rounded-full border border-cream/25 bg-navy-deep/30 px-5 sm:h-13 sm:px-7 text-[15px] font-semibold text-cream backdrop-blur-sm transition-colors duration-200 hover:border-gold hover:text-gold-light focus-visible:outline-gold-light"
                 >
                   {secondaryLabel}
                 </Link>
               )}
             </div>
           </div>
-
-          <div className="relative -mx-4 sm:mx-auto sm:w-full sm:max-w-[34rem] lg:col-span-6 lg:-my-6 lg:-me-8 lg:max-w-none xl:-me-12">
-            <HeroMedallion imageUrl={heroImage || null}>
-              <div className="relative h-full w-full" style={{ clipPath: `url(#${KHATAM_CLIP_ID})` }}>
-                {heroImage ? (
-                  <Image src={heroImage} alt="" fill priority sizes="(min-width: 1024px) 24vw, 50vw" className="object-cover" />
-                ) : (
-                  <div className="h-full w-full bg-navy" />
-                )}
-              </div>
-            </HeroMedallion>
-
-            <p className="pointer-events-none absolute inset-x-0 top-2 text-center text-[12px] text-cream/55 max-lg:hidden">{dragHint}</p>
-
-            {spotlight && spotName && (
-              <Link
-                href={`/produit/${spotlight.slug}`}
-                className="hero-rise hero-rise-4 absolute bottom-3 start-1/2 flex max-w-[86%] -translate-x-1/2 items-center gap-3 rounded-full border border-gold/30 bg-navy-deep/80 py-1.5 pe-5 ps-1.5 text-cream backdrop-blur-md transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-gold rtl:translate-x-1/2 lg:bottom-8"
-              >
-                {spotlight.images[0] && (
-                  <span className="relative size-10 shrink-0 overflow-hidden rounded-full ring-1 ring-gold/50">
-                    <Image src={spotlight.images[0]} alt="" fill sizes="40px" className="object-cover" />
-                  </span>
-                )}
-                <span className="min-w-0">
-                  <span className="block truncate text-[13px] font-medium">{spotName}</span>
-                  <span className="block text-[13px] font-bold tabular-nums text-gold-light">{formatPrice(spotlight.price, lang)}</span>
-                </span>
-              </Link>
-            )}
-          </div>
         </div>
+
+        <p className="pointer-events-none absolute bottom-5 end-8 text-[12px] text-cream/50 max-lg:hidden">{dragHint}</p>
+
+        {spotlight && spotName && (
+          <Link
+            href={`/produit/${spotlight.slug}`}
+            className="hero-rise hero-rise-4 absolute end-6 top-6 flex max-w-[60%] items-center gap-3 rounded-full border border-gold/30 bg-navy-deep/70 py-1.5 pe-5 ps-1.5 text-cream backdrop-blur-md transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-gold max-sm:hidden lg:end-10 lg:top-8"
+          >
+            {spotlight.images[0] && (
+              <span className="relative size-10 shrink-0 overflow-hidden rounded-full ring-1 ring-gold/50">
+                <Image src={spotlight.images[0]} alt="" fill sizes="40px" className="object-cover" />
+              </span>
+            )}
+            <span className="min-w-0">
+              <span className="block truncate text-[13px] font-medium">{spotName}</span>
+              <span className="block text-[13px] font-bold tabular-nums text-gold-light">{formatPrice(spotlight.price, lang)}</span>
+            </span>
+          </Link>
+        )}
       </div>
 
       {tickerItems.length > 0 && (

@@ -435,3 +435,86 @@ html[dir="rtl"] .ticker-track { animation-direction: reverse; }
 @media (prefers-reduced-motion: reduce) {
   .ticker-track, .live-dot { animation: none; }
 }
+
+/* ---------- Bleu nuit & or: navigation ---------- */
+.nav-capsule {
+  background: linear-gradient(135deg, #1b3561, #0b1a33); /* shown until the silk shader starts */
+  box-shadow:
+    0 22px 50px -22px rgb(6 14 30 / 0.7),
+    0 0 0 1px rgb(212 175 90 / 0.28),
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+.nav-lens {
+  background: radial-gradient(120% 140% at 50% 0%, rgb(236 211 150 / 0.22), rgb(212 175 90 / 0.08) 60%, transparent);
+  box-shadow: inset 0 0 0 1px rgb(212 175 90 / 0.5), 0 6px 22px -8px rgb(212 175 90 / 0.55);
+  transition:
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    width 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.3s ease;
+}
+.group\/brand .seal-turn { transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
+.group\/brand:hover .seal-turn { transform: rotate(45deg); }
+@keyframes bag-shine {
+  0%, 70% { transform: translateX(0) skewX(-20deg); }
+  100% { transform: translateX(560%) skewX(-20deg); }
+}
+.bag-shine { animation: bag-shine 4.5s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+.mega-panel {
+  background: linear-gradient(150deg, rgb(27 53 97 / 0.97), rgb(11 26 51 / 0.98));
+  backdrop-filter: blur(18px);
+  box-shadow: 0 40px 80px -30px rgb(6 14 30 / 0.8), 0 0 0 1px rgb(212 175 90 / 0.3);
+}
+.mega-panel .hero-rosette { width: 40rem; inset-inline-end: -16rem; }
+
+/* full-screen phone menu: a circle grows out of the menu button */
+@keyframes menu-portal-in {
+  from { clip-path: circle(0% at 32px 36px); }
+  to { clip-path: circle(150% at 32px 36px); }
+}
+@keyframes menu-portal-in-rtl {
+  from { clip-path: circle(0% at calc(100% - 32px) 36px); }
+  to { clip-path: circle(150% at calc(100% - 32px) 36px); }
+}
+.menu-portal-in { animation: menu-portal-in 0.7s cubic-bezier(0.7, 0, 0.2, 1) both; }
+.menu-portal-out { animation: menu-portal-in 0.45s cubic-bezier(0.7, 0, 0.2, 1) reverse both; }
+html[dir="rtl"] .menu-portal-in { animation-name: menu-portal-in-rtl; }
+html[dir="rtl"] .menu-portal-out { animation-name: menu-portal-in-rtl; }
+@keyframes menu-rise {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
+}
+.menu-rise { animation: menu-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.menu-portal .hero-rosette { top: auto; bottom: -22rem; translate: 0 0; inset-inline-end: -14rem; }
+
+/* phone dock */
+.dock-glass {
+  background: linear-gradient(180deg, rgb(27 53 97 / 0.92), rgb(11 26 51 / 0.95));
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: 0 22px 48px -16px rgb(6 14 30 / 0.65), 0 0 0 1px rgb(212 175 90 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.07);
+}
+@keyframes orbit-spin { to { transform: rotate(360deg); } }
+.dock-orb-ring {
+  background: conic-gradient(from 0deg, transparent 0 20%, #ecd396 35%, transparent 50% 70%, #d4af5a 85%, transparent);
+  animation: orbit-spin 3.2s linear infinite;
+  mask: radial-gradient(circle, transparent 62%, #000 64%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bag-shine, .dock-orb-ring, .menu-rise { animation: none; }
+  .menu-portal-in, .menu-portal-out { animation-duration: 0.01ms; }
+}
+
+/* full-3D hero: veil + fallback placement match the scene's composition */
+.hero-veil {
+  background: linear-gradient(0deg, rgb(11 26 51 / 0.97) 0%, rgb(11 26 51 / 0.85) 40%, rgb(11 26 51 / 0) 60%);
+}
+.hero-fallback-star { width: min(40%, 18rem); left: 50%; top: 22%; translate: -50% -50%; }
+@media (width >= 64rem) {
+  .hero-veil {
+    background: linear-gradient(90deg, rgb(11 26 51 / 0.92) 0%, rgb(11 26 51 / 0.7) 38%, rgb(11 26 51 / 0) 62%);
+  }
+  html[dir="rtl"] .hero-veil {
+    background: linear-gradient(270deg, rgb(11 26 51 / 0.92) 0%, rgb(11 26 51 / 0.7) 38%, rgb(11 26 51 / 0) 62%);
+  }
+  .hero-fallback-star { width: min(30%, 24rem); left: 72%; top: 50%; }
+  html[dir="rtl"] .hero-fallback-star { left: 28%; }
+}

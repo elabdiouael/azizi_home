@@ -2,14 +2,43 @@
 
 import Link from "next/link";
 
+/** Gold khatam seal + engraved wordmark. The seal turns an eighth on hover. */
+export function KhatamSeal({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 40 40" aria-hidden="true" className={className}>
+      <defs>
+        <linearGradient id="seal-gold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f6e3ad" />
+          <stop offset="0.55" stopColor="#d4af5a" />
+          <stop offset="1" stopColor="#a67c2e" />
+        </linearGradient>
+      </defs>
+      <g className="seal-turn" style={{ transformOrigin: "20px 20px" }}>
+        <rect x="8" y="8" width="24" height="24" rx="1.5" fill="url(#seal-gold)" />
+        <rect x="8" y="8" width="24" height="24" rx="1.5" fill="url(#seal-gold)" transform="rotate(45 20 20)" />
+      </g>
+      <circle cx="20" cy="20" r="8.2" fill="#0f2140" />
+      <path
+        d="M16.2 25V19.6c0-2.4 1.7-4.3 3.8-4.3s3.8 1.9 3.8 4.3V25"
+        fill="none"
+        stroke="#ecd396"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function BrandMark({
   storeName,
   logoUrl,
   compact = false,
+  tone = "dark",
 }: {
   storeName: string;
   logoUrl?: string;
   compact?: boolean;
+  tone?: "dark" | "light";
 }) {
   const parts = storeName.trim().split(/\s+/);
   const first = parts[0] ?? storeName;
@@ -19,69 +48,31 @@ export function BrandMark({
     <Link
       href="/"
       aria-label={storeName}
-      className="group/brand relative inline-flex shrink-0 items-center gap-2 whitespace-nowrap py-1 sm:gap-2.5"
+      className="group/brand relative inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full py-1 focus-visible:outline-gold-light"
     >
-      {/* Sculpted 2080 Moroccan Horseshoe Arch Monogram Bezel */}
-      <span
-        aria-hidden="true"
-        className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full border border-ink/16 bg-ink text-cream shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_10px_22px_-10px_rgba(15,33,64,0.5)] transition-all duration-400 ease-[var(--ease-soft)] group-hover/brand:border-clay group-hover/brand:bg-clay group-hover/brand:shadow-[0_12px_26px_-8px_rgba(28,55,102,0.58)] ${
-          compact ? "size-7.5 sm:size-8 md:size-9" : "size-8 sm:size-8.5 md:size-10"
+      <KhatamSeal
+        className={`shrink-0 drop-shadow-[0_4px_10px_rgba(212,175,90,0.35)] transition-all duration-500 ${
+          compact ? "size-9 md:size-10" : "size-9 md:size-11"
         }`}
-      >
-        <svg viewBox="0 0 32 32" className="size-4.5 sm:size-5 md:size-5.5" fill="none">
-          <path
-            d="M8.5 24.5V15.2C8.5 10.7 11.85 7.2 16 7.2C20.15 7.2 23.5 10.7 23.5 15.2V24.5"
-            stroke="currentColor"
-            strokeOpacity="0.88"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-          />
-          <path
-            d="M11.6 24.5V15.6C11.6 12.95 13.55 10.8 16 10.8C18.45 10.8 20.4 12.95 20.4 15.6V24.5"
-            stroke="#B8925A"
-            strokeWidth="1.15"
-            strokeLinecap="round"
-          />
-          <circle cx="16" cy="16.4" r="1.45" fill="#B8925A" />
-        </svg>
-      </span>
-
+      />
       {logoUrl ? (
-        <img
-          src={logoUrl}
-          alt={storeName}
-          className={`w-auto transition-all duration-300 ease-[var(--ease-soft)] group-hover/brand:scale-[1.03] ${
-            compact ? "h-6.5 sm:h-7 md:h-8" : "h-7 sm:h-7.5 md:h-9.5"
-          }`}
-        />
+        <img src={logoUrl} alt={storeName} className={`w-auto ${compact ? "h-7 md:h-8" : "h-7 md:h-9"}`} />
       ) : (
-        <span dir="ltr" className="relative flex flex-col justify-center">
+        <span dir="ltr" className="flex flex-col justify-center leading-none">
           <span
-            className={`relative inline-flex items-baseline gap-1 font-display font-semibold leading-none tracking-[-0.02em] text-ink transition-all duration-300 sm:gap-1.5 ${
-              compact ? "text-[19.5px] sm:text-[21px] md:text-[26px]" : "text-[20.5px] sm:text-[22px] md:text-[29px]"
-            }`}
-            style={{ fontFamily: "var(--font-serif), serif" }}
+            className={`font-display font-semibold tracking-[-0.01em] transition-[font-size] duration-500 ${
+              tone === "dark" ? "text-cream" : "text-ink"
+            } ${compact ? "text-[21px] md:text-[23px]" : "text-[21px] md:text-[26px]"}`}
           >
-            <span className="transition-colors duration-300 group-hover/brand:text-ink">
-              {first}
-            </span>
-            {rest && (
-              <span className="font-normal italic text-clay transition-all duration-300 group-hover/brand:text-brass">
-                {rest}
-              </span>
-            )}
+            {first} {rest && <span className="hero-gold-text">{rest}</span>}
           </span>
           <span
-            className={`hidden font-mono text-[8.5px] font-semibold tracking-[0.24em] text-stone uppercase transition-all duration-300 md:block ${
-              compact ? "max-h-0 opacity-0" : "mt-0.5 max-h-4 opacity-85"
+            className={`hidden text-[9px] font-bold uppercase tracking-[0.32em] text-gold/80 transition-all duration-500 md:block ${
+              compact ? "mt-0 max-h-0 opacity-0" : "mt-1 max-h-4 opacity-100"
             }`}
           >
-            ATELIER · MAROC
+            Atelier · Maroc
           </span>
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-1 inset-x-0 h-[1.5px] origin-left scale-x-0 bg-gradient-to-r from-clay via-brass to-transparent transition-transform duration-400 ease-[var(--ease-soft)] group-hover/brand:scale-x-100"
-          />
         </span>
       )}
     </Link>

@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
-import { Menu, Phone, Truck } from "lucide-react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
+import { Phone, Truck } from "lucide-react";
 import { useStore } from "@/components/store/store-provider";
 import { useAnimatedPresence } from "@/components/motion/reveal";
 import { setLang } from "@/app/actions/lang";
-import { AtelierIconButton } from "@/components/ui/icon-button";
+import { KhatamGlyph } from "@/components/landing/zellige";
+import { NavSilk } from "./nav-silk";
 import { BrandMark } from "./brand-mark";
 import { NavLink } from "./nav-link";
 import { CategoriesMenu, type NavCategory } from "./categories-menu";
@@ -38,8 +39,50 @@ export function Navbar({
   const router = useRouter();
   const pathname = usePathname();
 
-  const menuPresence = useAnimatedPresence(menuOpen, 260);
+  const menuPresence = useAnimatedPresence(menuOpen, 480);
   const searchPresence = useAnimatedPresence(searchOpen, 220);
+
+  const navRef = useRef<HTMLElement>(null);
+  const progressRef = useRef<HTMLSpanElement>(null);
+  const [lens, setLens] = useState({ x: 0, w: 0, visible: false });
+
+  const moveLens = useCallback((el: HTMLElement) => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const n = nav.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    setLens({ x: r.left - n.left, w: r.width, visible: true });
+  }, []);
+  const restLens = useCallback(() => {
+    const active = navRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (active) moveLens(active);
+    else setLens((l) => ({ ...l, visible: false }));
+  }, [moveLens]);
+
+  useLayoutEffect(() => {
+    restLens();
+  }, [pathname, lang, scrolled, restLens]);
+
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${p})`;
+    };
+    const onScrollProgress = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScrollProgress, { passive: true });
+    window.addEventListener("resize", onScrollProgress);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScrollProgress);
+      window.removeEventListener("resize", onScrollProgress);
+    };
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 18);
@@ -90,32 +133,26 @@ export function Navbar({
 
   return (
     <>
-      {/* 2080 Obsidian & Brushed-Brass Architectural Micro-Ribbon */}
       {announcement && (
-        <div className="relative z-30 border-b border-brass/25 bg-ink text-cream">
-          <div className="container-x flex min-h-8.5 items-center justify-between gap-4 py-1.5 text-[11px] font-medium tracking-[0.06em] text-cream/88">
-            <Link
-              href="/suivi"
-              className="hidden items-center gap-1.5 text-cream/72 transition-colors hover:text-brass lg:inline-flex"
-            >
-              <Truck className="size-3.5 text-brass" />
-              <span className="link-underline">{dict.track}</span>
+        <div className="relative z-30 bg-navy-deep text-cream">
+          <div className="container-x flex min-h-9 items-center justify-between gap-4 py-1.5 text-[12px] font-medium text-cream/80">
+            <Link href="/suivi" className="hidden items-center gap-1.5 transition-colors hover:text-gold-light lg:inline-flex">
+              <Truck className="size-3.5 text-gold" />
+              {dict.track}
             </Link>
-
-            <div className="mx-auto flex items-center justify-center gap-2 text-center">
-              <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-brass" />
+            <p className="mx-auto flex items-center justify-center gap-2.5 text-center">
+              <KhatamGlyph className="size-2.5 shrink-0 text-gold" />
               <span className="truncate">{announcement}</span>
-              <span aria-hidden="true" className="hidden size-1.5 shrink-0 rounded-full bg-brass sm:inline-block" />
-            </div>
-
+              <KhatamGlyph className="hidden size-2.5 shrink-0 text-gold sm:block" />
+            </p>
             {phone ? (
               <a
                 href={`tel:${phone.replace(/\s/g, "")}`}
                 dir="ltr"
-                className="hidden items-center gap-1.5 font-mono text-[11px] text-cream/72 transition-colors hover:text-brass lg:inline-flex"
+                className="hidden items-center gap-1.5 tabular-nums transition-colors hover:text-gold-light lg:inline-flex"
               >
-                <Phone className="size-3 text-brass" />
-                <span className="link-underline">{phone}</span>
+                <Phone className="size-3 text-gold" />
+                {phone}
               </a>
             ) : (
               <span className="hidden lg:inline-block" />
@@ -124,43 +161,41 @@ export function Navbar({
         </div>
       )}
 
-      {/* Morphing 2080 Floating Spatial Capsule Navbar */}
-      <header className="sticky top-0 z-40 px-2.5 pt-2 transition-all duration-500 ease-[var(--ease-soft)] sm:px-4 md:pt-3">
+      <header className="sticky top-0 z-40 px-2.5 pt-2 sm:px-4 md:pt-3">
         <div
-          className={`relative mx-auto flex items-center justify-between gap-2.5 border transition-all duration-500 ease-[var(--ease-soft)] lg:gap-6 ${
-            scrolled
-              ? "h-[54px] max-w-[1180px] rounded-full border-ink/16 bg-paper/90 px-3 shadow-[0_24px_56px_-18px_rgba(15,33,64,0.3),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl sm:px-4 md:h-[64px] md:px-5"
-              : "h-[56px] max-w-[1340px] rounded-full border-ink/11 bg-paper/78 px-3 shadow-[0_14px_36px_-22px_rgba(15,33,64,0.2),inset_0_1px_0_rgba(255,255,255,0.88)] backdrop-blur-xl sm:px-4 md:h-[74px] md:rounded-[28px] md:px-6"
+          className={`nav-capsule relative mx-auto flex items-center justify-between gap-2 overflow-visible rounded-full transition-[max-width,height,box-shadow] duration-700 ease-[var(--ease-soft)] lg:gap-6 ${
+            scrolled ? "h-[58px] max-w-[1200px] md:h-[64px]" : "h-[60px] max-w-[1360px] md:h-[76px]"
           }`}
         >
-          {/* Subtle top champagne-brass specular filament */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-brass/45 to-transparent"
-          />
+          {/* live engraved-silk surface + gilded edge */}
+          <div aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-full">
+            <NavSilk />
+            <span className="absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-gold-light/70 to-transparent" />
+            {/* reading progress, engraved in gold along the bottom edge */}
+            <span className="absolute inset-x-8 bottom-0 h-[2px] overflow-hidden rounded-full">
+              <span ref={progressRef} className="block h-full origin-left scale-x-0 bg-gradient-to-r from-gold-deep via-gold-light to-gold rtl:origin-right" />
+            </span>
+          </div>
 
-          {/* Zone 1: Mobile Menu Orb + Brand Wordmark Seal */}
-          <div className="flex min-w-0 shrink-0 items-center gap-2">
-            <AtelierIconButton
-              ariaLabel={dict.menu}
-              onClick={() => setMenuOpen(true)}
-              tone="light"
-              className="size-9 md:size-10 lg:hidden"
-            >
-              <Menu className="size-[17px]" />
-            </AtelierIconButton>
-
+          <div className="relative flex min-w-0 shrink-0 items-center gap-2 ps-1.5 md:ps-3">
+            <MenuMorphButton open={menuOpen} label={dict.menu} onClick={() => setMenuOpen(true)} />
             <BrandMark storeName={storeName} logoUrl={logoUrl} compact={scrolled} />
           </div>
 
-          {/* Zone 2: Centered Spatial Navigation Track */}
           <nav
+            ref={navRef}
             aria-label={dict.menu}
-            className="hidden items-center gap-0.5 rounded-full border border-ink/10 bg-cream/65 p-1 shadow-[inset_0_1px_2px_rgba(15,33,64,0.05)] lg:flex"
+            onMouseLeave={restLens}
+            className="relative hidden items-center rounded-full border border-cream/10 bg-navy-deep/40 p-1 lg:flex"
           >
+            <span
+              aria-hidden="true"
+              className="nav-lens pointer-events-none absolute inset-y-1 left-0 rounded-full"
+              style={{ width: lens.w, transform: `translateX(${lens.x}px)`, opacity: lens.visible ? 1 : 0 }}
+            />
             {links.map((l) => {
               const active = l.href === "/" ? pathname === "/" : pathname.startsWith(l.href);
-              return <NavLink key={l.href} href={l.href} label={l.label} active={active} />;
+              return <NavLink key={l.href} href={l.href} label={l.label} active={active} onHover={moveLens} />;
             })}
             <CategoriesMenu
               label={dict.categories}
@@ -168,22 +203,25 @@ export function Navbar({
               studioLabel={dict.interactiveStudio}
               categories={categories}
               lang={lang}
+              onHover={moveLens}
             />
           </nav>
 
-          {/* Zone 3: Language Switch + Search + Wishlist + Sculpted Bag */}
-          <NavbarActions
-            dict={dict}
-            pendingLang={pending}
-            onToggleLang={toggleLang}
-            searchOpen={searchOpen}
-            onToggleSearch={() => setSearchOpen((v) => !v)}
-            wishlistCount={wishlist.length}
-            cartCount={count}
-            cartBump={cartBump}
-            hydrated={hydrated}
-            onOpenCart={() => setCartOpen(true)}
-          />
+          <div className="relative pe-1.5 md:pe-2">
+            <NavbarActions
+              dict={dict}
+              lang={lang}
+              pendingLang={pending}
+              onToggleLang={toggleLang}
+              searchOpen={searchOpen}
+              onToggleSearch={() => setSearchOpen((v) => !v)}
+              wishlistCount={wishlist.length}
+              cartCount={count}
+              cartBump={cartBump}
+              hydrated={hydrated}
+              onOpenCart={() => setCartOpen(true)}
+            />
+          </div>
         </div>
 
         {searchPresence.rendered && (
@@ -206,11 +244,30 @@ export function Navbar({
           phone={phone}
           dict={dict}
           lang={lang}
+          pendingLang={pending}
           exiting={menuPresence.exiting}
           onClose={() => setMenuOpen(false)}
           onToggleLang={toggleLang}
         />
       )}
     </>
+  );
+}
+
+/** Two gold strokes that fold into a cross. */
+function MenuMorphButton({ open, label, onClick }: { open: boolean; label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      aria-expanded={open}
+      className="group/burger grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-cream/14 bg-cream/[0.05] transition-colors duration-300 hover:border-gold/60 focus-visible:outline-gold-light active:scale-95 lg:hidden"
+    >
+      <span aria-hidden="true" className="relative block h-3 w-[18px]">
+        <span className="absolute inset-x-0 top-0 h-[2px] rounded-full bg-gold-light transition-transform duration-400 ease-[var(--ease-soft)] group-hover/burger:translate-x-[3px] rtl:group-hover/burger:-translate-x-[3px]" />
+        <span className="absolute bottom-0 start-0 h-[2px] w-[11px] rounded-full bg-cream transition-[width] duration-400 ease-[var(--ease-soft)] group-hover/burger:w-[18px]" />
+      </span>
+    </button>
   );
 }

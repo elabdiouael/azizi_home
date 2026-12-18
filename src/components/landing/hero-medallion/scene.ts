@@ -2,9 +2,10 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 /**
- * The hero's "médaillon": a gilded khatam (eight-pointed star) framing the
- * collection photo, ringed by guilloche orbits and a necklace of small zellige
- * tiles, floating in gold dust.
+ * The hero, entirely in 3D: a night riad gallery of gilded horseshoe arches
+ * receding into navy fog over a zellige floor, and at its heart the "médaillon":
+ * a gilded khatam framing the collection photo, ringed by guilloche orbits and a
+ * necklace of zellige tiles, in drifting gold dust.
  *
  * It answers the visitor: the medallion leans toward the pointer and a light
  * follows it across the gold; tiles step aside from the cursor; dragging spins
@@ -96,12 +97,15 @@ export function createMedallion(container: HTMLElement, opts: MedallionOptions):
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0b1a33);
+  scene.fog = new THREE.Fog(0x0b1a33, 10, 30);
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.035).texture;
   scene.environment = envTex;
 
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
-  camera.position.set(0, 0, 7.2);
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 80);
+  camera.position.set(0, 0, 9);
+  let baseCamZ = 9;
 
   // ---- lights -------------------------------------------------------------
   scene.add(new THREE.AmbientLight(0xffffff, 0.25));
@@ -209,6 +213,116 @@ export function createMedallion(container: HTMLElement, opts: MedallionOptions):
     disposables.push(g);
   }
 
+  // ---- the gallery: horseshoe arches receding into the fog -----------------
+  const FLOOR_Y = -3.1;
+  const archShape = (R: number, legX: number, centerY: number, alpha: number, t: number) => {
+    const sh = new THREE.Shape();
+    const outerR = R + t;
+    const oa = Math.acos(Math.min(1, (legX + t) / outerR));
+    sh.moveTo(-(legX + t), FLOOR_Y);
+    sh.lineTo(-(legX + t), centerY - outerR * Math.sin(oa));
+    sh.absarc(0, centerY, outerR, Math.PI + oa, -oa, true);
+    sh.lineTo(legX + t, FLOOR_Y);
+    sh.closePath();
+    const hole = new THREE.Path();
+    hole.moveTo(legX, FLOOR_Y);
+    hole.lineTo(legX, centerY - R * Math.sin(alpha));
+    hole.absarc(0, centerY, R, -alpha, Math.PI + alpha, false);
+    hole.lineTo(-legX, FLOOR_Y);
+    hole.closePath();
+    sh.holes.push(hole);
+    return sh;
+  };
+  const ARCH_R = 2.35;
+  const ALPHA = 0.32;
+  const LEG = ARCH_R * Math.cos(ALPHA);
+  const ARCH_CY = 0.75;
+  const archGeo = new THREE.ExtrudeGeometry(archShape(ARCH_R, LEG, ARCH_CY, ALPHA, 0.38), {
+    depth: 0.34,
+    bevelEnabled: true,
+    bevelThickness: 0.03,
+    bevelSize: 0.03,
+    bevelSegments: 2,
+    curveSegments: 40,
+  });
+  const trimGeo = new THREE.ExtrudeGeometry(archShape(ARCH_R - 0.04, LEG - 0.04, ARCH_CY, ALPHA, 0.08), {
+    depth: 0.38,
+    bevelEnabled: false,
+    curveSegments: 40,
+  });
+  disposables.push(archGeo, trimGeo);
+  const wallMat = new THREE.MeshPhysicalMaterial({ color: 0x0f2244, roughness: 0.55, metalness: 0.1, clearcoat: 0.35, clearcoatRoughness: 0.35, envMapIntensity: 0.35 });
+  disposables.push(wallMat);
+  const gallery = new THREE.Group();
+  scene.add(gallery);
+  const ARCH_ZS = [4.2, 1.2, -1.8, -4.8, -7.8, -10.8, -13.8];
+  for (const z of ARCH_ZS) {
+    const wall = new THREE.Mesh(archGeo, wallMat);
+    wall.position.z = z - 0.17;
+    const trim = new THREE.Mesh(trimGeo, goldSatin);
+    trim.position.z = z - 0.19;
+    gallery.add(wall, trim);
+  }
+
+  // zellige floor: gold khatam lattice engraved in polished navy
+  const floorCanvas = document.createElement("canvas");
+  floorCanvas.width = floorCanvas.height = 256;
+  const fc = floorCanvas.getContext("2d")!;
+  fc.fillStyle = "#0e2142";
+  fc.fillRect(0, 0, 256, 256);
+  fc.strokeStyle = "#c9a14a";
+  fc.lineWidth = 3;
+  const drawStar = (cx: number, cy: number, R0: number) => {
+    const r0 = (R0 * Math.cos(Math.PI / 4)) / Math.cos(Math.PI / 8);
+    fc.beginPath();
+    for (let i = 0; i <= 16; i++) {
+      const a = (i * Math.PI) / 8;
+      const rr = i % 2 === 0 ? R0 : r0;
+      const x = cx + rr * Math.cos(a);
+      const y = cy + rr * Math.sin(a);
+      if (i === 0) fc.moveTo(x, y);
+      else fc.lineTo(x, y);
+    }
+    fc.stroke();
+  };
+  drawStar(128, 128, 92);
+  for (const [x, y] of [[0, 0], [256, 0], [0, 256], [256, 256]]) drawStar(x, y, 92);
+  const floorTex = new THREE.CanvasTexture(floorCanvas);
+  floorTex.colorSpace = THREE.SRGBColorSpace;
+  floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
+  floorTex.repeat.set(8, 14);
+  floorTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const floorGeo = new THREE.PlaneGeometry(26, 46);
+  const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, metalness: 0.55, roughness: 0.32 });
+  const floor = new THREE.Mesh(floorGeo, floorMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(0, FLOOR_Y, -10);
+  scene.add(floor);
+  disposables.push(floorTex, floorGeo, floorMat);
+
+  // warm halo behind the medallion
+  const haloCanvas = document.createElement("canvas");
+  haloCanvas.width = haloCanvas.height = 128;
+  const hc = haloCanvas.getContext("2d")!;
+  const grad = hc.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grad.addColorStop(0, "rgba(236,211,150,0.55)");
+  grad.addColorStop(0.35, "rgba(212,175,90,0.18)");
+  grad.addColorStop(1, "rgba(212,175,90,0)");
+  hc.fillStyle = grad;
+  hc.fillRect(0, 0, 128, 128);
+  const haloTex = new THREE.CanvasTexture(haloCanvas);
+  const haloMat = new THREE.SpriteMaterial({ map: haloTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
+  const halo = new THREE.Sprite(haloMat);
+  halo.scale.setScalar(7.5);
+  halo.position.set(0, 0, -1.2);
+  scene.add(halo);
+  disposables.push(haloTex, haloMat);
+
+  // a gold lamp deep in the gallery lights the arches from behind
+  const deepLamp = new THREE.PointLight(0xffd28a, 20, 16, 1.4);
+  deepLamp.position.set(0, 1.2, -6);
+  scene.add(deepLamp);
+
   // ---- necklace of zellige tiles -----------------------------------------
   const tileGeo = new THREE.ExtrudeGeometry(khatamShape(0.11), {
     depth: 0.04,
@@ -306,7 +420,9 @@ export function createMedallion(container: HTMLElement, opts: MedallionOptions):
     raycaster.ray.intersectPlane(plane, pointerWorld);
   };
   const onMove = (e: PointerEvent) => {
-    pointerInside = true;
+    const rect = el.getBoundingClientRect();
+    pointerInside = e.clientY >= rect.top && e.clientY <= rect.bottom && e.clientX >= rect.left && e.clientX <= rect.right;
+    if (!pointerInside && !dragging) return;
     updatePointer(e);
     if (dragging) {
       const dx = e.clientX - dragLastX;
@@ -343,29 +459,49 @@ export function createMedallion(container: HTMLElement, opts: MedallionOptions):
     pointerWorld.set(10, 10, 0);
     wake();
   };
-  el.addEventListener("pointermove", onMove);
+  window.addEventListener("pointermove", onMove, { passive: true });
   el.addEventListener("pointerdown", onDown);
   window.addEventListener("pointerup", onUp);
-  el.addEventListener("pointerleave", onLeave);
+  document.addEventListener("pointerleave", onLeave);
   el.addEventListener("pointercancel", onUp);
 
   // ---- sizing -------------------------------------------------------------
+  // composition: on wide screens the medallion sits in the right part (text on the left);
+  // on tall screens it sits in the upper part (text below)
+  let offX = 0;
+  let offY = 0;
   const resize = () => {
     const w = Math.max(container.clientWidth, 1);
     const h = Math.max(container.clientHeight, 1);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    // keep the whole composition (radius ~2.7) in frame whatever the aspect
-    const fit = 2.75;
+    const wide = camera.aspect > 1.15;
+    // the medallion + its orbit (radius ~2.4) must fit in the space it is given
+    const fit = 2.45;
     const vFov = THREE.MathUtils.degToRad(camera.fov);
-    const distV = fit / Math.tan(vFov / 2);
-    const distH = fit / (Math.tan(vFov / 2) * camera.aspect);
-    camera.position.z = Math.max(distV, distH);
+    const spaceW = wide ? 0.52 : 0.8; // fraction of the width available to the medallion
+    const spaceH = wide ? 0.95 : 0.42;
+    const distV = fit / (Math.tan(vFov / 2) * spaceH);
+    const distH = fit / (Math.tan(vFov / 2) * camera.aspect * spaceW);
+    baseCamZ = Math.max(distV, distH, 6.5);
+    offX = wide ? (document.documentElement.dir === "rtl" ? 1 : -1) * w * 0.22 : 0;
+    offY = wide ? 0 : h * 0.28;
+    camera.setViewOffset(w, h, offX, offY, w, h);
     camera.updateProjectionMatrix();
     requestRender();
   };
   const ro = new ResizeObserver(resize);
   ro.observe(container);
+
+  // scroll: the camera walks into the gallery as the hero leaves the screen
+  let scrollP = 0;
+  let scrollTarget = 0;
+  const onScroll = () => {
+    const r = container.getBoundingClientRect();
+    scrollTarget = Math.min(1, Math.max(0, -r.top / Math.max(r.height, 1)));
+    wake();
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
 
   // ---- loop ---------------------------------------------------------------
   let visible = true;
@@ -466,6 +602,17 @@ export function createMedallion(container: HTMLElement, opts: MedallionOptions):
       }
     }
 
+    // camera: parallax with the pointer, dolly with scroll
+    scrollP = damp(scrollP, scrollTarget, 6, dt);
+    const camTX = (pointerInside ? pointer.x * 0.55 : Math.sin(time * 0.25) * 0.25);
+    const camTY = (pointerInside ? pointer.y * 0.3 : Math.cos(time * 0.2) * 0.12) + 0.15 + scrollP * 0.6;
+    camera.position.x = damp(camera.position.x, camTX, 3, dt);
+    camera.position.y = damp(camera.position.y, camTY, 3, dt);
+    camera.position.z = damp(camera.position.z, baseCamZ * (1 - introE * 0) - scrollP * 4.5 + (1 - introE) * 3, 4, dt);
+    camera.lookAt(0, -0.1 + scrollP * 0.4, -2);
+    medallion.position.y = scrollP * 0.4;
+    deepLamp.intensity = 20 + Math.sin(time * 1.3) * 2.5;
+
     renderer.render(scene, camera);
 
     // with reduced motion, stop once things have settled
@@ -511,10 +658,11 @@ export function createMedallion(container: HTMLElement, opts: MedallionOptions):
       io.disconnect();
       ro.disconnect();
       document.removeEventListener("visibilitychange", onVis);
-      el.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
-      el.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("pointerleave", onLeave);
       el.removeEventListener("pointercancel", onUp);
       ripples.forEach((r) => r.mat.dispose());
       photoTex?.dispose();
