@@ -1,11 +1,11 @@
 # Project: azizi_home
-_llm_extractor v3.0 · 2026-12-17 22:34 · 37 files · ~13,900 tokens_
+_llm_extractor v3.0 · 2026-12-18 16:13 · 37 files · ~13,871 tokens_
 
 > **How to read:** comments and import/using/package lines are stripped; files marked `[sig]` show signatures only: `{ … }` / `...` = body omitted; `[omitted]` = exists in the project but left out (token budget); `***` = redacted secret.
 
 ## Overview
 **Stack:** Next.js 16, React 19, Three.js, Tailwind, Drizzle, TypeScript, Framer Motion, GSAP, Zod
-**Files:** tsx 115, ts 63, json 22, js 8, css 6, md 4, py 4, sql 2, bash 1, yaml 1
+**Files:** tsx 116, ts 63, json 22, js 8, css 6, md 4, py 4, sql 2, bash 1, yaml 1
 **Manifests:**
 - `package.json` — scripts: dev=`next dev` | build=`next build` | start=`next start` | lint=`eslint` | setup=`tsx scripts/setup.ts` | db:generate=`drizzle-kit generate` | typecheck=`tsc --noEmit` · deps: @libsql/client@0.18.0, @types/three@0.187.0, @vercel/blob@2.9.0, bcryptjs@3.0.3, drizzle-orm@0.45.4, framer-motion@15.0.3, gsap@3.15.1, jose@6.3.1, lucide-react@1.92.0, next@16.5.1, react@19.3.1, react-dom@19.3.1, three@0.187.0, zod@4.6.7 · devDeps: @tailwindcss/turbopack, @types/bcryptjs, @types/node, @types/react, @types/react-dom, drizzle-kit, eslint, eslint-config-next, tailwindcss, tsx, typescript
 - `video/package.json` — scripts: capture=`node capture/run.mjs` | beats=`python3 scripts/beats.py public/music.mp3 src/data/beats.json` | sfx=`python3 scripts/make_sfx.py public/sfx` | studio=`remotion studio src/index.ts` | render=`node scripts/render.mjs` | render:16x9=`node scripts/render.mjs 16x9` | render:9x16=`node scripts/render.mjs 9x16` | stills=`node scripts/stills.mjs` | typecheck=`tsc --noEmit` · deps: @remotion/cli@4.0.550, @remotion/google-fonts@4.0.550, @remotion/media-utils@4.0.550, @remotion/motion-blur@4.0.550, @remotion/paths@4.0.550, @remotion/renderer@4.0.550, lucide-react@1.94.0, react@19.3.1, react-dom@19.3.1, remotion@4.0.550 · devDeps: @types/react, playwright, typescript
@@ -41,7 +41,7 @@ azizi_home/
       not-found.tsx [omitted]
       robots.ts [omitted]
       sitemap.ts [omitted]
-    components/ (77 files omitted)
+    components/ (78 files omitted)
     db/
       index.ts [sig]
       schema.ts
@@ -244,34 +244,28 @@ export default nextConfig;
 ### src/app/layout.tsx · signatures only
 ```tsx
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Manrope, Tajawal } from "next/font/google";
+import { Readex_Pro, Reem_Kufi } from "next/font/google";
 import { getLang } from "@/lib/lang";
 import { getSettings } from "@/lib/settings";
 import { resolveMetadataBase } from "@/lib/runtime-config";
 import "./globals.css";
 
-const serif = Cormorant_Garamond({
+const display = Reem_Kufi({
   variable: "--font-serif",
-  subsets: ["latin"],
+  subsets: ["latin", "arabic"],
   weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
 });
 
-const body = Manrope({
+const body = Readex_Pro({
   variable: "--font-body",
-  subsets: ["latin"],
-});
-
-const arabic = Tajawal({
-  variable: "--font-ar",
-  subsets: ["arabic"],
-  weight: ["400", "500", "700", "800"],
+  subsets: ["latin", "arabic"],
+  weight: ["300", "400", "500", "600", "700"],
 });
 
 export async function generateMetadata(): Promise<Metadata> { … }
 
 export const viewport: Viewport = {
-  themeColor: "#f7f2ea",
+  themeColor: "#2c3fc0",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) { … }
@@ -873,28 +867,28 @@ export function getButtonVariantClasses(variant: ButtonVariant): {
   switch (variant) {
     case "primary":
       return {
-        root: "border border-ink/90 bg-ink bg-gradient-to-b from-[#24201C] to-[#141210] text-cream shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_14px_30px_-14px_rgba(20,18,16,0.58)] hover:border-clay hover:text-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_18px_36px_-12px_rgba(158,83,46,0.52)]",
+        root: "border border-ink/90 bg-ink bg-gradient-to-b from-[#262C66] to-[#171B3D] text-cream shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_14px_30px_-14px_rgba(23,27,61,0.58)] hover:border-clay hover:text-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_18px_36px_-12px_rgba(44,63,192,0.52)]",
         curtain: "bg-clay",
         orb: "bg-cream/14 text-cream ring-1 ring-cream/20 group-hover/btn:bg-white group-hover/btn:text-clay group-hover/btn:ring-white/40",
         sheen: "via-white/22",
       };
     case "clay":
       return {
-        root: "border border-clay/90 bg-clay bg-gradient-to-b from-[#B5643A] to-[#954B27] text-white shadow-[inset_0_1px_0_rgba(255,244,232,0.28),0_16px_34px_-14px_rgba(158,83,46,0.62)] hover:border-ink hover:text-cream hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_18px_36px_-12px_rgba(20,18,16,0.55)]",
+        root: "border border-clay/90 bg-clay bg-gradient-to-b from-[#3A4FD6] to-[#1F2E96] text-white shadow-[inset_0_1px_0_rgba(255,244,232,0.28),0_16px_34px_-14px_rgba(44,63,192,0.62)] hover:border-ink hover:text-cream hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_18px_36px_-12px_rgba(23,27,61,0.55)]",
         curtain: "bg-ink",
         orb: "bg-white/18 text-white ring-1 ring-white/28 group-hover/btn:bg-brass group-hover/btn:text-ink group-hover/btn:ring-brass",
         sheen: "via-amber-100/28",
       };
     case "outline":
       return {
-        root: "border border-ink/18 bg-paper/92 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_10px_24px_-16px_rgba(20,18,16,0.22)] hover:border-ink hover:text-cream hover:shadow-[0_16px_32px_-14px_rgba(20,18,16,0.42)]",
+        root: "border border-ink/18 bg-paper/92 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_10px_24px_-16px_rgba(23,27,61,0.22)] hover:border-ink hover:text-cream hover:shadow-[0_16px_32px_-14px_rgba(23,27,61,0.42)]",
         curtain: "bg-ink",
         orb: "bg-ink/[0.06] text-ink ring-1 ring-ink/12 group-hover/btn:bg-clay group-hover/btn:text-white group-hover/btn:ring-clay",
         sheen: "via-brass/25",
       };
     case "ivory":
       return {
-        root: "border border-cream/80 bg-paper text-ink shadow-[inset_0_1px_0_rgba(255,255,255,1),0_14px_30px_-14px_rgba(0,0,0,0.38)] hover:border-clay hover:text-white hover:shadow-[0_18px_36px_-12px_rgba(158,83,46,0.48)]",
+        root: "border border-cream/80 bg-paper text-ink shadow-[inset_0_1px_0_rgba(255,255,255,1),0_14px_30px_-14px_rgba(0,0,0,0.38)] hover:border-clay hover:text-white hover:shadow-[0_18px_36px_-12px_rgba(44,63,192,0.48)]",
         curtain: "bg-clay",
         orb: "bg-ink/8 text-ink ring-1 ring-ink/12 group-hover/btn:bg-white group-hover/btn:text-clay group-hover/btn:ring-white/40",
         sheen: "via-brass/30",
@@ -1401,4 +1395,4 @@ export const nearestBeat = (t: number) => nearest(B, t);
 export const sec = (s: number, fps: number) => Math.round(s * fps);
 ```
 ## Not included
-- omitted (budget): 189 files — see `[omitted]` in Structure
+- omitted (budget): 190 files — see `[omitted]` in Structure
